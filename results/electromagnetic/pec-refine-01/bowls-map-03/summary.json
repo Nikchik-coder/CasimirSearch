@@ -1,0 +1,8 @@
+{
+  "energy_in_cube": -2.6525823032452603e-05,
+  "negative_volume": 0.026999999999999996,
+  "nec_volume": 0.026999999999999996,
+  "interaction_energy": -0.024313156538418097,
+  "edges": 1472,
+  "warning": "Exploratory. Refine the mesh, frequency integration and probe grid before interpreting signs."
+}
