@@ -12,6 +12,9 @@ says which observables have numerical support.
 | Discretize currents | [Basis](src/casimir_search/em/basis.py) | Quadrature nodes, weighted current and divergence matrices, body partitions. |
 | Evaluate fields | [Green functions](src/casimir_search/em/green.py) | Vacuum surface kernel and dipole couplings. The panel correction assumes three nodes per triangle. |
 | Integrate frequencies | [Solver](src/casimir_search/em/solver.py) | Inject compatible basis and kernel constructors. Return total and interaction tensors, force vectors and interaction energy. |
+| Integrate fields in batches | [Batched solver](src/casimir_search/em/integrate.py), [runtime](src/casimir_search/em/runtime.py) | Inject FP64 array, distance, sparse, factorization and triangular solve operations. Return the static tensor and separate signed field contributions on the host. |
+| Define validation inputs | [Refinement](src/casimir_search/em/refinement.py), [benchmarks](src/casimir_search/em/benchmarks.py) | Generate physical cases independently of scheduling. Hold other parameters fixed in each series. |
+| Compare signed quantities | [Metrics](src/casimir_search/em/metrics.py) | A sample vector and target volume give three separate measurements. Relative steps use the earlier estimate. |
 | Measure and export | [Observables](src/casimir_search/em/observables.py), [maps](src/casimir_search/em/maps.py) | Static tensors in time, x, y, z order. Map export takes an array and a target grid. |
 | Compose studies | [Campaign](scripts/campaigns/electromagnetic/) | Own command-line arguments, input files, output directories, process counts and reference comparisons. |
 

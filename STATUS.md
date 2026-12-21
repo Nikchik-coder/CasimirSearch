@@ -7,16 +7,28 @@ Updated 2026-12-21. [Research objective and formulation](README.md) ·
 
 | Objective | Status | Next test |
 | --- | --- | --- |
-| Negative vacuum energy density | A CPU prototype evaluates the electromagnetic stress tensor. | Check close-panel quadrature against a second solver. |
+| Negative vacuum energy density | FP64 electromagnetic fields agree across CPU and both H100s. Plate mesh refinement still fails. | Isolate current-basis and quadrature errors on a single boundary. |
 | Null energy condition violation | CPU and two H100s agree for the scalar model. The candidate complete-ray integrals are positive. | Test the electromagnetic tensor independently. |
-| Spatial scalability | Nine electromagnetic maps exist. The curved pair’s negative volume depends on resolution. | Vary the target dimensions at fixed clearance and material budget. Record the volume below a specified density threshold. |
+| Spatial scalability | At 4,000 faces the curved pair has 95% negative samples on a 40³ grid. The fraction depends on resolution. | Vary the target dimensions at fixed clearance and material budget. Record the volume below a specified density threshold. |
 
 ## Phase 2
 
-The [convergence study](research/electromagnetic/STATUS.md) takes priority
-over optimization. CPU references and both H100 agreement checks passed.
-The curved pair missed the 2% mean-density target on mesh refinement.
-A fixed-geometry comparison will isolate the source of the shift.
+**Optimization remains on hold.** The [convergence study](results/electromagnetic/convergence-01/README.md)
+and [interactive charts](results/electromagnetic/convergence-01/report.html)
+cover CPU references, both H100s, independent refinement and the fixed-surface
+control. Runs `convergence-cpu-01` and `convergence-gpu-01` finished successfully.
+No jobs are active.
+
+| Last mesh step | Mean-density change | Below 2% |
+| --- | ---: | --- |
+| Flat plates | 5.79% | No |
+| Unit spherical shell | 0.41% | Yes |
+| Curved plates | 17.89% | No |
+
+At fixed physical support, splitting the original 400 triangles into 1,600
+flipped 608 of 1,000 signs in the curved case. About 98.7% of the mean
+shift is attributable to the isolated-boundary terms. The [study log](research/electromagnetic/STATUS.md)
+sets out the next checks before a fair shape comparison.
 
 ## Phase 1
 

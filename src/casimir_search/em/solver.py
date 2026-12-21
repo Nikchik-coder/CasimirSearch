@@ -8,7 +8,7 @@ from scipy.linalg import cho_factor, cho_solve
 
 from casimir_search.quadrature import rule
 
-from .basis import rwg
+from .basis import assemble, rwg
 from .green import VacuumKernel, gradient, probe_fields
 from .mesh import validate_scene
 from .observables import stress_tensor
@@ -21,16 +21,6 @@ class Solution:
     forces: np.ndarray
     interaction_energy: float
     edges: int
-
-
-def _matrix(g, currents, k):
-    def contract(a):
-        return a.T @ (a.T @ g).T
-
-    m = contract(currents.divergence)
-    for j in currents.components:
-        m += k**2 * contract(j)
-    return (m + m.T) / 2
 
 
 def _forces(currents, k, kernel, g, factor):
@@ -96,7 +86,7 @@ def solve(
     frequencies, weights = rule(order, 0, cutoff)
     for k, w in zip(frequencies, weights / np.pi):
         g = kernel.evaluate(k)
-        m = _matrix(g, currents, k)
+        m = assemble(g, currents, k)
         full = cho_factor(m)
         solo = []
         if len(bodies) > 1:

@@ -1,6 +1,7 @@
 """Cross-check tabulated measurements against the portable outputs."""
 
 import csv
+import itertools
 import json
 import unittest
 from pathlib import Path
@@ -78,3 +79,97 @@ class EvidenceTests(unittest.TestCase):
                     folder / "forces.csv", skiprows=1, delimiter=",", ndmin=2
                 )
                 np.testing.assert_allclose(forces[:, 1:].sum(0), 0, atol=1e-12)
+
+
+class PhaseTwoTests(unittest.TestCase):
+    root = RESULTS / "electromagnetic" / "convergence-01"
+
+    def read_rows(self, name):
+        with (self.root / (name + ".csv")).open() as stream:
+            return list(csv.DictReader(stream))
+
+    def test_primary_threshold_and_independent_axes(self):
+        from collections import defaultdict
+
+        from casimir_search.em.metrics import variation
+        from casimir_search.em.refinement import sequences
+
+        groups = defaultdict(list)
+        for row in self.read_rows("convergence"):
+            groups[row["shape"], row["axis"]].append(row)
+        status = json.loads((self.root / "status.json").read_text())
+        self.assertEqual(status["threshold"], 0.02)
+        for shape in ("shell", "flat", "bowls"):
+            for name, cases in sequences(shape).items():
+                group = groups[shape, name]
+                self.assertEqual(len(group), len(cases))
+                for row, c in zip(group, cases):
+                    for key in ("faces", "order", "grid", "cutoff", "width", "grading"):
+                        self.assertEqual(float(row[key]), getattr(c, key))
+        decisions = []
+        for (shape, name), group in groups.items():
+            for a, b in itertools.pairwise(group):
+                for field in ("mean", "negative_energy", "negative_volume"):
+                    delta = variation(float(a[field]), float(b[field]))
+                    if np.isfinite(delta):
+                        self.assertAlmostEqual(delta, float(b[field + "_step"]))
+                    else:
+                        self.assertEqual(b[field + "_step"], "unbounded")
+                self.assertEqual(int(b["mean_pass"]), int(float(b["mean_step"]) < 0.02))
+            passed = bool(int(group[-1]["mean_pass"]))
+            decisions.append(passed)
+            self.assertEqual(status["last_step_pass"][shape][name], passed)
+        self.assertEqual(status["all_last_steps_pass"], all(decisions))
+
+    def test_report_and_spatial_profile(self):
+        html = (self.root / "report.html").read_text()
+        viewer = json.loads(
+            html.split('<script type="application/json" id="series">')[1].split(
+                "</script>"
+            )[0]
+        )
+        source = self.read_rows("convergence")
+        self.assertEqual(len(viewer), len(source))
+        for display, row in zip(viewer, source):
+            for k, v in display.items():
+                if isinstance(v, str):
+                    self.assertEqual(row[k], v)
+                elif v is None:
+                    self.assertEqual(row[k], "")
+                else:
+                    self.assertEqual(float(row[k]), v)
+        for row in source:
+            if row["axis"] != "grid_faces4000":
+                continue
+            group = [
+                r
+                for r in self.read_rows("profiles")
+                if r["faces"] == row["faces"] and r["grid"] == row["grid"]
+            ]
+            self.assertEqual(len(group), int(row["grid"]))
+            self.assertAlmostEqual(
+                np.mean([float(r["mean"]) for r in group]), float(row["mean"])
+            )
+            self.assertAlmostEqual(
+                np.mean([float(r["negative_fraction"]) for r in group]),
+                float(row["negative_volume"]) / float(row["extent"]) ** 3,
+            )
+
+    def test_fixed_facet_controls(self):
+        rows = self.read_rows("subdivision")
+        self.assertEqual(len(rows), 9)
+        for i in range(0, len(rows), 3):
+            base, split, resampled = rows[i : i + 3]
+            self.assertEqual(split["model"], "split")
+            self.assertEqual(float(split["max_vertex_motion"]), 0.0)
+            self.assertEqual(4 * int(base["faces"]), int(split["faces"]))
+            self.assertEqual(split["faces"], resampled["faces"])
+            self.assertGreater(float(resampled["max_vertex_motion"]), 0.0)
+            for r in (base, split, resampled):
+                u = float(r["mean"])
+                self.assertAlmostEqual(
+                    u, float(r["electric_mean"]) + float(r["magnetic_mean"]), places=12
+                )
+                self.assertAlmostEqual(
+                    u, float(r["isolated_sum"]) + float(r["interaction"]), places=12
+                )

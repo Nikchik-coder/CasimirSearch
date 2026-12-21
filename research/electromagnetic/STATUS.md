@@ -2,26 +2,30 @@
 
 Updated 2026-12-21. [Project status](../../STATUS.md) · [Campaign](../../scripts/campaigns/electromagnetic/README.md) · [Equations](METHOD.md) · [Map viewer](../../results/electromagnetic/compare.html)
 
-The dense CPU prototype models disjoint, perfectly conducting sheets and
-shells at zero temperature. Local unit tests cover mesh input, rotation,
-scaling, force versus energy derivative, trace, sphere refinement and map
-output. Keep optimization off until the relevant observables pass independent
-numerical checks.
-
 ## Phase 2 validation
 
-Run `convergence-cpu-01` passed all 34 checks on revision `5ed3cb6`.
-Both H100s agreed with the six CPU cases point by point. Run
-`convergence-gpu-01` completed all 48 additional FP64 cases.
-The curved-pair mean shifted about 18% from 2,000 to 4,000 triangles.
-The [next check](../../scripts/campaigns/electromagnetic/diagnose.py) splits
-triangles on the same physical surface, then moves the added vertices onto
-the original spline. It also checks the fine meshes on denser target grids.
+[Results and diagnostics](../../results/electromagnetic/convergence-01/README.md) ·
+[Interactive charts](../../results/electromagnetic/convergence-01/report.html) ·
+[Per-series decisions](../../results/electromagnetic/convergence-01/status.json)
 
- The [study script](../../scripts/campaigns/electromagnetic/phase2.py)
-varies face count, frequency order, grid and cutoff independently. The primary
-quantity is the signed target mean. Also track the negative part of the integral
-and the volume below zero. No optimization while results are mesh-sensitive.
+All CPU and GPU jobs finished. No search was launched.
+
+- `convergence-cpu-01` passed 34 reference checks. `convergence-gpu-01`
+  matched the CPU pointwise on both H100s at 250 and 500 triangles.
+  The six benchmarks and 48 additional device cases ran on `5ed3cb6`.
+- On `2b3d191`, warm timings gave 23.2–24.6× speedups per GPU over a
+  single CPU thread at 500 faces. Nine additional fine cases and nine
+  controlled geometry solves confirmed that the plate estimates remain
+  sensitive to the surface discretization.
+- Increasing the face count from 2,000 to 4,000 changed the flat, shell
+  and curved means by 5.79%, 0.41% and 17.89% respectively. Only the shell
+  meets the 2% target for this step. The final frequency and target-grid
+  steps pass for all three geometries.
+- Splitting coarse triangles without changing the boundary reversed the
+  curved-pair mean. The sum of the isolated-body fields explains 98.7% of
+  that step. This makes the isolated surface the next numerical priority.
+  Neither the existence nor the extent of the continuum negative region
+  is settled.
 
 ## Phase 1 cluster CPU results
 
@@ -36,9 +40,19 @@ from 60% to 100%. All nine maps are archived. No runs remain active.
 
 ## Before optimization
 
-1. Improve quadrature between adjacent triangles. Check results with an
-   independent implementation at the same finite geometry.
-2. Refine the target grid, frequency order and cutoff separately. Hold the
-   physical surfaces and target volume fixed when comparing meshes.
-3. Quantify uncertainty in the sign and extent of each region. Validate
-   device agreement before moving the electromagnetic solve to GPUs.
+1. Hold one faceted surface and the probes fixed. Change the adjacent-panel
+   quadrature while keeping the current basis fixed. Independently estimate
+   discretization error with a second method for the same finite boundary.
+2. Repeat mesh and target-grid tests. Require less than 2% mean variation
+   on successive refinements for **both** the flat and curved cases.
+   Check the uncertainty of negative volume separately near zero crossings.
+3. For the eventual experiment, define equal material and clearance
+   constraints before scoring candidates. The current zero-thickness
+   model has no material volume parameter. Equal projected footprint alone
+   leaves curved surfaces with a different area. Fix the target, available
+   surface material, bounding volume and clearance for every control.
+4. Only then compare flat plates with two 5 × 5 spline nets with 50 height
+   variables. Benchmark a feasible search budget before using differential
+   evolution and CMA-ES. The proposed 10,000 evaluations and 100 refined
+   finalists are planning targets. Extra bodies, holes and topology changes
+   follow a verified two-surface result.

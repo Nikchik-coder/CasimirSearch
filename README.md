@@ -55,22 +55,30 @@ faster-than-light travel.
 
 ## Electromagnetic simulation
 
-The [CPU prototype](scripts/campaigns/electromagnetic/README.md) accepts
-STL meshes, B-spline patches, square plates and a spherical shell. It
-estimates the static electromagnetic stress tensor in a vacuum target,
-maps negative density and null projections, and computes forces on each
-perfect conductor. See the [field equations and units](research/electromagnetic/METHOD.md).
+[Phase 2 results](results/electromagnetic/convergence-01/README.md) ·
+[Offline convergence charts](results/electromagnetic/convergence-01/report.html) ·
+[Field equations and units](research/electromagnetic/METHOD.md) ·
+[Run the solver](scripts/campaigns/electromagnetic/README.md)
 
-Download the **[offline map comparison](results/electromagnetic/compare.html)**
-and open the HTML file locally. Compare nine CPU
-maps of the shell, finite plates and curved pair. Choose a quantity and
-slice direction, then select a cell to compare its value across meshes.
+**Surface resolution is blocking the shape search.** From 2,000 to 4,000
+triangles, the signed mean changed 0.41% for the shell, 5.79% for flat
+plates and 17.89% for the curved pair. The target is below 2%. Splitting
+400 triangles into 1,600 without moving the surface reversed the sign
+of the curved-pair mean. A solver can agree across devices while still
+producing a mesh-dependent answer.
 
-The [finer shell check](results/electromagnetic/pec-refine-01/README.md)
-came within 1.2% of the published center value. For the same curved pair,
-the estimated fraction of negative samples changed from 20% to 60% to
-100% across meshes. [Validation is in progress](research/electromagnetic/STATUS.md).
-The optimizer still uses the scalar model.
+The FP64 batched solver accepts STL surfaces, B-spline patches, plates
+and hollow shells. It computes the total static electromagnetic tensor
+and separate electric and magnetic energy contributions on CPU or CUDA.
+The original CPU path also calculates forces and interaction energy.
+In the [warm 500-triangle benchmarks](results/electromagnetic/convergence-01/warm.csv)
+a single H100 ran the field calculation 23–25 times faster than a single
+CPU thread. Both devices passed the pointwise checks.
+
+Download the [Phase 2 report](results/electromagnetic/convergence-01/report.html)
+and open it locally to explore all 19 refinement series. The
+[Phase 1 map viewer](results/electromagnetic/compare.html) shows nine
+preliminary maps with selectable fields and slices.
 
 ## Scalar experiment
 

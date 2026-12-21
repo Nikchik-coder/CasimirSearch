@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .metrics import measure
 from .observables import minimum_null_stress, null_stress
 
 
@@ -85,10 +86,11 @@ def save_map(folder, cube, tensor, direction):
             np.savetxt(stream, values)
         print("TENSORS spatial_stress double", file=stream)
         np.savetxt(stream, tensor[:, 1:, 1:].reshape(-1, 3))
+    metrics = measure(data["density"], cube.extent**3)
     return {
-        "energy_in_cube": float(data["density"].sum() * cube.step**3),
-        "negative_energy": float(np.minimum(data["density"], 0).sum() * cube.step**3),
-        "mean_density": float(data["density"].mean()),
-        "negative_volume": float(data["negative_density"].sum() * cube.step**3),
+        "energy_in_cube": metrics.mean * cube.extent**3,
+        "negative_energy": metrics.negative_energy,
+        "mean_density": metrics.mean,
+        "negative_volume": metrics.negative_volume,
         "nec_volume": float(data["nec_violation"].sum() * cube.step**3),
     }

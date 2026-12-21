@@ -6,12 +6,11 @@ import numpy as np
 
 from casimir_search.quadrature import rule
 
-from .basis import Currents, rwg
+from .basis import Currents, assemble, rwg
 from .green import VacuumKernel, probe_fields
 from .mesh import validate_scene
 from .observables import stress_tensor
 from .runtime import CPU
-from .solver import _matrix
 
 
 @dataclass(frozen=True)
@@ -68,7 +67,7 @@ def integrate(bodies, probes, *, order=32, cutoff=32.0, batch=256, runtime=CPU):
     freq, weights = rule(order, 0, cutoff)
     with runtime.errors():
         for k, w in zip(freq, weights / np.pi):
-            m = _matrix(kernel.evaluate(k), currents, k)
+            m = assemble(kernel.evaluate(k), currents, k)
             lower = runtime.factor(m)
             del m
             for start in range(0, len(points), batch):

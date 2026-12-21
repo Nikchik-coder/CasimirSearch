@@ -1,4 +1,4 @@
-# Electromagnetic CPU experiments
+# Electromagnetic experiments
 
 Run from the repository root with the [project environment](../../../README.md#run-locally).
 Each command creates a new directory in `runs/electromagnetic/`. Keep the
@@ -24,8 +24,11 @@ spacing. Values up to 3 are allowed. Check stretched triangles separately. For o
 The order sets the zero-based indices used for forces. A closed mesh models
 a hollow conducting shell. Meshes have no inferred material, scale or thickness.
 
-The dense implementation allows 1,280 triangles across all surfaces and
-4,096 sample points. Use conforming meshes with shared vertex coordinates,
+The default CPU solve allows 1,280 triangles and 4,096 points. Use
+`--field-backend cpu` or `--field-backend cuda` for batched field calculations
+up to 4,096 triangles and 40³ sample points. The batched path reports the
+full tensor and separate electric and magnetic densities. It omits forces
+and the interaction tensor. Use CUDA only within an allocated GPU budget. Use conforming meshes with shared vertex coordinates,
 disjoint bodies, no self-intersections and a target cube entirely in vacuum.
 The map command rejects triangles intersecting the target cube, including
 between sample points. Check any additional clearance required by the study.
@@ -45,10 +48,12 @@ Refine especially near corners, thin gaps or probes close to a surface.
   `nec_violation` uses the least null projection across directions. Both
   flags are raw estimates with a zero threshold. Check their stability
   under refinement before attributing meaning to any individual point.
-- `fields.npz` stores the full tensor and the interaction tensor after
+- In the default solve, `fields.npz` stores the full tensor and the interaction tensor after
   subtracting all isolated-body tensors. `forces.csv` gives each net force.
-  `summary.json` contains midpoint estimates of the target energy and
-  flagged volumes, and the separate system interaction energy.
+  The batched path instead includes `electric` and `magnetic` arrays.
+  Both paths report the mean, signed total, signed negative part and
+  flagged volumes in `summary.json`. The default path also reports the
+  separate system interaction energy.
 - `validate.py` writes `checks.csv` for the center of a unit spherical
   shell and the midpoint between finite squares of side 3 and gap 1.
   The infinite-plane comparison includes finite-size effects. Increase
@@ -77,3 +82,42 @@ the central cell size approximately fixed as the outer edges move.
 .venv/bin/python "$em/simulate.py" plates-map-03 --gap 1 --width 3 --cells 16 --grid 5 --grading 1.6
 .venv/bin/python "$em/simulate.py" plates-map-04 --gap 1 --width 5 --cells 16 --grid 5 --grading 2.4
 ```
+
+
+## Phase 2 validation
+
+The [results](../../../results/electromagnetic/convergence-01/README.md)
+and [case definitions](../../../src/casimir_search/em/refinement.py) give
+the settings for each series. The following CPU-only command runs the
+reference tests and six benchmark cases in a fresh directory.
+
+```bash
+em=scripts/campaigns/electromagnetic
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+.venv/bin/python "$em/phase2.py" validation-cpu-02 cpu --workers 6
+```
+
+For a complete reproduction, start with two fresh IDs and the CUDA 12
+extra installed. Only run with both devices allocated and idle, and check
+available memory, storage and quotas first. The [launcher](run_phase2.sh)
+runs the CPU reference and repeat timings, then requires both GPU
+benchmarks to match before starting disjoint sweeps. Each GPU process
+sees one physical device. The device phases share a 30-minute cap with
+one host thread and a 24 GiB CuPy pool limit per worker. No restart
+checkpoints. Run IDs, logs and CSVs remain in `runs/electromagnetic/`.
+
+```bash
+CUDA_VISIBLE_DEVICES=0,1 bash "$em/run_phase2.sh" convergence-cpu-02 convergence-gpu-02
+.venv/bin/python "$em/pack_phase2.py" convergence-cpu-02 convergence-gpu-02 convergence-02
+```
+
+The [packager](pack_phase2.py) recomputes the signed metrics from the raw
+samples and verifies the device comparisons. Review the small tables under
+`results/electromagnetic/convergence-02/` before staging any evidence.
+The packager records failed convergence as a scientific result. An exit
+code of zero indicates a successful data check. Inspect `status.json`
+before interpreting the estimates.
+
+The [archived report](../../../results/electromagnetic/convergence-01/report.html)
+is self-contained. Run `.venv/bin/python "$em/refresh_convergence.py"`
+to regenerate its embedded series from the archived convergence table.

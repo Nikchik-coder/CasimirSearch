@@ -109,3 +109,54 @@ over a small vacuum cube answer different questions.
   gives $u(0)\simeq -0.0381/a^4$ and equal pressures $u(0)/3$ for a conducting
   shell of radius $a$. Inscribed planar triangles approximate this shell.
   Check the density and isotropy as the mesh approaches the smooth sphere.
+
+## Phase 2 numerical design
+
+The [batched path](../../src/casimir_search/em/integrate.py) computes the
+same total static tensor. With a lower Cholesky factor $M=AA^T$, each
+coupling $F$ needs one triangular solve for $Y=A^{-1}F^T$. The covariance
+contribution is $Y^TY$. This avoids forming the inverse for local fields.
+Host code prepares the mesh, sparse basis and quadrature rules. The
+[CuPy runtime](../../src/casimir_search/em/runtime.py) evaluates distances,
+Green kernels and self-panel moments, assembles the dense matrix, applies
+cuSOLVER Cholesky and triangular solves, and accumulates the frequency
+integrals on device. The full tensor is reconstructed on the host. Net
+forces and the isolated-body interaction tensor remain available through
+the original CPU solver.
+
+For density samples $u_i$ at the midpoints of equal-volume cells, we report
+
+$$
+\bar{u}=N^{-1}\sum_i u_i,\qquad
+E_- = (V/N)\sum_i\min(u_i,0),\qquad
+V_-=(V/N)\sum_i\mathbf{1}_{u_i<0}.
+$$
+
+The negative integral is signed. Its magnitude is $-E_-$. The mean includes
+positive samples. Each fractional step is $|x_j-x_{j-1}|/|x_{j-1}|$. A
+step from zero to zero counts as zero. A step away from zero is unbounded.
+A primary step passes strictly below 0.02. The final step of each series is
+recorded in [status.json](../../results/electromagnetic/convergence-01/status.json).
+This diagnostic cannot certify a continuum error bound or select a winner.
+
+The [case generator](../../src/casimir_search/em/refinement.py) fixes the cube
+side at 0.3 for both pairs and 0.6 for the unit shell. Square plates of
+width 3 sit at z = ±0.5. The curved pair uses the original
+[control nets](../../scripts/campaigns/electromagnetic/configs/bowls.json).
+Triangle counts are totals across surfaces. Each patch has a uniform
+interior parameter grid, with extra rim splits to achieve the exact face
+count. For a closed shell, the convex hull of F/2 + 2 Fibonacci points on
+the unit sphere gives F faces. Successive meshes need not be nested.
+Separate regular-grid and fixed-facet tests check the influence of this choice.
+
+| Series | Varied levels | Fixed settings |
+| --- | --- | --- |
+| Mesh | 250, 500, 1,000, 2,000, 4,000 faces | 32 nodes, cutoff 32, 10³ probes |
+| Frequency | 16, 32, 64, 128 nodes | 1,000 faces, cutoff 32, 10³ probes |
+| Target | 10³, 20³, 40³ probes | 1,000 faces, 32 nodes, cutoff 32 |
+| Cutoff | 24, 32, 48 | 1,000 faces, 64 nodes, 10³ probes |
+
+An extra mesh series uses 20³ probes. Other curved-pair controls change
+only frequency order, grid or mesh distribution from a named baseline.
+The [results](../../results/electromagnetic/convergence-01/README.md) include
+center-only width controls and separately integrated isolated surfaces.

@@ -65,3 +65,15 @@ def rwg(bodies):
         sparse(div),
         tuple(blocks),
     )
+
+
+def assemble(g, currents, k):
+    """Contract current and divergence quadrature weights with the scalar kernel."""
+
+    def contract(a):
+        return a.T @ (a.T @ g).T
+
+    m = contract(currents.divergence)
+    for j in currents.components:
+        m += k**2 * contract(j)
+    return (m + m.T) / 2

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CasimirSearch · Convergence study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f4;color:#142a3b;font:15px/1.5 system-ui,sans-serif}
+main{width:min(1150px,94%);margin:32px auto}h1{font-size:clamp(28px,4vw,43px);letter-spacing:-.04em;margin:8px 0}
+h2{font-size:20px;letter-spacing:-.02em;margin:0 0 8px}h3{margin:0;font-size:15px}
+p{margin:5px 0 16px;max-width:90ch;color:#495f6f}.eyebrow{display:flex;align-items:center;justify-content:space-between;font-size:12px;letter-spacing:.1em;color:#196758;font-weight:720;text-transform:uppercase}
+.badge{background:#ffead2;color:#873c10;padding:5px 10px;border-radius:4px;letter-spacing:.05em}
+nav{display:flex;gap:16px;flex-wrap:wrap;background:#153348;border-radius:12px;padding:14px 20px;color:white;align-items:center}
+label{font-size:13px;font-weight:600;display:grid;gap:5px;flex:1;min-width:170px}select{font:inherit;background:#f4f9fa;color:#142a3b;border:0;border-radius:6px;padding:9px}
+#settings{flex:1.45;min-width:225px;color:#c9e6f4;font-size:14px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;margin:16px 0}
+article,.table,.explain{padding:18px;border:1px solid #dce5e6;border-radius:12px;background:white}
+article svg{width:100%;display:block}strong{font-variant-numeric:tabular-nums}
+.last{font-size:25px;font-weight:720;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.pass{color:#107058}.fail{color:#ab4416}
+.small,footer{font-size:13px;color:#475f6e}text{font-size:11px;fill:#415664;font-family:ui-monospace,monospace}
+.table{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums;text-align:right}
+th{font-size:12px;color:#496371}th,td{padding:7px 10px;border-bottom:1px solid #ebeeee}tr:last-child td{border-bottom:0}tr:hover td{background:#f1f8f6}th:first-child,td:first-child{text-align:left}
+.explain{margin:16px 0;border-left:4px solid #c66622}.explain p{max-width:none;margin-bottom:0}a{color:#155a76}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">CasimirSearch / Phase 2 <span class="badge">Optimization on hold</span></div>
+<h1>Does the estimate survive refinement?</h1>
+<p>Choose one geometry and one numerical setting. Each point is a separate FP64 estimate in the same target cube. The primary test requires less than 2% change in the signed mean between the last two levels.</p>
+<nav>
+<label>Geometry<select id="shape"><option value="bowls">Curved pair</option><option value="flat">Flat plates</option><option value="shell">Spherical shell</option></select></label>
+<label>Refinement<select id="axis"></select></label>
+<div id="settings"></div>
+</nav>
+<section id="charts"></section>
+<div class="table"><h2 id="heading"></h2><table>
+<thead><tr><th id="variable"></th><th>Mean density</th><th>Mean change</th><th>Negative integral</th><th>Negative volume</th><th>Below zero</th></tr></thead>
+<tbody id="rows"></tbody></table>
+<div class="small">The integral sums only negative contributions. Volume is in L³, density in ℏc/L⁴ and energy in ℏc/L. The charts use separate linear vertical scales and equally spaced refinement levels.</div>
+</div>
+<div class="explain"><h2>Why the sign changed in the curved pair</h2>
+<p>With the same 1,000 probes, subdividing the original 400 flat facets into 1,600 changed the mean from <strong>+0.001716</strong> to <strong>−0.000891</strong>. Moving the new vertices onto the smooth spline then gave <strong>−0.000913</strong>. The first step alone changed 608 sample signs. The numerical mesh has a much larger effect than the change in surface shape in this test.</p></div>
+<footer>These are ideal conducting boundaries. A small step does not bound the continuum error. The flat and curved cases use different clearances and surface areas. See <a href="README.md">study notes</a> and <a href="convergence.csv">full precision data</a> in the repository.</footer>
+</main>
+<script type="application/json" id="series">[{"shape":"flat","axis":"mesh","faces":250.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":null,"mean":0.010700738076707307,"mean_step":null,"negative_energy":-2.8930497314148724e-07,"negative_energy_step":null,"negative_volume":0.0009719999999999998,"negative_volume_step":null},
+{"shape":"flat","axis":"mesh","faces":500.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":0.0,"mean":-0.004134539751055425,"mean_step":1.3863789321276099,"negative_energy":-0.0001273879442959129,"negative_energy_step":439.324073632888,"negative_volume":0.021599999999999998,"negative_volume_step":21.222222222222225},
+{"shape":"flat","axis":"mesh","faces":1000.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":0.0,"mean":-0.008556301950441261,"mean_step":1.0694690257257997,"negative_energy":-0.000231020152661914,"negative_energy_step":0.8135166081750328,"negative_volume":0.026999999999999996,"negative_volume_step":0.24999999999999997},
+{"shape":"flat","axis":"mesh","faces":2000.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":0.0,"mean":-0.010702911211644552,"mean_step":0.2508804941242854,"negative_energy":-0.00028897860271440287,"negative_energy_step":0.25088049412428554,"negative_volume":0.026999999999999996,"negative_volume_step":0.0},
+{"shape":"flat","axis":"mesh","faces":4000.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":0.0,"mean":-0.011322856770911488,"mean_step":0.057923077843759795,"negative_energy":-0.00030571713281461017,"negative_energy_step":0.05792307784375983,"negative_volume":0.026999999999999996,"negative_volume_step":0.0},
+{"shape":"flat","axis":"order","faces":1000.0,"grid":10.0,"order":16.0,"cutoff":32.0,"extent":0.3,"mean_pass":null,"mean":-0.008626184706400664,"mean_step":null,"negative_energy":-0.0002329069870728179,"negative_energy_step":null,"negative_volume":0.026999999999999996,"negative_volume_step":null},
+{"shape":"flat","axis":"order","faces":1000.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":1.0,"mean":-0.008556301950441261,"mean_step":0.008101235753455373,"negative_energy":-0.000231020152661914,"negative_energy_step":0.008101235753455394,"negative_volume":0.026999999999999996,"negative_volume_step":0.0},
+{"shape":"flat","axis":"order","faces":1000.0,"grid":10.0,"order":64.0,"cutoff":32.0,"extent":0.3,"mean_pass":1.0,"mean":-0.008556259261821318,"mean_step":4.989143696659903e-06,"negative_energy":-0.00023101900006917555,"negative_energy_step":4.98914369666272e-06,"negative_volume":0.026999999999999996,"negative_volume_step":0.0},
+{"shape":"flat","axis":"order","faces":1000.0,"grid":10.0,"order":128.0,"cutoff":32.0,"extent":0.3,"mean_pass":1.0,"mean":-0.008556259261836655,"mean_step":1.7924527275072687e-12,"negative_energy":-0.00023101900006958966,"negative_energy_step":1.7925409583490466e-12,"negative_volume":0.026999999999999996,"negative_volume_step":0.0},
+{"shape":"flat","axis":"grid","faces":1000.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":null,"mean":-0.008556301950441261,"mean_step":null,"negative_energy":-0.000231020152661914,"negative_energy_step":null,"negative_volume":0.026999999999999996,"negative_volume_step":null},
+{"shape":"flat","axis":"grid","faces":1000.0,"grid":20.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":1.0,"mean":-0.008526401740157749,"mean_step":0.0034945249076875086,"negative_energy":-0.0002302128469842592,"negative_energy_step":0.0034945249076874397,"negative_volume":0.026999999999999996,"negative_volume_step":0.0},
+{"shape":"flat","axis":"grid","faces":1000.0,"grid":40.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":1.0,"mean":-0.008518831014518653,"mean_step":0.000887915661238332,"negative_energy":-0.0002300084373920036,"negative_energy_step":0.0008879156612382982,"negative_volume":0.026999999999999996,"negative_volume_step":0.0},
+{"shape":"flat","axis":"cutoff","faces":1000.0,"grid":10.0,"order":64.0,"cutoff":24.0,"extent":0.3,"mean_pass":null,"mean":-0.008556261197814012,"mean_step":null,"negative_energy":-0.00023101905234097832,"negative_energy_step":null,"negative_volume":0.026999999999999996,"negative_volume_step":null},
+{"shape":"flat","axis":"cutoff","faces":1000.0,"grid":10.0,"order":64.0,"cutoff":32.0,"extent":0.3,"mean_pass":1.0,"mean":-0.008556259261821318,"mean_step":2.262661984626039e-07,"negative_energy":-0.00023101900006917555,"negative_energy_step":2.2626619857523903e-07,"negative_volume":0.026999999999999996,"negative_volume_step":0.0},
+{"shape":"flat","axis":"cutoff","faces":1000.0,"grid":10.0,"order":64.0,"cutoff":48.0,"extent":0.3,"mean_pass":1.0,"mean":-0.00855625925175276,"mean_step":1.1767477498986582e-09,"negative_energy":-0.00023101899979732448,"negative_energy_step":1.176747642895297e-09,"negative_volume":0.026999999999999996,"negative_volume_step":0.0},
+{"shape":"flat","axis":"mesh_grid20","faces":1000.0,"grid":20.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":null,"mean":-0.008526401740157749,"mean_step":null,"negative_energy":-0.0002302128469842592,"negative_energy_step":null,"negative_volume":0.026999999999999996,"negative_volume_step":null},
+{"shape":"flat","axis":"mesh_grid20","faces":2000.0,"grid":20.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":0.0,"mean":-0.0106930900025021,"mean_step":0.2541151975210899,"negative_energy":-0.00028871343006755667,"negative_energy_step":0.25411519752108996,"negative_volume":0.026999999999999996,"negative_volume_step":0.0},
+{"shape":"flat","axis":"mesh_grid20","faces":4000.0,"grid":20.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":0.0,"mean":-0.011319259763550523,"mean_step":0.05855835505937988,"negative_energy":-0.00030562001361586407,"negative_energy_step":0.0585583550593798,"negative_volume":0.026999999999999996,"negative_volume_step":0.0},
+{"shape":"shell","axis":"mesh","faces":250.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.6,"mean_pass":null,"mean":-0.05230923955122878,"mean_step":null,"negative_energy":-0.011298795743065415,"negative_energy_step":null,"negative_volume":0.21599999999999997,"negative_volume_step":null},
+{"shape":"shell","axis":"mesh","faces":500.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.6,"mean_pass":0.0,"mean":-0.05077106370543758,"mean_step":0.02940543313165148,"negative_energy":-0.010966549760374516,"negative_energy_step":0.02940543313165155,"negative_volume":0.21599999999999997,"negative_volume_step":0.0},
+{"shape":"shell","axis":"mesh","faces":1000.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.6,"mean_pass":1.0,"mean":-0.04997722739137697,"mean_step":0.015635605325629413,"negative_energy":-0.010795081116537424,"negative_energy_step":0.01563560532562946,"negative_volume":0.21599999999999997,"negative_volume_step":0.0},
+{"shape":"shell","axis":"mesh","faces":2000.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.6,"mean_pass":1.0,"mean":-0.04956295192306045,"mean_step":0.008289284739073017,"negative_energy":-0.010705597615381056,"negative_energy_step":0.008289284739072901,"negative_volume":0.21599999999999997,"negative_volume_step":0.0},
+{"shape":"shell","axis":"mesh","faces":4000.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.6,"mean_pass":1.0,"mean":-0.049358617070156,"mean_step":0.004122733714925822,"negative_energy":-0.010661461287153694,"negative_energy_step":0.004122733714925931,"negative_volume":0.21599999999999997,"negative_volume_step":0.0},
+{"shape":"shell","axis":"order","faces":1000.0,"grid":10.0,"order":16.0,"cutoff":32.0,"extent":0.6,"mean_pass":null,"mean":-0.04998202818276482,"mean_step":null,"negative_energy":-0.0107961180874772,"negative_energy_step":null,"negative_volume":0.21599999999999997,"negative_volume_step":null},
+{"shape":"shell","axis":"order","faces":1000.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.6,"mean_pass":1.0,"mean":-0.04997722739137697,"mean_step":9.605035174434516e-05,"negative_energy":-0.010795081116537424,"negative_energy_step":9.605035174436575e-05,"negative_volume":0.21599999999999997,"negative_volume_step":0.0},
+{"shape":"shell","axis":"order","faces":1000.0,"grid":10.0,"order":64.0,"cutoff":32.0,"extent":0.6,"mean_pass":1.0,"mean":-0.04997722738191093,"mean_step":1.8940704712529737e-10,"negative_energy":-0.01079508111449276,"negative_energy_step":1.8940691856871078e-10,"negative_volume":0.21599999999999997,"negative_volume_step":0.0},
+{"shape":"shell","axis":"order","faces":1000.0,"grid":10.0,"order":128.0,"cutoff":32.0,"extent":0.6,"mean_pass":1.0,"mean":-0.04997722738178619,"mean_step":2.4959466990297585e-12,"negative_energy":-0.010795081114465817,"negative_energy_step":2.4959261299758933e-12,"negative_volume":0.21599999999999997,"negative_volume_step":0.0},
+{"shape":"shell","axis":"grid","faces":1000.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.6,"mean_pass":null,"mean":-0.04997722739137697,"mean_step":null,"negative_energy":-0.010795081116537424,"negative_energy_step":null,"negative_volume":0.21599999999999997,"negative_volume_step":null},
+{"shape":"shell","axis":"grid","faces":1000.0,"grid":20.0,"order":32.0,"cutoff":32.0,"extent":0.6,"mean_pass":1.0,"mean":-0.0501038320156746,"mean_step":0.0025332462584643925,"negative_energy":-0.010822427715385713,"negative_energy_step":0.0025332462584645435,"negative_volume":0.21599999999999997,"negative_volume_step":0.0},
+{"shape":"shell","axis":"grid","faces":1000.0,"grid":40.0,"order":32.0,"cutoff":32.0,"extent":0.6,"mean_pass":1.0,"mean":-0.0501356523406654,"mean_step":0.0006350876511969236,"negative_energy":-0.010829300905583724,"negative_energy_step":0.0006350876511967673,"negative_volume":0.21599999999999997,"negative_volume_step":0.0},
+{"shape":"shell","axis":"cutoff","faces":1000.0,"grid":10.0,"order":64.0,"cutoff":24.0,"extent":0.6,"mean_pass":null,"mean":-0.049977227381893814,"mean_step":null,"negative_energy":-0.010795081114489062,"negative_energy_step":null,"negative_volume":0.21599999999999997,"negative_volume_step":null},
+{"shape":"shell","axis":"cutoff","faces":1000.0,"grid":10.0,"order":64.0,"cutoff":32.0,"extent":0.6,"mean_pass":1.0,"mean":-0.04997722738191093,"mean_step":3.4252102722971146e-13,"negative_energy":-0.01079508111449276,"negative_energy_step":3.4260330344517303e-13,"negative_volume":0.21599999999999997,"negative_volume_step":0.0},
+{"shape":"shell","axis":"cutoff","faces":1000.0,"grid":10.0,"order":64.0,"cutoff":48.0,"extent":0.6,"mean_pass":1.0,"mean":-0.0499772273819208,"mean_step":1.974320635267462e-13,"negative_energy":-0.01079508111449489,"negative_energy_step":1.9733436052088571e-13,"negative_volume":0.21599999999999997,"negative_volume_step":0.0},
+{"shape":"shell","axis":"mesh_grid20","faces":1000.0,"grid":20.0,"order":32.0,"cutoff":32.0,"extent":0.6,"mean_pass":null,"mean":-0.0501038320156746,"mean_step":null,"negative_energy":-0.010822427715385713,"negative_energy_step":null,"negative_volume":0.21599999999999997,"negative_volume_step":null},
+{"shape":"shell","axis":"mesh_grid20","faces":2000.0,"grid":20.0,"order":32.0,"cutoff":32.0,"extent":0.6,"mean_pass":1.0,"mean":-0.0496883166425327,"mean_step":0.008293085706736238,"negative_energy":-0.01073267639478706,"negative_energy_step":0.008293085706736347,"negative_volume":0.21599999999999997,"negative_volume_step":0.0},
+{"shape":"shell","axis":"mesh_grid20","faces":4000.0,"grid":20.0,"order":32.0,"cutoff":32.0,"extent":0.6,"mean_pass":1.0,"mean":-0.04948327081802223,"mean_step":0.004126640594118067,"negative_energy":-0.0106883864966928,"negative_energy_step":0.004126640594117958,"negative_volume":0.21599999999999997,"negative_volume_step":0.0},
+{"shape":"bowls","axis":"mesh","faces":250.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":null,"mean":0.006253532196473089,"mean_step":null,"negative_energy":0.0,"negative_energy_step":null,"negative_volume":0.0,"negative_volume_step":null},
+{"shape":"bowls","axis":"mesh","faces":500.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":0.0,"mean":0.0010236483966530954,"mean_step":0.8363087668709183,"negative_energy":-3.740261127242027e-06,"negative_energy_step":"unbounded","negative_volume":0.010799999999999999,"negative_volume_step":"unbounded"},
+{"shape":"bowls","axis":"mesh","faces":1000.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":0.0,"mean":-0.0003807392226612765,"mean_step":1.3719433585849745,"negative_energy":-1.687917532363411e-05,"negative_energy_step":3.5128333956940545,"negative_volume":0.016199999999999996,"negative_volume_step":0.4999999999999998},
+{"shape":"bowls","axis":"mesh","faces":2000.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":0.0,"mean":-0.001009074412198704,"mean_step":1.6503032840838254,"negative_energy":-2.7534278566809432e-05,"negative_energy_step":0.6312573356742209,"negative_volume":0.021599999999999998,"negative_volume_step":0.33333333333333354},
+{"shape":"bowls","axis":"mesh","faces":4000.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":0.0,"mean":-0.0011895689495896513,"mean_step":0.178871384715486,"negative_energy":-3.211836163892058e-05,"negative_energy_step":0.16648640569929166,"negative_volume":0.026999999999999996,"negative_volume_step":0.24999999999999997},
+{"shape":"bowls","axis":"order","faces":1000.0,"grid":10.0,"order":16.0,"cutoff":32.0,"extent":0.3,"mean_pass":null,"mean":-0.0004317584012640112,"mean_step":null,"negative_energy":-1.782188611715986e-05,"negative_energy_step":null,"negative_volume":0.020519999999999997,"negative_volume_step":null},
+{"shape":"bowls","axis":"order","faces":1000.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":0.0,"mean":-0.0003807392226612765,"mean_step":0.11816603557306929,"negative_energy":-1.687917532363411e-05,"negative_energy_step":0.052896241583434846,"negative_volume":0.016199999999999996,"negative_volume_step":0.21052631578947376},
+{"shape":"bowls","axis":"order","faces":1000.0,"grid":10.0,"order":64.0,"cutoff":32.0,"extent":0.3,"mean_pass":1.0,"mean":-0.0003807047522788292,"mean_step":9.053541215533774e-05,"negative_energy":-1.687861740853782e-05,"negative_energy_step":3.305345703169791e-05,"negative_volume":0.016199999999999996,"negative_volume_step":0.0},
+{"shape":"bowls","axis":"order","faces":1000.0,"grid":10.0,"order":128.0,"cutoff":32.0,"extent":0.3,"mean_pass":1.0,"mean":-0.0003807047523233931,"mean_step":1.170563472581092e-10,"negative_energy":-1.687861740915117e-05,"negative_energy_step":3.633888338056292e-11,"negative_volume":0.016199999999999996,"negative_volume_step":0.0},
+{"shape":"bowls","axis":"grid","faces":1000.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":null,"mean":-0.0003807392226612765,"mean_step":null,"negative_energy":-1.687917532363411e-05,"negative_energy_step":null,"negative_volume":0.016199999999999996,"negative_volume_step":null},
+{"shape":"bowls","axis":"grid","faces":1000.0,"grid":20.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":0.0,"mean":-0.0003691321169561317,"mean_step":0.030485710466113487,"negative_energy":-1.7246704757096452e-05,"negative_energy_step":0.02177413448320139,"negative_volume":0.018899999999999997,"negative_volume_step":0.16666666666666677},
+{"shape":"bowls","axis":"grid","faces":1000.0,"grid":40.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":1.0,"mean":-0.00036621212073387525,"mean_step":0.007910436638065545,"negative_energy":-1.7206656829125805e-05,"negative_energy_step":0.0023220625930972898,"negative_volume":0.018899999999999997,"negative_volume_step":0.0},
+{"shape":"bowls","axis":"cutoff","faces":1000.0,"grid":10.0,"order":64.0,"cutoff":24.0,"extent":0.3,"mean_pass":null,"mean":-0.00038070477681822714,"mean_step":null,"negative_energy":-1.687861743244802e-05,"negative_energy_step":null,"negative_volume":0.016199999999999996,"negative_volume_step":null},
+{"shape":"bowls","axis":"cutoff","faces":1000.0,"grid":10.0,"order":64.0,"cutoff":32.0,"extent":0.3,"mean_pass":1.0,"mean":-0.0003807047522788292,"mean_step":6.445781471668779e-08,"negative_energy":-1.687861740853782e-05,"negative_energy_step":1.4165971818989694e-09,"negative_volume":0.016199999999999996,"negative_volume_step":0.0},
+{"shape":"bowls","axis":"cutoff","faces":1000.0,"grid":10.0,"order":64.0,"cutoff":48.0,"extent":0.3,"mean_pass":1.0,"mean":-0.00038070475007069825,"mean_step":5.8001138909252726e-09,"negative_energy":-1.6878617373165272e-05,"negative_energy_step":2.0957016586545056e-09,"negative_volume":0.016199999999999996,"negative_volume_step":0.0},
+{"shape":"bowls","axis":"mesh_grid20","faces":1000.0,"grid":20.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":null,"mean":-0.0003691321169561317,"mean_step":null,"negative_energy":-1.7246704757096452e-05,"negative_energy_step":null,"negative_volume":0.018899999999999997,"negative_volume_step":null},
+{"shape":"bowls","axis":"mesh_grid20","faces":2000.0,"grid":20.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":0.0,"mean":-0.0010016273738903422,"mean_step":1.7134657968799212,"negative_energy":-2.785147172121577e-05,"negative_energy_step":0.6148865602720894,"negative_volume":0.0243,"negative_volume_step":0.28571428571428586},
+{"shape":"bowls","axis":"mesh_grid20","faces":4000.0,"grid":20.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":0.0,"mean":-0.0011833069010971403,"mean_step":0.18138434705628192,"negative_energy":-3.1949489343068665e-05,"negative_energy_step":0.14713827918584432,"negative_volume":0.026972999999999997,"negative_volume_step":0.10999999999999993},
+{"shape":"bowls","axis":"mesh_order64","faces":1000.0,"grid":10.0,"order":64.0,"cutoff":32.0,"extent":0.3,"mean_pass":null,"mean":-0.0003807047522788292,"mean_step":null,"negative_energy":-1.687861740853782e-05,"negative_energy_step":null,"negative_volume":0.016199999999999996,"negative_volume_step":null},
+{"shape":"bowls","axis":"mesh_order64","faces":2000.0,"grid":10.0,"order":64.0,"cutoff":32.0,"extent":0.3,"mean_pass":0.0,"mean":-0.0010090396483240236,"mean_step":1.650451937581804,"negative_energy":-2.7533528049224957e-05,"negative_energy_step":0.6312667905664772,"negative_volume":0.021599999999999998,"negative_volume_step":0.33333333333333354},
+{"shape":"bowls","axis":"mesh_order64","faces":4000.0,"grid":10.0,"order":64.0,"cutoff":32.0,"extent":0.3,"mean_pass":0.0,"mean":-0.0011895339754728078,"mean_step":0.1788773389118836,"negative_energy":-3.2117417337765804e-05,"negative_energy_step":0.16648390574377842,"negative_volume":0.026999999999999996,"negative_volume_step":0.24999999999999997},
+{"shape":"bowls","axis":"grid_faces4000","faces":4000.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":null,"mean":-0.0011895689495896513,"mean_step":null,"negative_energy":-3.211836163892058e-05,"negative_energy_step":null,"negative_volume":0.026999999999999996,"negative_volume_step":null},
+{"shape":"bowls","axis":"grid_faces4000","faces":4000.0,"grid":20.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":1.0,"mean":-0.0011833069010971403,"mean_step":0.005264132436098866,"negative_energy":-3.1949489343068665e-05,"negative_energy_step":0.005257811645263867,"negative_volume":0.026972999999999997,"negative_volume_step":0.0009999999999999723},
+{"shape":"bowls","axis":"grid_faces4000","faces":4000.0,"grid":40.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":1.0,"mean":-0.0011817359585734666,"mean_step":0.0013275867166980457,"negative_energy":-3.197365147674688e-05,"negative_energy_step":0.0007562604027489628,"negative_volume":0.025649999999999996,"negative_volume_step":0.0490490490490491},
+{"shape":"bowls","axis":"regular_mesh_grade0.0","faces":1024.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":null,"mean":-0.0005392158435807451,"mean_step":null,"negative_energy":-1.9431260636383553e-05,"negative_energy_step":null,"negative_volume":0.021599999999999998,"negative_volume_step":null},
+{"shape":"bowls","axis":"regular_mesh_grade0.0","faces":2304.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":0.0,"mean":-0.0010732355183340834,"mean_step":0.9903634715313615,"negative_energy":-2.897735899502025e-05,"negative_energy_step":0.4912752979475945,"negative_volume":0.026999999999999996,"negative_volume_step":0.24999999999999997},
+{"shape":"bowls","axis":"regular_mesh_grade0.0","faces":4096.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":0.0,"mean":-0.0011967104392081012,"mean_step":0.11504923082091081,"negative_energy":-3.231118185861873e-05,"negative_energy_step":0.11504923082091083,"negative_volume":0.026999999999999996,"negative_volume_step":0.0},
+{"shape":"bowls","axis":"regular_mesh_grade1.6","faces":1024.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":null,"mean":-0.0009550314190494209,"mean_step":null,"negative_energy":-2.6337358293457216e-05,"negative_energy_step":null,"negative_volume":0.021599999999999998,"negative_volume_step":null},
+{"shape":"bowls","axis":"regular_mesh_grade1.6","faces":2304.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":0.0,"mean":-0.0011780811277883722,"mean_step":0.2335522206808245,"negative_energy":-3.1808190450286046e-05,"negative_energy_step":0.2077213703770703,"negative_volume":0.026999999999999996,"negative_volume_step":0.24999999999999997},
+{"shape":"bowls","axis":"regular_mesh_grade1.6","faces":4096.0,"grid":10.0,"order":32.0,"cutoff":32.0,"extent":0.3,"mean_pass":0.0,"mean":-0.0012348742282073844,"mean_step":0.04820814040679068,"negative_energy":-3.3341604161599375e-05,"negative_energy_step":0.048208140406790716,"negative_volume":0.026999999999999996,"negative_volume_step":0.0}]</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const results=JSON.parse(el("series").textContent);
+const names={
+ mesh:["Surface mesh","faces","Triangles"],order:["Frequency order","order","Nodes"],
+ grid:["Target grid","grid","Samples"],cutoff:["Frequency cutoff","cutoff","Cutoff"],
+ mesh_grid20:["Mesh · 20³ probes","faces","Triangles"],mesh_order64:["Mesh · order 64","faces","Triangles"],
+ grid_faces4000:["Grid · 4,000 triangles","grid","Samples"],
+ "regular_mesh_grade0.0":["Uniform mesh","faces","Triangles"],
+ "regular_mesh_grade1.6":["Graded mesh","faces","Triangles"]};
+const metrics=[["mean","Mean energy density"],["negative_energy","Integrated negative energy"],["negative_volume","Volume below zero"]];
+const fmt=x=>x===0?"0":Number(x).toPrecision(6).replace("-","−");
+function percent(x){return x===null?"—":x==="unbounded"?"From zero":x>0&&x<.000001?"<0.0001%":(100*x).toFixed(3)+"%"}
+function card(rows,field,title,labels){
+ const a=rows.map(r=>r[field]), last=rows.at(-1), step=last[field+"_step"];
+ const lo=Math.min(...a),hi=Math.max(...a),span=hi-lo||Math.max(Math.abs(hi)*.2,.001);
+ const y=v=>hi===lo?65:108-87*(v-lo)/span, x=i=>84+198*i/(a.length-1);
+ const article=document.createElement("article");
+ const verdict=field==="mean"?(last.mean_pass?" · Below 2%":" · Above target"):"";
+ const cls=field==="mean"?(last.mean_pass?"pass":"fail"):"";
+ let svg='<svg viewBox="0 0 310 141" role="img" aria-label="'+title+' by refinement level">';
+ for(const t of new Set([lo,hi,...(lo<0&&hi>0?[0]:[])])){
+    svg+='<path d="M75 '+y(t)+'H298" stroke="'+(t===0?"#87999b":"#dde7e8")+'" stroke-dasharray="3,3"/>';
+    if(t!==0||lo===0||hi===0||Math.min(Math.abs(y(0)-y(lo)),Math.abs(y(0)-y(hi)))>13)
+      svg+='<text x="70" y="'+(y(t)+4)+'" text-anchor="end">'+t.toPrecision(3)+'</text>';
+ }
+ svg+='<polyline fill="none" stroke="#146d70" stroke-width="2.4" points="'+a.map((v,i)=>x(i)+","+y(v)).join(" ")+'"/>';
+ a.forEach((v,i)=>{svg+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="4.7" fill="#146d70" stroke="white" stroke-width="1.5"><title>'+labels[i]+' · '+fmt(v)+'</title></circle><text y="131" x="'+x(i)+'" text-anchor="middle">'+labels[i]+'</text>'});
+ article.innerHTML="<h3>"+title+"</h3><div class='last'>"+fmt(a.at(-1))+"</div>"+svg+"</svg><div class='small "+cls+"'>Last step <strong>"+percent(step)+"</strong>"+verdict+"</div>";
+ return article;
+}
+function draw(){
+ const axis=el("axis").value, [name,key,heading]=names[axis];
+ const rows=results.filter(r=>r.shape===el("shape").value&&r.axis===axis);
+ const display=(k,r)=>r[k]+(k==="grid"?"³":"");
+ const labels=rows.map(r=>display(key,r));
+ const keys={faces:"triangles",order:"frequency nodes",grid:"probes",cutoff:"cutoff"};
+ el("settings").textContent=Object.keys(keys).filter(k=>k!==key).map(k=>display(k,rows[0])+" "+keys[k]).join(" · ")+" · Cube side "+rows[0].extent;
+ el("charts").replaceChildren(...metrics.map(([k,t])=>card(rows,k,t,labels)));
+ el("variable").textContent=heading;
+ el("heading").textContent=name+" / "+el("shape").selectedOptions[0].textContent;
+ el("rows").innerHTML=rows.map((r,i)=>"<tr><td>"+labels[i]+"</td><td>"+fmt(r.mean)+"</td><td class='"+(i===0?"":r.mean_pass?"pass":"fail")+"'>"+percent(r.mean_step)+"</td><td>"+fmt(r.negative_energy)+"</td><td>"+fmt(r.negative_volume)+"</td><td>"+(100*r.negative_volume/r.extent**3).toFixed(1)+"%</td></tr>").join("");
+}
+function choose(){
+ const prev=el("axis").value;
+ const axes=[...new Set(results.filter(r=>r.shape===el("shape").value).map(r=>r.axis))];
+ el("axis").replaceChildren(...axes.map(a=>new Option(names[a][0],a)));
+ if(axes.includes(prev))el("axis").value=prev;
+ draw();
+}
+el("shape").onchange=choose;el("axis").onchange=draw;choose();
+</script></body></html>
