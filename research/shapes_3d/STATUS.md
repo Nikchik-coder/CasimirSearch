@@ -5,7 +5,8 @@ Updated 2026-12-21. [Project status](../../STATUS.md) · [Methods](PLAN.md) ·
 
 ## Live and planned
 
-CPU verification is complete. A bounded two-device pilot is waiting for
+CPU replay, independent checks and both 64-node CPU searches passed.
+A bounded two-device pilot is waiting for
 the CUDA environment. Both cards must be free. Both workers must pass
 the CPU/GPU comparison before starting the searches. No restart checkpoints.
 
@@ -35,3 +36,12 @@ on source `846e32c`. Both 320-node surface comparisons preserved the ranking.
 The aligned ellipsoid advantage was 17.73%. All 63 subsets at 96 and 144
 nodes confirmed that pair terms suffice to reverse the conformal mean.
 The original search reached both shape bounds. Global optimality remains open.
+
+## Matched CPU searches
+
+The two cluster workers for `cpu-match-01` completed all four validation
+levels on source `f858a67`. The 64-node searches recorded 659 sector and
+587 paired evaluations including controls. Both ranked the same regular
+design families as the supplied coarser study. The paired finalist's
+144-node mean was −0.00175224, close to the separately height-tuned
+ellipsoid control. The corresponding sphere mean was −0.00148801.

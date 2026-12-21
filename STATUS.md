@@ -13,7 +13,8 @@ Updated 2026-12-21. [Research objective and formulation](README.md) ·
 
 ## Current work
 
-The CPU replay and cluster cross-checks are complete. The two-device pilot
+The CPU replay, surface checks and two cluster CPU searches at the GPU
+settings are complete. The two-device pilot
 is waiting for the locked CUDA environment. No restart checkpoints are planned.
 See the [study log](research/shapes_3d/STATUS.md) for run IDs and settings.
 

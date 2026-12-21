@@ -67,3 +67,39 @@ run=runs/shapes_3d/pilot-01
 See the [study plan](../../../research/shapes_3d/PLAN.md) for units, geometry
 and limitations. [preview.py](preview.py) shows an earlier spheroid example
 with different dimensions. It supplies no inputs to the scalar solver.
+
+## Matched CPU run and result tables
+
+To check both families on CPU, use the same search settings as the GPU
+launcher. Start the two independent workers together when the CPU budget
+allows. Each new comparison needs a fresh ID. Run from the repository root.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+scripts=scripts/campaigns/shapes_3d
+job=runs/shapes_3d/cpu-match-01
+mkdir -p runs/shapes_3d
+mkdir "$job" || exit 1
+for i in 0 1; do
+    family=()
+    if [[ $i == 1 ]]; then family=(--paired); fi
+    (
+        ulimit -v 6291456
+        timeout -k 5s 600s .venv/bin/python -u "$scripts/search3d.py" \
+            "${family[@]}" --seed "$((41+47*i))" --n 64 --eta .68 --rot "$i" \
+            --nf 22 --grid 2 9 5 --random 256 --rounds 7 --pop 36 \
+            --out "$job/search$i.csv" &&
+        timeout -k 5s 300s .venv/bin/python -u "$scripts/validate3d.py" \
+            "${family[@]}" --levels 4 --search "$job/search$i.csv" --out "$job/recheck$i"
+    ) > "$job/worker$i.log" 2>&1 &
+    pids[$i]=$!
+done
+wait "${pids[0]}" && wait "${pids[1]}"
+```
+
+After both workers finish successfully, run
+`.venv/bin/python scripts/campaigns/shapes_3d/pack_search.py RUN_ID` for
+either backend. This checks search counts, the saved minimum and the four
+validation levels before writing the two winners and 24 validation rows
+to a new `results/shapes_3d/RUN_ID/`. Review the tables, document the run
+and keep the full search histories and machine logs local.
