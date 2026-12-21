@@ -6,7 +6,7 @@ from casimir_search.em.benchmarks import plane_modes
 from casimir_search.em.integrate import integrate
 from casimir_search.em.maps import Cube
 from casimir_search.em.mesh import square
-from casimir_search.em.metrics import measure, variation
+from casimir_search.em.metrics import column_fractions, measure, variation
 from casimir_search.em.observables import infinite_plates
 from casimir_search.em.refinement import controlled_pair, scene, sequences, width_series
 from casimir_search.em.solver import solve
@@ -23,6 +23,18 @@ class ConvergenceTests(unittest.TestCase):
         self.assertAlmostEqual(variation(-1.0, -0.97), 0.03)
         with self.assertRaises(ValueError):
             measure([np.nan], 1.0)
+
+    def test_column_sign_lengths(self):
+        # The first column crosses at z=1.5. The second touches zero at
+        # z=1 with no negative segment, and the third is negative throughout.
+        result = column_fractions([0, 1, 3], [[-2, 1, -1], [-1, 0, -1], [3, 2, -1]])
+        self.assertAlmostEqual(result.both, 4 / 9)
+        self.assertAlmostEqual(result.linear, 1 / 2)
+        self.assertAlmostEqual(result.either, 2 / 3)
+        self.assertEqual(result.transitions, 1)
+        self.assertEqual(column_fractions([0, 1], [[0], [-1]]).linear, 1)
+        with self.assertRaises(ValueError):
+            column_fractions([1, 1], [[0], [0]])
 
     def test_exact_counts(self):
         for shape in ("shell", "flat"):
