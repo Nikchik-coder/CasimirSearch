@@ -75,16 +75,8 @@ def integrate(
         mesh, host.points, xp=xp, distance=runtime.distance, panels=panels
     )
 
-    def upload(values):
-        return Currents(
-            xp.asarray(values.points),
-            tuple(map(runtime.sparse, values.components)),
-            runtime.sparse(values.divergence),
-            values.blocks,
-        )
-
-    currents = upload(host)
-    sources = currents if probes_host is host else upload(probes_host)
+    currents = upload(host, runtime)
+    sources = currents if probes_host is host else upload(probes_host, runtime)
     n = currents.divergence.shape[1]
     points = xp.asarray(probes)
     accum = xp.zeros((len(points), 2, 3, 3), dtype=xp.float64)
@@ -106,7 +98,21 @@ def integrate(
                 accum[sl] += w * (y @ y.swapaxes(-1, -2))
                 del fields, y
             del lower
-    electric, magnetic = runtime.host(accum).transpose(1, 0, 2, 3)
+    return field_from_moments(runtime.host(accum), n)
+
+
+def upload(values, runtime):
+    xp = runtime.xp
+    return Currents(
+        xp.asarray(values.points),
+        tuple(map(runtime.sparse, values.components)),
+        runtime.sparse(values.divergence),
+        values.blocks,
+    )
+
+
+def field_from_moments(accum, n):
+    electric, magnetic = accum.transpose(1, 0, 2, 3)
     tensor = stress_tensor(electric - magnetic)
     return Field(
         tensor,

@@ -67,13 +67,13 @@ def rwg(bodies):
     )
 
 
-def assemble(g, currents, k):
+def assemble(g, currents, k, *, signs=(1, 1, 1)):
     """Contract current and divergence quadrature weights with the scalar kernel."""
 
     def contract(a):
         return a.T @ (a.T @ g).T
 
     m = contract(currents.divergence)
-    for j in currents.components:
-        m += k**2 * contract(j)
+    for sign, j in zip(signs, currents.components, strict=True):
+        m += (sign * k**2) * contract(j)
     return (m + m.T) / 2

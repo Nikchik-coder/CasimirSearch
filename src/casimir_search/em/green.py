@@ -59,9 +59,18 @@ class VacuumKernel:
             self.correct = panels.prepare(triangles, xp)
 
     def evaluate(self, k):
-        g = self.xp.exp(-k * self.distance) / (4 * np.pi * self.distance)
+        g = yukawa(self.distance, k, self.xp)
         self.correct(g, k)
         return g
+
+
+def yukawa(r, k, xp):
+    """Keep only one dense work array in addition to the distances."""
+    g = -k * r
+    xp.exp(g, out=g)
+    g /= r
+    g /= 4 * np.pi
+    return g
 
 
 def gradient(x, y, k, distance, g):

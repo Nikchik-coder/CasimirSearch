@@ -130,7 +130,7 @@ def study_cases():
         yield Trial(shape, 4000, "full", grid=40)
 
 
-def sample(t, runtime, dest, reference=None):
+def sample(t, runtime, dest, reference=None, solver=integrate):
     bodies = t.geometry()
     cube = t.target
     check_cube_clearance(bodies, cube.center, cube.extent)
@@ -138,7 +138,7 @@ def sample(t, runtime, dest, reference=None):
     config = METHODS[t.method]
     runtime.sync()
     start = perf_counter()
-    field = integrate(
+    field = solver(
         bodies,
         probes,
         order=t.order,
@@ -195,22 +195,51 @@ def cpu_sample(t, dest):
     return sample(t, CPU, dest)
 
 
+def mirror_checks():
+    return [
+        Trial(s, 4 * n * n, "full", grid=4, grading=g)
+        for n, g in ((8, 0.0), (12, 1.6))
+        for s in ("flat", "bowls")
+    ]
+
+
+def mirror_cases():
+    # Keep both mesh distributions from the earlier convergence campaign.
+    for n in (32, 40, 48, 56):
+        for g in (0.0, 1.6):
+            for shape in ("flat", "bowls"):
+                yield Trial(shape, 4 * n * n, "full", grading=g)
+    for shape in ("flat", "bowls"):
+        yield Trial(shape, 12544, "higher", grading=1.6)
+    for n in (48, 56):
+        for shape in ("flat", "bowls"):
+            yield Trial(shape, 4 * n * n, "full", grading=1.6, grid=20)
+    for shape in ("flat", "bowls"):
+        yield Trial(shape, 12544, "full", grading=1.6, grid=40)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run_id")
     parser.add_argument("phase", choices=["cpu", "check", "study"])
     parser.add_argument("--worker", type=int, choices=(0, 1))
+    parser.add_argument("--mirror", action="store_true")
     args = parser.parse_args()
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", args.run_id):
         parser.error("Use a simple run ID")
     root = ROOT / "runs/electromagnetic" / args.run_id
+    if args.mirror:
+        root = root / "mirror"
     if args.phase == "cpu":
         dest = root / "cpu"
         dest.mkdir(parents=True)
         with ProcessPoolExecutor(4) as pool:
             write_rows(
                 dest / "summary.csv",
-                pool.map(partial(cpu_sample, dest=dest), cpu_cases()),
+                pool.map(
+                    partial(cpu_sample, dest=dest),
+                    mirror_checks() if args.mirror else cpu_cases(),
+                ),
             )
         return
     if args.worker is None:
@@ -225,11 +254,22 @@ def main():
         raise RuntimeError("Select exactly one GPU and bound the memory pool")
     print("Worker", args.worker, "pool limit", limit)
     benchmark = args.phase == "check"
-    cases = checks() if benchmark else list(study_cases())[args.worker :: 2]
-    write_rows(
-        dest / "summary.csv",
-        (sample(t, runtime, dest, root / "cpu" if benchmark else None) for t in cases),
-    )
+    if args.mirror:
+        from casimir_search.em.mirror import integrate_mirror
+
+        solver = integrate_mirror
+        cases = mirror_checks() if benchmark else list(mirror_cases())[args.worker :: 2]
+    else:
+        solver = integrate
+        cases = checks() if benchmark else list(study_cases())[args.worker :: 2]
+
+    def rows():
+        for t in cases:
+            if args.mirror:
+                runtime.xp.get_default_memory_pool().free_all_blocks()
+            yield sample(t, runtime, dest, root / "cpu" if benchmark else None, solver)
+
+    write_rows(dest / "summary.csv", rows())
 
 
 if __name__ == "__main__":

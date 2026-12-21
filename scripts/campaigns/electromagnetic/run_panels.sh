@@ -8,6 +8,15 @@ id=${1:?Supply a new run ID}
 stage=${2:?Choose cpu or gpu}
 [[ $id =~ ^[[:alnum:]][[:alnum:]_.-]*$ ]] || exit 2
 root=runs/electromagnetic/$id
+started=$root/gpu_start
+options=()
+if [[ ${3:-} == --mirror ]]; then
+    [[ $(cat "$root/study.exit") == 0 ]]
+    root=$root/mirror
+    options=(--mirror)
+elif [[ -n ${3:-} ]]; then
+    exit 2
+fi
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
 if [[ $stage == cpu ]]; then
     mkdir -p runs/electromagnetic
@@ -23,7 +32,7 @@ for pkg in ("numpy","scipy"):
     print(pkg,version(pkg))'
     } > "$root/cpu.manifest"
     rc=0
-    timeout -k 5s 600s "$py" -u "$em/panel_study.py" "$id" cpu > "$root/cpu.log" 2>&1 || rc=$?
+    timeout -k 5s 600s "$py" -u "$em/panel_study.py" "$id" cpu "${options[@]}" > "$root/cpu.log" 2>&1 || rc=$?
     echo "$rc" > "$root/cpu.exit"
     exit "$rc"
 fi
@@ -36,7 +45,7 @@ worker() {
     local remaining=$((deadline-SECONDS))
     (( remaining>0 )) || return 1
     CUDA_VISIBLE_DEVICES="$1" timeout -k 5s "${remaining}s" \
-        "$py" -u "$em/panel_study.py" "$id" "$phase" --worker "$1" \
+        "$py" -u "$em/panel_study.py" "$id" "$phase" --worker "$1" "${options[@]}" \
         > "$root/$phase$1.log" 2>&1
 }
 for phase in check study; do
@@ -45,8 +54,9 @@ for phase in check study; do
     apps=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader)
     [[ -z "$apps" ]] || exit 1
     if [[ $phase == check ]]; then
-        deadline=$((SECONDS+1185))
         date +%s > "$root/gpu_start"
+        deadline=$((SECONDS+1185-$(date +%s)+$(cat "$started")))
+        (( deadline>SECONDS )) || exit 1
         "$py" -c 'from importlib.metadata import version;print(version("cupy-cuda12x"))' > "$root/cupy.version"
     fi
     date -u > "$root/$phase.manifest"
