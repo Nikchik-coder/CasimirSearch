@@ -3,12 +3,10 @@
 Updated 2026-12-21. [Project status](../../STATUS.md) · [Methods](PLAN.md) ·
 [Campaign commands](../../scripts/campaigns/shapes_3d/README.md)
 
-## Live and planned
+## Completed runs
 
-CPU replay, independent checks and both 64-node CPU searches passed.
-A bounded two-device pilot is waiting for
-the CUDA environment. Both cards must be free. Both workers must pass
-the CPU/GPU comparison before starting the searches. No restart checkpoints.
+CPU replay, independent checks and both matched searches are complete.
+Further optimization is deferred while the electromagnetic model is tested.
 
 ## CPU replay
 
@@ -45,3 +43,11 @@ levels on source `f858a67`. The 64-node searches recorded 659 sector and
 design families as the supplied coarser study. The paired finalist's
 144-node mean was −0.00175224, close to the separately height-tuned
 ellipsoid control. The corresponding sphere mean was −0.00148801.
+
+## Two-H100 search
+
+[Run gpu-pilot-01](../../results/shapes_3d/gpu-pilot-01/README.md) completed
+on source `8af1ce5` in 52 seconds including smoke checks and validation.
+Both workers exited successfully. No restart checkpoints. All 24 rechecks
+agree with the CPU stress and ray results within 3.86 × 10⁻¹⁶ absolute.
+Both candidate complete-ray integrals are positive.

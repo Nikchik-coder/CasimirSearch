@@ -8,14 +8,15 @@ Updated 2026-12-21. [Research objective and formulation](README.md) ·
 | Objective | Status | Next test |
 | --- | --- | --- |
 | Negative vacuum energy density | Open. The current solver evaluates null stress. | Implement the renormalized energy density for a specified observer and check it against an isolated boundary solution. |
-| Null energy condition violation | Local scalar pilot reproduced on CPU. All four complete-ray integrals are positive. | Verify GPU agreement and recheck both families on a common fine grid. |
+| Null energy condition violation | CPU and two H100s agree for the scalar model. The candidate complete-ray integrals are positive. | Test the electromagnetic tensor independently. |
 | Spatial scalability | Open. The pilot used one target cylinder. | Vary the target dimensions at fixed clearance and material budget. Record the volume below a specified density threshold. |
 
 ## Current work
 
-The CPU replay, surface checks and two cluster CPU searches at the GPU
-settings are complete. The two-device pilot
-is waiting for the locked CUDA environment. No restart checkpoints are planned.
+The [two-device scalar pilot](results/shapes_3d/gpu-pilot-01/README.md)
+completed in 52 seconds. The 1,246 evaluations and 24 rechecks match
+the CPU finalist rankings. The electromagnetic simulation engine comes
+before any larger optimizer run.
 See the [study log](research/shapes_3d/STATUS.md) for run IDs and settings.
 
 ## Evidence and limits
