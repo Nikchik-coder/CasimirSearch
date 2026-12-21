@@ -1,0 +1,31 @@
+{
+  "threshold": 0.02,
+  "last_step_pass": {
+    "flat": {
+      "mesh": false,
+      "order": true,
+      "grid": true,
+      "cutoff": true,
+      "mesh_grid20": false
+    },
+    "shell": {
+      "mesh": true,
+      "order": true,
+      "grid": true,
+      "cutoff": true,
+      "mesh_grid20": true
+    },
+    "bowls": {
+      "mesh": false,
+      "order": true,
+      "grid": true,
+      "cutoff": true,
+      "mesh_grid20": false,
+      "mesh_order64": false,
+      "grid_faces4000": true,
+      "regular_mesh_grade0.0": false,
+      "regular_mesh_grade1.6": false
+    }
+  },
+  "all_last_steps_pass": false
+}
