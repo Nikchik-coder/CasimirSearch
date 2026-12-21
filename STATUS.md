@@ -7,28 +7,34 @@ Updated 2026-12-21. [Research objective and formulation](README.md) ·
 
 | Objective | Status | Next test |
 | --- | --- | --- |
-| Negative vacuum energy density | FP64 electromagnetic fields agree across CPU and both H100s. Plate mesh refinement still fails. | Isolate current-basis and quadrature errors on a single boundary. |
+| Negative vacuum energy density | Both fixed validation pairs meet the 2% target at high resolution. Flat plates led the first matched comparison. | Check general, independently varied surfaces and quantify errors before search. |
 | Null energy condition violation | CPU and two H100s agree for the scalar model. The candidate complete-ray integrals are positive. | Test the electromagnetic tensor independently. |
-| Spatial scalability | At 4,000 faces the curved pair has 95% negative samples on a 40³ grid. The fraction depends on resolution. | Vary the target dimensions at fixed clearance and material budget. Record the volume below a specified density threshold. |
+| Spatial scalability | The matched curved control gives about 85% negative volume by interpolated crossings. Raw midpoint counts still vary. | Resolve the transition using fresh probes before changing the target size. |
 
 ## Phase 2
 
-**Optimization remains on hold.** The [convergence study](results/electromagnetic/convergence-01/README.md)
-and [interactive charts](results/electromagnetic/convergence-01/report.html)
-cover CPU references, both H100s, independent refinement and the fixed-surface
-control. Runs `convergence-cpu-01` and `convergence-gpu-01` finished successfully.
-No jobs are active.
+**Run `quadrature-01` completed.** [Results](results/electromagnetic/quadrature-01/README.md) ·
+[Interactive report](results/electromagnetic/quadrature-01/report.html) ·
+[Study log](research/electromagnetic/STATUS.md). The cluster finished
+235 FP64 solves and eight boundary scans. No jobs remain active.
+The original [convergence study](results/electromagnetic/convergence-01/README.md)
+documented the 4,000-face failure.
 
-| Last mesh step | Mean-density change | Below 2% |
-| --- | ---: | --- |
-| Flat plates | 5.79% | No |
-| Unit spherical shell | 0.41% | Yes |
-| Curved plates | 17.89% | No |
+| Geometry | 2,000 → 4,000, original quadrature | 2,000 → 4,000, revised quadrature | 9,216 → 12,544, revised and graded |
+| --- | ---: | ---: | ---: |
+| Flat plates | 5.79% | 4.99% | 0.13% |
+| Original curved pair | 17.89% | 14.81% | 0.54% |
+| Unit spherical shell | 0.41% | 0.42% | Not run |
 
-At fixed physical support, splitting the original 400 triangles into 1,600
-flipped 608 of 1,000 signs in the curved case. About 98.7% of the mean
-shift is attributable to the isolated-boundary terms. The [study log](research/electromagnetic/STATUS.md)
-sets out the next checks before a fair shape comparison.
+The last two steps also meet the 2% mean criterion for both validation
+pairs on uniform meshes. On an independent closed box the maximum
+relative error was 0.046% over 64 probes. Open-rim errors and shape
+changes can still affect the answer.
+
+In the separate [matched benchmark](results/electromagnetic/quadrature-01/matched.csv),
+flat plates had 6.67 times the magnitude of the negative signed mean
+of one equal-area paraboloid pair. This is a fixed control comparison.
+Electromagnetic optimization has not started.
 
 ## Phase 1
 
@@ -60,9 +66,11 @@ See the [study log](research/shapes_3d/STATUS.md) for run IDs and settings.
 
 ## Next decisions
 
-1. Improve integration for nearby triangles and independently check a
-   finite geometry before connecting electromagnetic results to search.
-2. Establish resolution and uncertainty requirements for the target
-   energy and spatial extent. Then vary body count, shape and topology.
+1. Check the matched curved sign crossings with new samples and validate
+   the general solver on independent, asymmetric nets. The fine solve
+   currently requires exact reflection.
+2. Benchmark a search resolution against those fine controls and decide
+   how much estimated error is tolerable for ranking. Keep volume as a
+   diagnostic until sign stability is established.
 3. Test material response and robustness to fabrication constraints.
    No global optimum, physical lower bound or novelty claim has been established.

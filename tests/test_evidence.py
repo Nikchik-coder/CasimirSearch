@@ -173,3 +173,106 @@ class PhaseTwoTests(unittest.TestCase):
                 self.assertAlmostEqual(
                     u, float(r["isolated_sum"]) + float(r["interaction"]), places=12
                 )
+
+
+class PanelEvidenceTests(unittest.TestCase):
+    root = RESULTS / "electromagnetic" / "quadrature-01"
+
+    def read_rows(self, name):
+        with (self.root / (name + ".csv")).open() as stream:
+            return list(csv.DictReader(stream))
+
+    def test_device_and_pair_agreement(self):
+        rows = self.read_rows("runs")
+        self.assertEqual(len(rows), 235)
+        for key, count in (("max_abs_cpu_error", 24), ("max_abs_direct_error", 4)):
+            errors = [float(r[key]) for r in rows if r[key]]
+            self.assertEqual(len(errors), count)
+            self.assertLess(max(errors), 2e-11)
+        for r in rows:
+            self.assertAlmostEqual(
+                float(r["mean"]),
+                float(r["electric_mean"]) + float(r["magnetic_mean"]),
+                places=12,
+            )
+        for r in self.read_rows("steps"):
+            self.assertEqual(
+                int(r["mean_step_below_2pct"]), int(float(r["mean_step"]) < 0.02)
+            )
+
+    def test_report_and_fine_mesh_steps(self):
+        html = (self.root / "report.html").read_text()
+        data = json.loads(
+            html.split('<script type="application/json" id="data">')[1].split(
+                "</script>"
+            )[0]
+        )
+        source = self.read_rows("runs")
+        for shape, grading in itertools.product(("flat", "bowls"), (0.0, 1.6)):
+            values = [
+                (n, u) for s, n, g, u in data["mesh"] if s == shape and g == grading
+            ]
+            self.assertEqual(
+                [n for n, _ in values], [1024, 2304, 4096, 6400, 9216, 12544]
+            )
+            for n, u in values:
+                group = [
+                    r
+                    for r in source
+                    if r["shape"] == shape
+                    and float(r["grading"]) == grading
+                    and int(r["faces"]) == n
+                    and r["method"] == "full"
+                    and r["part"] == "all"
+                    and r["grid"] == "10"
+                    and r["order"] == "32"
+                    and not r["max_abs_direct_error"]
+                ]
+                self.assertEqual(len(group), 1)
+                self.assertEqual(float(group[0]["mean"]), u)
+            for (_, a), (_, b) in itertools.pairwise(values[-3:]):
+                self.assertLess(abs(b / a - 1), 0.02)
+        layers = sorted(
+            [
+                [
+                    float(r[k])
+                    for k in (
+                        "faces",
+                        "grading",
+                        "z",
+                        "min",
+                        "mean",
+                        "max",
+                        "negative_fraction",
+                    )
+                ]
+                for r in self.read_rows("outer_layers")
+                if r["grid"] == "20" and float(r["z"]) >= 0.14249
+            ]
+        )
+        self.assertEqual(len(layers), 85)
+        self.assertEqual(data["edge"], layers)
+
+    def test_matched_controls(self):
+        controls = self.read_rows("matched")
+        signs = self.read_rows("matched_signs")
+        self.assertEqual(len(controls), 14)
+        for row, profile in zip(controls, signs, strict=True):
+            for key in ("shape", "faces", "grading", "grid"):
+                self.assertEqual(row[key], profile[key])
+            for key, expected in (
+                ("smooth_area", 9.0),
+                ("gap", 1.0),
+                ("clearance", 0.35),
+            ):
+                self.assertAlmostEqual(float(row[key]), expected, places=11)
+            self.assertAlmostEqual(
+                float(row["negative_volume"]) / 0.027, float(profile["midpoint"])
+            )
+            for method in ("linear", "pchip"):
+                self.assertLessEqual(
+                    float(profile["both"]) - 1e-14, float(profile[method])
+                )
+                self.assertLessEqual(
+                    float(profile[method]), float(profile["either"]) + 1e-14
+                )

@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../../.."
 em=scripts/campaigns/electromagnetic
 py=.venv/bin/python
 id=${1:?Supply a new run ID}
-stage=${2:?Choose cpu or gpu}
+stage=${2:?Choose cpu, gpu or columns}
 [[ $id =~ ^[[:alnum:]][[:alnum:]_.-]*$ ]] || exit 2
 root=runs/electromagnetic/$id
 started=$root/gpu_start

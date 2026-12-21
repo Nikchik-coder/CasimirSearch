@@ -2,7 +2,34 @@
 
 Updated 2026-12-21. [Project status](../../STATUS.md) · [Campaign](../../scripts/campaigns/electromagnetic/README.md) · [Equations](METHOD.md) · [Map viewer](../../results/electromagnetic/compare.html)
 
-## Phase 2 validation
+## Phase 2 panel and mesh validation
+
+[Run quadrature-01](../../results/electromagnetic/quadrature-01/README.md) ·
+[Offline report](../../results/electromagnetic/quadrature-01/report.html) ·
+[Reproduction](../../scripts/campaigns/electromagnetic/README.md#panel-convergence-and-mirror-refinement)
+
+All CPU and device stages completed. Both H100s passed the pointwise
+checks against the direct CPU solution. No optimizer was launched.
+
+- At fixed support, more accurate panel and probe integration changed
+  one 200-face curved sheet's mean by 1.34%. Refining the current
+  discretization on the same facets changed it by 37.0%. The new
+  [closed-box reference](METHOD.md#closed-conducting-box) independently
+  tested a finite geometry to 0.046% maximum pointwise relative error.
+- With reflection symmetry, the two finest steps on both uniform and
+  center-graded meshes passed the 2% criterion for both original plate
+  examples. The last graded step at 12,544 triangles was 0.13% for flat
+  and 0.54% for curved plates. At 40³ midpoints the curved field was
+  negative everywhere sampled. The targeted scan found 92 positive
+  samples out of 400 on the top face, with a matching bottom face.
+- The [fixed spline benchmark](../../results/electromagnetic/quadrature-01/matched.csv)
+  matches smooth area, clearance, bounding volume and minimum gap.
+  At 20³ points flat plates gave −0.01161364 and the paraboloids
+  −0.00174056. Their respective final graded mesh changes at 10³ were
+  0.13% and 0.76%. [Interpolating the signs](../../results/electromagnetic/quadrature-01/matched_signs.csv)
+  reduces the grid dependence of the curved volume estimate.
+
+## Initial Phase 2 validation
 
 [Results and diagnostics](../../results/electromagnetic/convergence-01/README.md) ·
 [Interactive charts](../../results/electromagnetic/convergence-01/report.html) ·
@@ -23,9 +50,7 @@ All CPU and GPU jobs finished. No search was launched.
   steps pass for all three geometries.
 - Splitting coarse triangles without changing the boundary reversed the
   curved-pair mean. The sum of the isolated-body fields explains 98.7% of
-  that step. This makes the isolated surface the next numerical priority.
-  Neither the existence nor the extent of the continuum negative region
-  is settled.
+  that step. This motivated the fixed-basis tests above.
 
 ## Phase 1 cluster CPU results
 
@@ -40,19 +65,16 @@ from 60% to 100%. All nine maps are archived. No runs remain active.
 
 ## Before optimization
 
-1. Hold one faceted surface and the probes fixed. Change the adjacent-panel
-   quadrature while keeping the current basis fixed. Independently estimate
-   discretization error with a second method for the same finite boundary.
-2. Repeat mesh and target-grid tests. Require less than 2% mean variation
-   on successive refinements for **both** the flat and curved cases.
-   Check the uncertainty of negative volume separately near zero crossings.
-3. For the eventual experiment, define equal material and clearance
-   constraints before scoring candidates. The current zero-thickness
-   model has no material volume parameter. Equal projected footprint alone
-   leaves curved surfaces with a different area. Fix the target, available
-   surface material, bounding volume and clearance for every control.
-4. Only then compare flat plates with two 5 × 5 spline nets with 50 height
-   variables. Benchmark a feasible search budget before using differential
-   evolution and CMA-ES. The proposed 10,000 evaluations and 100 refined
-   finalists are planning targets. Extra bodies, holes and topology changes
-   follow a verified two-surface result.
+1. Sample the matched paraboloid's sign transition directly. Require
+   agreement across surface meshes and target grids before using negative
+   volume to rank candidates. Check an independent open-boundary model.
+2. Validate independently varied 5 × 5 spline nets with the general solver.
+   It currently supports 4,096 triangles. The larger mirrored solve cannot
+   be applied to 50 independent heights. Benchmark a practical screening
+   resolution and verify finalists against a finer general solve.
+3. Keep the benchmark area, bounding box, clearance and gap fixed. Define a
+   feasible material model before interpreting an area constraint as
+   physical volume. The flat control remains the reference.
+4. Benchmark the cost of differential evolution followed by CMA-ES before
+   sizing the proposed 10,000 evaluations and 100 finalist checks. Introduce
+   extra bodies, holes and topology changes after the two-surface experiment.

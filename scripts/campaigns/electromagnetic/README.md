@@ -121,3 +121,52 @@ before interpreting the estimates.
 The [archived report](../../../results/electromagnetic/convergence-01/report.html)
 is self-contained. Run `.venv/bin/python "$em/refresh_convergence.py"`
 to regenerate its embedded series from the archived convergence table.
+
+## Panel convergence and mirror refinement
+
+The [case list](panel_study.py) holds each physical geometry fixed when
+testing integration rules. The [method](../../../research/electromagnetic/METHOD.md#panel-and-probe-integration)
+explains the matrix, probe and composite rules. For a CPU-only check of
+two isolated surfaces, a curved pair and a closed box, run just the first
+stage. Use a fresh ID for every reproduction.
+
+```bash
+em=scripts/campaigns/electromagnetic
+id=quadrature-02
+bash "$em/run_panels.sh" "$id" cpu
+```
+
+With two idle allocated GPUs, the CUDA 12 extra and sufficient space,
+continue in order. All device stages share a single 20-minute deadline
+from the first device launch, including time between commands. Each
+device worker uses one CPU thread and a 24 GiB CuPy pool. Check the
+logs before proceeding after any failure. No restart checkpoints.
+
+```bash
+set -e
+export CUDA_VISIBLE_DEVICES=0,1
+bash "$em/run_panels.sh" "$id" gpu
+bash "$em/run_panels.sh" "$id" cpu --mirror
+bash "$em/run_panels.sh" "$id" gpu --mirror
+bash "$em/run_panels.sh" "$id" columns --mirror
+bash "$em/run_panels.sh" "$id" cpu --matched
+bash "$em/run_panels.sh" "$id" gpu --matched
+OPENBLAS_NUM_THREADS=1 .venv/bin/python "$em/pack_panels.py" "$id"
+OPENBLAS_NUM_THREADS=1 .venv/bin/python "$em/profile_matched.py" "$id"
+```
+
+The [launcher](run_panels.sh) requires both GPUs to agree with the
+direct CPU calculation before each main sweep. The second sweep uses
+[reflection symmetry](../../../research/electromagnetic/METHOD.md#reflection-symmetry)
+to reach 12,544 faces. The [boundary scan](columns.py) resolves signs
+at and near the target faces. A [fixed matched comparison](matched.py)
+tests a flat and a curved pair of equal-area spline sheets. The
+[audit](pack_panels.py) checks raw
+tensors, energy components, comparisons and repeated cases, then writes
+eight small CSVs to a fresh `results/electromagnetic/<id>/` directory.
+The last command adds [interpolated sign estimates](profile_matched.py)
+using the stored fields. Review the tables alongside the source revisions
+and settings before publishing. To rebuild the offline
+[panel report](../../../results/electromagnetic/quadrature-01/report.html)
+from the archived validation tables, run
+`.venv/bin/python "$em/refresh_panels.py"`.

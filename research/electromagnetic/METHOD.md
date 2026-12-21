@@ -160,3 +160,116 @@ An extra mesh series uses 20³ probes. Other curved-pair controls change
 only frequency order, grid or mesh distribution from a named baseline.
 The [results](../../results/electromagnetic/convergence-01/README.md) include
 center-only width controls and separately integrated isolated surfaces.
+
+## Panel and probe integration
+
+The [pair rules](../../src/casimir_search/em/panels.py) replace selected
+$3\times3$ Green blocks without adding unknowns. For background on removing
+singularities in products of triangles see [Reid, Johnson and White](https://arxiv.org/abs/1312.1703)
+and [Seibel](https://arxiv.org/abs/2112.05028). These are our own
+coordinate changes and implementations. For barycentric coordinates
+$\lambda$, the linear interpolants at the three original nodes are
+$b_i=2\lambda_i-1/3$. With $X,Y$ uniformly distributed on each triangle,
+the block is $9\,\mathbb E[b_i(X)G_\kappa(X,Y)b_j(Y)]$. Both basis matrices
+already include one third of the triangle area.
+
+- On coincident triangles, split the difference hexagon into six sectors
+  and integrate the two linear factors over the overlap analytically.
+- For a common edge, align the edge coordinates and integrate their
+  shared translation analytically. For a common vertex, scale both radial
+  coordinates by the larger radius. In each case a radial Jacobian removes
+  the kernel singularity. Cache distances across frequencies.
+- Disjoint neighbors use product Gauss integration when their centroid
+  distance is at most the specified multiple of the mean of their two
+  longest edge lengths. More distant pairs retain the three-node rule.
+- The [sampling operators](../../src/casimir_search/em/sampling.py) transfer
+  the same linear current to 7 or 16 weighted points for field evaluation
+  (polynomial degree 5 or 8). Independently, the composite matrix rule
+  splits each parent into four or sixteen triangles and applies the old
+  kernel to the resulting integration grid. Parent edge unknowns and
+  physical support stay fixed. This is a second quadrature estimate,
+  still subject to the same current-space error.
+
+The batched solver retains its original defaults. To use the primary
+quadrature from this follow-up, pass `panels=PanelRule(6, near=1.5)`
+and `probe_degree=5` to `integrate`. Validate any new geometry separately,
+especially long thin elements, creases or closely approaching surfaces.
+The equal-weight legacy sampler still supplies the far-field matrix terms.
+
+## Closed conducting box
+
+The [image reference](../../src/casimir_search/em/cavity.py) computes the
+interior density without a surface mesh, current basis or matrix solve.
+For related closed-path methods in rectangular cavities see
+[Liu, chapter IV](https://people.tamu.edu/~fulling/qvac09/liudiss.pdf).
+Our reference uses the separated free equal-time covariance
+$(2\hat r\hat r^T-I)/(\pi^2 r^4)$ for each field. For a diagonal image
+reflection $R$, electric and magnetic image factors are $\det(R)R$ and
+$R$. Odd reflections cancel in the total density. The identity image is
+removed before integration.
+
+For side lengths $d$ and coordinates $x$ about the center, each integer
+triple supplies a translation $r_j=2n_jd_j$ with contribution
+$-1/(\pi^2 r^4)$, excluding the origin. For each of the three possible
+unreflected axes $i$, retain $r_i$ and replace the other coordinates by
+$(2n_j+1)d_j+2x_j$. The corresponding contribution is
+$(4r_i^2/r^2-1)/(\pi^2 r^4)$. Use
+$r^{-4}=\int_0^\infty t\exp(-tr^2)\,dt$ to separate the three lattice
+sums, with Poisson summation at small heat times. The longitudinal factor
+inside this integral becomes $2t r_i^2-1$. Units are normalized to the
+shortest side and restored by the inverse fourth power.
+
+[Tests](../../tests/test_cavity.py) compare against direct real-space
+summation, scaling, reflection and a higher quadrature order. The campaign
+checks the unit cube on 64 interior probes. For new aspect ratios or
+probes approaching an edge, increase both the image range and integration
+order and check the truncation again. Agreement in a closed box does
+not certify open rims.
+
+## Reflection symmetry
+
+For corresponding meshes on opposite sides of $z=0$, the full current
+matrix has diagonal blocks $A$ and off-diagonal blocks $B$. The
+[mirror solver](../../src/casimir_search/em/mirror.py) factors $A+B$
+and $A-B$ separately. For a field coupling $F$ to the lower plate, the
+upper coupling at $x$ is $H(x)=S F(Sx)$ for electric fields and
+$-S F(Sx)$ for magnetic fields, where $S=\mathrm{diag}(1,1,-1)$.
+Projecting onto even and odd currents gives $(F\pm H)/\sqrt{2}$.
+Both sectors enter the total tensor. Every probe may be off the
+symmetry plane.
+
+This reduction requires identical facet ordering, exactly reflected
+coordinates and sufficient gap for the standard cross-body product
+rule. It rejects unsupported pairs. The general solver is still needed
+for two independently varied spline nets. The mirror calculation uses
+the same physical and quadrature approximations as the general one.
+
+## Matched spline controls
+
+The [fixed comparison](../../src/casimir_search/em/matched.py) uses two
+clamped cubic tensor-product B-splines with one interior knot at 0.5
+in each direction. The two 5 × 5 control nets exactly represent
+
+$$
+(x,y,z)=\big(wp,wq,\pm[1/2+2h(p^2+q^2)]\big),\qquad
+-1/2\le p,q\le1/2 .
+$$
+
+Set $h=0$ for the flat control and $h=0.3$ for the curved control.
+Both fit inside $[-1.5,1.5]^2\times[-0.8,0.8]$. Both reach their
+minimum gap of 1 on axis and clear the centered target cube by 0.35.
+For each sheet solve the area constraint
+
+$$
+w\int_{-1/2}^{1/2}\!\!\int_{-1/2}^{1/2}
+\sqrt{w^2+16h^2(p^2+q^2)}\,dp\,dq=9.
+$$
+
+This changes the projected width. Area is a material proxy for a
+common, uniform thickness. The electromagnetic calculation still uses
+ideal sheets with zero thickness. The area equation uses a 24 × 24
+Gauss rule and a scalar root solve. An independent 48 × 48 evaluation
+checks the area, and the result table also gives the area of each
+faceted approximation. Even mesh sizes include the point of minimum gap.
+The two nets are prescribed and mirror related. No control height was
+fitted to a field value.

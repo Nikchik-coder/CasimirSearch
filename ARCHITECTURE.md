@@ -11,6 +11,9 @@ says which observables have numerical support.
 | Represent surfaces | [Mesh](src/casimir_search/em/mesh.py) | One immutable triangle array per rigid body. STL import and parametric control nets share this interface. |
 | Discretize currents | [Basis](src/casimir_search/em/basis.py) | Quadrature nodes, weighted current and divergence matrices, body partitions. |
 | Evaluate fields | [Green functions](src/casimir_search/em/green.py) | Vacuum surface kernel and dipole couplings. The panel correction assumes three nodes per triangle. |
+| Replace panel or probe quadrature | [Panel rules](src/casimir_search/em/panels.py), [sampling](src/casimir_search/em/sampling.py) | Prepare frequency-dependent block replacements or remap linear basis values. Preserve the edge space. |
+| Exploit plane reflection | [Mirror solver](src/casimir_search/em/mirror.py) | Require exact reflected pairs, solve both parity sectors, return the same field contract as the general batched solver. |
+| Check a closed box | [Cavity](src/casimir_search/em/cavity.py) | Evaluate an independent image sum at interior probes in the same coordinates and units. |
 | Integrate frequencies | [Solver](src/casimir_search/em/solver.py) | Inject compatible basis and kernel constructors. Return total and interaction tensors, force vectors and interaction energy. |
 | Integrate fields in batches | [Batched solver](src/casimir_search/em/integrate.py), [runtime](src/casimir_search/em/runtime.py) | Inject FP64 array, distance, sparse, factorization and triangular solve operations. Return the static tensor and separate signed field contributions on the host. |
 | Define validation inputs | [Refinement](src/casimir_search/em/refinement.py), [benchmarks](src/casimir_search/em/benchmarks.py) | Generate physical cases independently of scheduling. Hold other parameters fixed in each series. |

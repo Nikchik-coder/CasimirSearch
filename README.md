@@ -55,17 +55,24 @@ faster-than-light travel.
 
 ## Electromagnetic simulation
 
-[Phase 2 results](results/electromagnetic/convergence-01/README.md) ·
-[Offline convergence charts](results/electromagnetic/convergence-01/report.html) ·
+[Latest results](results/electromagnetic/quadrature-01/README.md) ·
+[Interactive mesh and sign report](results/electromagnetic/quadrature-01/report.html) ·
 [Field equations and units](research/electromagnetic/METHOD.md) ·
 [Run the solver](scripts/campaigns/electromagnetic/README.md)
 
-**Surface resolution is blocking the shape search.** From 2,000 to 4,000
-triangles, the signed mean changed 0.41% for the shell, 5.79% for flat
-plates and 17.89% for the curved pair. The target is below 2%. Splitting
-400 triangles into 1,600 without moving the surface reversed the sign
-of the curved-pair mean. A solver can agree across devices while still
-producing a mesh-dependent answer.
+**Both plate validation cases meet the 2% mean-density target on fine
+meshes.** From 9,216 to 12,544 triangles on a center-graded mesh, the
+signed mean changed 0.13% for flat plates and 0.54% for the original
+curved pair. The finer surface solve uses mirror symmetry. Arbitrary
+independent spline nets still need validation at comparable resolution.
+
+In the first [equal-area comparison](results/electromagnetic/quadrature-01/README.md#first-comparison-at-equal-sheet-area),
+flat plates gave a negative mean 6.67 times as large in magnitude as one
+prescribed paraboloid pair. Both had the same minimum gap, material area
+and target clearance. The curved negative fraction changed from 80.0%
+to 86.4% when doubling the sampling grid. Interpolated crossings suggest
+about 85%. This comparison leaves open whether a different curved
+shape can beat the flat control. No electromagnetic optimization has run.
 
 The FP64 batched solver accepts STL surfaces, B-spline patches, plates
 and hollow shells. It computes the total static electromagnetic tensor
@@ -75,7 +82,7 @@ In the [warm 500-triangle benchmarks](results/electromagnetic/convergence-01/war
 a single H100 ran the field calculation 23–25 times faster than a single
 CPU thread. Both devices passed the pointwise checks.
 
-Download the [Phase 2 report](results/electromagnetic/convergence-01/report.html)
+Download the [initial Phase 2 report](results/electromagnetic/convergence-01/report.html)
 and open it locally to explore all 19 refinement series. The
 [Phase 1 map viewer](results/electromagnetic/compare.html) shows nine
 preliminary maps with selectable fields and slices.
