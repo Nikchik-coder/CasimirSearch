@@ -2,18 +2,37 @@
 
 Updated 2026-12-21. [Project status](../../STATUS.md) · [Campaign](../../scripts/campaigns/electromagnetic/README.md) · [Equations](METHOD.md) · [Map viewer](../../results/electromagnetic/compare.html)
 
-## Phase 3
+## Phase 3 independent sheets
 
-Cluster CPU run `waves-01` completed all 24 fixed-phase checks at three
-resolutions on `c97bb65`. The finite plates still differ from the
-periodic reference. In `deform-01`, the CPU control cases agreed pointwise
-to 2.3 × 10⁻¹⁵ or better after changing factorization, reflecting the
-geometry or reversing body order. The 111 CPU screens finished. Both devices passed the five CPU checks.
-The six archived mirror means agree to better than 7 × 10⁻¹⁵. The fine
-sweep is in progress. A shallow depression leads the coarse energy
-rankings. The fixed follow-up will check whether the lead survives changes
-in quadrature, diagonal orientation and spatial sampling. No adaptive
-optimizer is scheduled.
+[Full results](../../results/electromagnetic/deform-01/README.md) ·
+[Interactive explorer](../../results/electromagnetic/deform-01/report.html) ·
+[Inputs and equations](METHOD.md#independent-sheets) ·
+[Reproduction](../../scripts/campaigns/electromagnetic/README.md#independent-sheet-comparisons)
+
+All stages completed. No GPU or CPU jobs remain. No optimizer was run.
+
+- `waves-01` finished 24 CPU interaction and force solves. The one-period
+  squares reached 76% and 78% of the respective periodic mixed coefficients
+  at smaller amplitude on the last mesh. Finite-width convergence is open.
+- `deform-01` passed five pointwise CPU comparisons and 121 CPU/device
+  comparisons. All six archived mirror means were recovered. The two
+  independent meshes can carry different numbers of unknowns. Tests check
+  local stress divergence, force balance, reflection and order invariance.
+- [The 37 original designs](../../results/electromagnetic/deform-01/leaders.csv)
+  comprise flat plates and 12 deformation families at three heights.
+  The three asymmetric refinement controls moved less than 0.6% on each
+  of the last two mean-density steps. The idle guard stopped the transition
+  to fine cases once. All subsequent launches used the same deadline.
+- [Extra depth tests](../../results/electromagnetic/deform-01/extended.csv)
+  brought the comparison to 45. The 0.03 depression led both energy
+  scores. Its gain against flat changed from 1.747% to 1.768% when
+  increasing sampling from 10³ to 20³ on the finest graded surface.
+  About 82% of the isolated sheet's change cancels with the interaction.
+  The field calculation needs an independent check of that isolated term.
+- [Screening tests](../../results/electromagnetic/deform-01/holdout.csv)
+  support 4,096 faces for these inputs, with about 0.93 seconds per H100.
+  The 2,304-face screen loses the 0.03 versus 0.04 ordering. Keep both
+  depths as controls. The best null-stress geometry remains flat.
 
 ## Phase 2 panel and mesh validation
 
@@ -78,16 +97,13 @@ from 60% to 100%. All nine maps are archived. No runs remain active.
 
 ## Before optimization
 
-1. Sample the matched paraboloid's sign transition directly. Require
-   agreement across surface meshes and target grids before using negative
-   volume to rank candidates. Check an independent open-boundary model.
-2. Validate independently varied 5 × 5 spline nets with the general solver.
-   It currently supports 4,096 triangles. The larger mirrored solve cannot
-   be applied to 50 independent heights. Benchmark a practical screening
-   resolution and verify finalists against a finer general solve.
-3. Keep the benchmark area, bounding box, clearance and gap fixed. Define a
-   feasible material model before interpreting an area constraint as
-   physical volume. The flat control remains the reference.
-4. Benchmark the cost of differential evolution followed by CMA-ES before
-   sizing the proposed 10,000 evaluations and 100 finalist checks. Introduce
-   extra bodies, holes and topology changes after the two-surface experiment.
+1. Recompute the open-sheet contribution independently. Extend the
+   sinusoidal interaction test to more periods at fixed wavelength.
+2. Keep the area, gap, target and minimum clearance fixed. Validate a
+   feasible sampling scheme on asymmetric shapes outside the calibration
+   set. Screen at 4,096 faces and compare close scores on both fine meshes.
+3. Use the [timing model](../../results/electromagnetic/deform-01/costs.csv)
+   to budget 4,096 Sobol evaluations, 10,000 differential evolution
+   evaluations, 2,000 CMA-ES evaluations and 50 fine rechecks. Budget five
+   independent checks separately. Keep extra bodies and topology changes
+   for a later study.

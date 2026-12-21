@@ -55,24 +55,40 @@ faster-than-light travel.
 
 ## Electromagnetic simulation
 
-[Latest results](results/electromagnetic/quadrature-01/README.md) ·
+[Independent sheet results](results/electromagnetic/deform-01/README.md) ·
+[Explore the 45 geometries](results/electromagnetic/deform-01/report.html) ·
 [Interactive mesh and sign report](results/electromagnetic/quadrature-01/report.html) ·
 [Field equations and units](research/electromagnetic/METHOD.md) ·
 [Run the solver](scripts/campaigns/electromagnetic/README.md)
 
-**Both plate validation cases meet the 2% mean-density target on fine
-meshes.** From 9,216 to 12,544 triangles on a center-graded mesh, the
-signed mean changed 0.13% for flat plates and 0.54% for the original
-curved pair. The finer surface solve uses mirror symmetry. Arbitrary
-independent spline nets still need validation at comparable resolution.
+**A shallow depression in one sheet produced a 1.77% more negative
+mean than flat plates** in a finite, ideal-conductor calculation. The
+opposing sheet was flat. The area of each sheet, minimum separation,
+minimum target clearance and target volume were held fixed. The local
+separation varied. Flat plates still gave the strongest mean null-stress
+violation. These are exploratory numerical results.
+
+| 12,544 triangles and 20³ probes | Flat pair | Depth 0.03 |
+| --- | ---: | ---: |
+| Mean energy density | −0.01161364 | −0.01181899 |
+| Integrated negative energy magnitude | 0.000313568 | 0.000319113 |
+| Least mean null stress | −0.03895965 | −0.03558611 |
+
+The [two-sheet solver](src/casimir_search/em/pair.py) accepts independent
+5 × 5 spline nets and reproduces the six previous mirror means within
+6.6 × 10⁻¹⁵. The [fixed sweep](results/electromagnetic/deform-01/leaders.csv)
+tested 37 designs. [Eight additional depths](results/electromagnetic/deform-01/extended.csv)
+tested whether a fast screen preserves close rankings. The best neighboring
+depths are too close to declare a unique optimum. The isolated curved
+sheet needs an independent open-boundary calculation.
 
 In the first [equal-area comparison](results/electromagnetic/quadrature-01/README.md#first-comparison-at-equal-sheet-area),
 flat plates gave a negative mean 6.67 times as large in magnitude as one
 prescribed paraboloid pair. Both had the same minimum gap, material area
 and target clearance. The curved negative fraction changed from 80.0%
 to 86.4% when doubling the sampling grid. Interpolated crossings suggest
-about 85%. This comparison leaves open whether a different curved
-shape can beat the flat control. No electromagnetic optimization has run.
+about 85%. The depression and the original paraboloid are distinct
+profiles. No electromagnetic optimization has run.
 
 The FP64 batched solver accepts STL surfaces, B-spline patches, plates
 and hollow shells. It computes the total static electromagnetic tensor

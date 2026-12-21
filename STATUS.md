@@ -7,17 +7,29 @@ Updated 2026-12-21. [Research objective and formulation](README.md) ·
 
 | Objective | Status | Next test |
 | --- | --- | --- |
-| Negative vacuum energy density | Both fixed validation pairs meet the 2% target at high resolution. Flat plates led the first matched comparison. | Check general, independently varied surfaces and quantify errors before search. |
-| Null energy condition violation | CPU and two H100s agree for the scalar model. The candidate complete-ray integrals are positive. | Test the electromagnetic tensor independently. |
-| Spatial scalability | The matched curved control gives about 85% negative volume by interpolated crossings. Raw midpoint counts still vary. | Resolve the transition using fresh probes before changing the target size. |
+| Negative vacuum energy density | Seven shallow depressions beat the flat pair on both energy metrics in the PEC model. | Independently compute the isolated open-boundary term. |
+| Null energy condition violation | Flat plates had the most negative mean null stress across 45 fixed designs. | Compare other directions and geometries separately from complete-ray integrals. |
+| Spatial scalability | The best depression and flat pair both had negative density at all 8,000 sampled midpoints. | Vary the target size while controlling clearance. |
 
 ## Phase 3
 
-Cluster CPU run `waves-01` completed all 24 fixed-phase checks at three
-resolutions on `c97bb65`. The finite plates still differ from the
-periodic reference. Next, `deform-01` compares the independent-sheet
-factorization against the full matrix, then checks rankings on 37 fixed
-designs. No adaptive optimizer is scheduled.
+**Runs `deform-01` and `waves-01` completed.** [Results](results/electromagnetic/deform-01/README.md) ·
+[Interactive rankings](results/electromagnetic/deform-01/report.html) ·
+[Separate leaderboards](results/electromagnetic/deform-01/extended.csv) ·
+[Cost projections](results/electromagnetic/deform-01/costs.csv).
+All CPU and device workers have stopped. No electromagnetic optimizer ran.
+
+- Independent sheets with 25 coefficients each reproduced the Phase 2
+  mirror results. All 45 signed means changed by less than 2% on the
+  last mesh step. The separate one-period force comparison shows a
+  significant finite-domain discrepancy.
+- A 0.03-deep depression opposite a flat sheet gave a **1.77% more
+  negative mean** on the 20³ grid. Flat plates gave stronger null stress
+  violation. The difference between depths 0.03 and 0.04 is unresolved.
+- The [additional depth checks](results/electromagnetic/deform-01/holdout.csv)
+  exposed a wrong winner and a reversal against flat at 2,304 faces.
+  At 4,096 faces the three top-five sets and winners agreed with the
+  12,544-face calculations. Future screens should use 4,096 faces.
 
 ## Phase 2
 
@@ -61,7 +73,7 @@ See the [study log](research/shapes_3d/STATUS.md) for run IDs and settings.
 
 - [Electromagnetic CPU checks](results/electromagnetic/pec-check-01/README.md)
   show appreciable mesh dependence. The curved pair's mean energy changes
-  sign under refinement. No electromagnetic ranking is supported.
+  sign under refinement. These early meshes do not support a ranking.
 - The [supplied study](results/shapes_3d/pilot/README.md) and CPU replay
   give an aligned ellipsoid mean 17.7% more negative than the height-tuned
   aligned spheres. This compares **minimal-coupling null stress** at fixed
@@ -74,11 +86,12 @@ See the [study log](research/shapes_3d/STATUS.md) for run IDs and settings.
 
 ## Next decisions
 
-1. Check the matched curved sign crossings with new samples and validate
-   the general solver on independent, asymmetric nets. The fine solve
-   currently requires exact reflection.
-2. Benchmark a search resolution against those fine controls and decide
-   how much estimated error is tolerable for ranking. Keep volume as a
-   diagnostic until sign stability is established.
-3. Test material response and robustness to fabrication constraints.
+1. Check the isolated depression with an independent open-surface
+   discretization. Its contribution drives the gain over flat.
+2. Test a constraint-preserving sampler on new asymmetric nets.
+   Reconfirm close rankings before the proposed 4,096 Sobol, 10,000
+   differential evolution and 2,000 CMA-ES evaluations. Projected cost
+   with 50 fine rechecks is 2.37 hours on both devices, plus overhead
+   and five independent checks. No new allocation is scheduled.
+3. Examine material response and robustness to fabrication constraints.
    No global optimum, physical lower bound or novelty claim has been established.

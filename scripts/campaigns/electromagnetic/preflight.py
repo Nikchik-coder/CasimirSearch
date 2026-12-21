@@ -16,8 +16,9 @@ def read(path):
         return list(csv.DictReader(stream))
 
 
-def estimate(timings, rankings):
+def estimate(timings, rankings, extended):
     """Balanced throughput with equal split and synchronization between stages."""
+    extra = {(r["objective"], int(r["cells"])): r for r in extended}
     rates = {(int(t["cells"]), t["worker"]): float(t["mean_s"]) for t in timings}
 
     def seconds(n, count):
@@ -35,10 +36,19 @@ def estimate(timings, rankings):
             n = int(r["cells"])
             stage = {key + "_s": seconds(n, count) for key, count in BUDGET.items()}
             verify = seconds(48, 50) + seconds(56, 50)
+            added = extra.get((objective, n))
+            primary_ok = r["pass"] == "True" and r["screen_winner"] == r["fine_winner"]
+            extended_ok = (
+                added is not None
+                and added["pass"] == "True"
+                and added["screen_winner"] == added["fine_winner"]
+            )
             yield {
                 "objective": objective,
                 "cells": n,
-                "screen_pass": r["pass"],
+                "primary_pass": primary_ok,
+                "extended_pass": extended_ok if added else "",
+                "screen_pass": primary_ok and extended_ok,
                 **stage,
                 "verify_50_s": verify,
                 "projected_hours": (sum(stage.values()) + verify) / 3600,
@@ -52,5 +62,9 @@ if __name__ == "__main__":
     folder = parser.parse_args().archive
     write_rows(
         folder / "costs.csv",
-        estimate(read(folder / "timings.csv"), read(folder / "rankings.csv")),
+        estimate(
+            read(folder / "timings.csv"),
+            read(folder / "rankings.csv"),
+            read(folder / "holdout.csv"),
+        ),
     )
