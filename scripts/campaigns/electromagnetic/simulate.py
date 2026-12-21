@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 import scipy
 
+from casimir_search.em.integrate import integrate
 from casimir_search.em.maps import Cube, save_map
 from casimir_search.em.mesh import (
     check_cube_clearance,
@@ -18,6 +19,7 @@ from casimir_search.em.mesh import (
     square,
 )
 from casimir_search.em.observables import null_stress
+from casimir_search.em.runtime import CPU, cuda
 from casimir_search.em.solver import solve
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -44,6 +46,11 @@ def bodies(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run_id")
+    parser.add_argument(
+        "--field-backend",
+        choices=("cpu", "cuda"),
+        help="Batched fields only. Omit for forces and interaction energy on CPU.",
+    )
     source = parser.add_mutually_exclusive_group()
     source.add_argument(
         "--stl", type=Path, nargs="+", help="One STL per rigid conductor"
@@ -81,9 +88,9 @@ def main():
     args = parser.parse_args()
     if (
         not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", args.run_id)
-        or not 1 <= args.cells <= 24
+        or not 1 <= args.cells <= 32
     ):
-        parser.error("Use a fresh simple run ID and 1 to 24 surface subdivisions")
+        parser.error("Use a fresh simple run ID and 1 to 32 surface subdivisions")
     dest = ROOT / "runs/electromagnetic" / args.run_id
     try:
         cube = Cube(tuple(args.center), args.extent, args.grid)
@@ -113,26 +120,30 @@ def main():
             dest / "surfaces.npz",
             **{f"body_{i}": b.triangles for i, b in enumerate(scene)},
         )
-        sol = solve(scene, cube.points, order=args.order, cutoff=args.cutoff)
+        settings = {"order": args.order, "cutoff": args.cutoff}
+        points = cube.points
+        if args.field_backend:
+            runtime = cuda() if args.field_backend == "cuda" else CPU
+            sol = integrate(scene, points, runtime=runtime, **settings)
+            other = {"electric": sol.electric, "magnetic": sol.magnetic}
+            extras = {}
+        else:
+            sol = solve(scene, points, **settings)
+            other = {"interaction_tensor": sol.interaction_tensor, "forces": sol.forces}
+            extras = {"interaction_energy": sol.interaction_energy}
+            np.savetxt(
+                dest / "forces.csv",
+                np.column_stack([np.arange(len(scene)), sol.forces]),
+                delimiter=",",
+                header="body,Fx,Fy,Fz",
+                comments="",
+                fmt=["%d"] + ["%.16g"] * 3,
+            )
         estimates = save_map(dest, cube, sol.tensor, args.direction)
-        np.savez(
-            dest / "fields.npz",
-            points=cube.points,
-            tensor=sol.tensor,
-            interaction_tensor=sol.interaction_tensor,
-            forces=sol.forces,
-        )
-        np.savetxt(
-            dest / "forces.csv",
-            np.column_stack([np.arange(len(scene)), sol.forces]),
-            delimiter=",",
-            header="body,Fx,Fy,Fz",
-            comments="",
-            fmt=["%d"] + ["%.16g"] * 3,
-        )
+        np.savez(dest / "fields.npz", points=points, tensor=sol.tensor, **other)
         summary = dict(
             **estimates,
-            interaction_energy=sol.interaction_energy,
+            **extras,
             edges=sol.edges,
             warning="Exploratory. Refine the mesh, frequency integration and probe grid before interpreting signs.",
         )

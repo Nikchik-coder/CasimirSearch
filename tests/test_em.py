@@ -87,6 +87,8 @@ class TensorTests(unittest.TestCase):
             self.assertEqual(summary["negative_volume"], 0.125)
             self.assertEqual(summary["nec_volume"], 0.125)
             self.assertAlmostEqual(summary["energy_in_cube"], u / 8)
+            self.assertAlmostEqual(summary["negative_energy"], u / 8)
+            self.assertAlmostEqual(summary["mean_density"], u)
             self.assertIn("POINT_DATA 8", (path / "map.vtk").read_text())
             values = np.loadtxt(path / "map.csv", skiprows=1, delimiter=",")
             np.testing.assert_allclose(values[:, :3], cube.points)

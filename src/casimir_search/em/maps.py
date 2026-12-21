@@ -87,6 +87,8 @@ def save_map(folder, cube, tensor, direction):
         np.savetxt(stream, tensor[:, 1:, 1:].reshape(-1, 3))
     return {
         "energy_in_cube": float(data["density"].sum() * cube.step**3),
+        "negative_energy": float(np.minimum(data["density"], 0).sum() * cube.step**3),
+        "mean_density": float(data["density"].mean()),
         "negative_volume": float(data["negative_density"].sum() * cube.step**3),
         "nec_volume": float(data["nec_violation"].sum() * cube.step**3),
     }
