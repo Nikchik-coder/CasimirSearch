@@ -1,4 +1,4 @@
-"""Inclusion-exclusion of all body subsets at one fixed target and quadrature."""
+"""Use all subsets of the six-body design to resolve contributions by order."""
 
 import argparse
 import csv
@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from casimir_search.field3d import cylinder, geometry, stress
+from casimir_search.interactions import subset_terms
 
 
 def main():
@@ -47,11 +48,9 @@ def main():
             ]
         )
         for n in args.n:
-            terms = {}
-            sums = np.zeros((6, 2))
-            for mask in range(1, 64):
-                group = (mask >> np.arange(6)) & 1 == 1
-                val = w @ stress(
+
+            def evaluate(group, n=n):
+                return w @ stress(
                     (c[group], A[group]),
                     p,
                     n=n,
@@ -60,14 +59,12 @@ def main():
                     gpu=args.gpu,
                     improved=True,
                 )
-                correction = sum(
-                    (v for code, v in terms.items() if code & mask == code),
-                    start=np.zeros(2),
-                )
-                terms[mask] = val - correction
+
+            sums = np.zeros((len(c), 2))
+            for mask, val, term in subset_terms(len(c), evaluate):
                 size = mask.bit_count()
-                sums[size - 1] += terms[mask]
-                raw.writerow([n, mask, size, *val, *terms[mask]])
+                sums[size - 1] += term
+                raw.writerow([n, mask, size, *val, *term])
             cum = sums.cumsum(axis=0)
             np.testing.assert_allclose(cum[-1], val, atol=1.0e-14)
             for i, (term, total) in enumerate(zip(sums, cum)):

@@ -4,7 +4,9 @@ import csv
 from pathlib import Path
 
 import numpy as np
-from validate3d import HEAD, check
+
+from casimir_search.tables import write_validation
+from casimir_search.validation import HEAD, validate
 
 if __name__ == "__main__":
     dest = Path("refined")
@@ -21,12 +23,11 @@ if __name__ == "__main__":
         ]:
             for label in ["spheres", "ellipsoids"] if n == 256 else ["ellipsoids"]:
                 d = np.loadtxt("verified/" + label + ".csv", delimiter=",", skiprows=1)
-                row = check(
+                result = validate(
                     label,
                     d,
                     (n, eta, rot, 30, 18.0, 3, 12, 7, 72),
-                    dest,
                     profile=n == 256,
                 )
-                writer.writerow(row)
-                print(label, n, np.array(row[10:]), flush=True)
+                write_validation(writer, dest, result)
+                print(label, n, np.array(result.row[10:]), flush=True)

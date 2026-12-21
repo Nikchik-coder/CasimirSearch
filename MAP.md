@@ -12,6 +12,8 @@ Read [STATUS.md](STATUS.md) for progress across objectives and [AGENTS.md](AGENT
 
 ## Where to work
 
+See the [architecture guide](ARCHITECTURE.md) for module responsibilities and extension points.
+
 | Task | Location |
 | --- | --- |
 | Check triaxial geometry, scalar stress or full-ray quadrature | [Field solver](src/casimir_search/field3d.py), [single-layer check](src/casimir_search/single_layer.py), [tests](tests/test_field3d.py) |

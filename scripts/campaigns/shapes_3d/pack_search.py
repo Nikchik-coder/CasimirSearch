@@ -5,8 +5,8 @@ import csv
 import math
 from pathlib import Path
 
-from search3d import COLS, KEYS
-from validate3d import GRIDS, HEAD
+from casimir_search.tables import COLS, KEYS
+from casimir_search.validation import GRIDS, HEAD
 
 ROOT = Path(__file__).resolve().parents[3]
 FAMILIES = ("sector", "paired")

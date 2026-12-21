@@ -1,7 +1,7 @@
 # Inverse Design of Three-Dimensional Casimir Geometries for Maximizing Negative Vacuum Energy Density
 
 **CasimirSearch** is a computational inverse-design project in quantum field
-theory. [Project status](STATUS.md) · [Repository map](MAP.md) ·
+theory. [Project status](STATUS.md) · [Repository map](MAP.md) · [Architecture](ARCHITECTURE.md) ·
 [3D study](research/shapes_3d/STATUS.md)
 
 ## Research objective

@@ -4,21 +4,8 @@ import csv
 
 import numpy as np
 
-from casimir_search.field3d import cylinder, geometry, stress
-
-
-def rotate_upper(d, degrees):
-    c, A = geometry(d)
-    top = c[:, 2] > 0
-    assert np.min(np.abs(c[:, 2])) > 0.6
-    a = np.deg2rad(60 - degrees)
-    R = np.array(
-        [[np.cos(a), np.sin(a), 0.0], [-np.sin(a), np.cos(a), 0.0], [0.0, 0.0, 1.0]]
-    )
-    c[top] = c[top] @ R
-    A[top] = A[top] @ R
-    return c, A
-
+from casimir_search.ellipsoids import rotate_upper
+from casimir_search.field3d import cylinder, stress
 
 if __name__ == "__main__":
     with open("twist.csv", "x", newline="", buffering=1) as f:

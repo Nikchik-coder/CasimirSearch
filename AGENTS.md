@@ -6,6 +6,10 @@ The [aperture study](research/apertures/STATUS.md) supplies a benchmark.
 
 ## Code and evidence
 
+- Follow [the SOLID design and extension contracts](ARCHITECTURE.md). Keep
+  shape generation, physics, optimization, output and scheduling separate.
+  Add a contract test for a new backend, search strategy or observable.
+
 - Put reusable Python code in `src/casimir_search/`, tests in `tests/` and
   study entry points and inputs in `scripts/campaigns/<study>/` and its
   `configs/` directory. Keep research writing in `research/<study>/`.
