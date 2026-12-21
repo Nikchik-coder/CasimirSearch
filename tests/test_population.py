@@ -86,3 +86,27 @@ class PopulationTests(unittest.TestCase):
         counts = Counter()
         run_campaign(submit)
         self.assertEqual(counts, {"seed": 10, "A": 4096, "B": 10000, "C": 2000})
+
+    def test_verification_membership_and_displacements(self):
+        from verify_stage import perturb, selected
+
+        rows = [
+            {
+                "index": i,
+                "stage": "C",
+                "label": "",
+                "run": SEEDS[int(i >= 6)],
+                "chart": "pocket",
+                "genes": p.genes.tolist(),
+                "fine": {"mean": float(i)},
+            }
+            for i, p in enumerate(list(controls())[1:9])
+        ]
+        samples = selected(
+            rows + [{"label": name, "stage": "seed"} for name in ("flat", "dent-03")]
+        )
+        self.assertEqual(len(samples), 8)
+        self.assertEqual(samples[-1]["run"], SEEDS[1])
+        for r in samples[:5]:
+            certificate("pocket", perturb(r, -1))
+            certificate("pocket", perturb(r, 1))

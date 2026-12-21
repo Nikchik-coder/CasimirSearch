@@ -13,10 +13,12 @@ Updated 2026-12-21. [Research objective and formulation](README.md) ·
 
 ## Phase 4
 
-Run `evolve-01` starts with 32 withheld asymmetric control nets. Compare
-4,096 and 12,544 faces before any optimizer launch. Five contact families
-share the Phase 3 target and area constraints. [Launcher](scripts/campaigns/electromagnetic/evolve.sh)
-· [Continuous constraints](src/casimir_search/em/contacts.py).
+Run `evolve-01` passed the 32-case withheld test. All three top-five sets
+matched at 4,096 and 12,544 faces. The worst top-five mean error scaled by
+the fine winner was 0.198%. The two-device search started from `2c47b1a`
+with two scrambles, ten DE populations and four CMA-ES starts. Preserve
+the cache and history for recovery. Compare the top 50 on both fine meshes
+before using the [second edge basis](src/casimir_search/bdm.py) on the finalists.
 
 ## Phase 3
 
