@@ -1,0 +1,16 @@
+objective,cells,screen_winner,fine_winner,spearman,top_overlap,cutoff_ties,rank_pass,flat_reversals,max_top5_relative_error,pass
+mean,12,dent-03,dent-03,0.98909435751541,4,False,False,1,0.1780714029112046,False
+mean,16,dent-03,dent-03,0.9990516832622095,4,False,False,0,0.0662712634233863,False
+mean,24,dent-03,dent-03,0.9997629208155523,5,False,True,0,0.014385093080328537,True
+mean,32,dent-03,dent-03,0.9997629208155523,5,False,True,0,0.0020865755957151233,True
+mean,48,dent-03,dent-03,0.9997629208155523,5,False,True,0,0.0013894505291199843,True
+negative_magnitude,12,dent-03,dent-03,0.9888572783309624,4,False,False,1,0.1780714029112046,False
+negative_magnitude,16,dent-03,dent-03,0.9988146040777618,4,False,False,0,0.06627126342338618,False
+negative_magnitude,24,dent-03,dent-03,0.9997629208155523,5,False,True,0,0.014385093080328426,True
+negative_magnitude,32,dent-03,dent-03,0.9997629208155523,5,False,True,0,0.0020865755957151233,True
+negative_magnitude,48,dent-03,dent-03,0.9997629208155523,5,False,True,0,0.0013894505291199843,True
+min_mean_null,12,flat,flat,0.9976292081555238,5,False,True,0,0.06400155785139505,False
+min_mean_null,16,flat,flat,0.9992887624466572,5,False,True,0,0.026814135940060213,False
+min_mean_null,24,flat,flat,0.9997629208155523,5,False,True,0,0.007247773322840878,True
+min_mean_null,32,flat,flat,0.9999999999999999,5,False,True,0,0.0014472397986812213,True
+min_mean_null,48,flat,flat,0.9999999999999999,5,False,True,0,0.0010585646492837775,True
