@@ -8,8 +8,11 @@ Cluster CPU run `waves-01` completed all 24 fixed-phase checks at three
 resolutions on `c97bb65`. The finite plates still differ from the
 periodic reference. In `deform-01`, the CPU control cases agreed pointwise
 to 2.3 × 10⁻¹⁵ or better after changing factorization, reflecting the
-geometry or reversing body order. The CPU sweep is underway. Both devices
-will be checked against those fields before refinement. No adaptive
+geometry or reversing body order. The 111 CPU screens finished. Both devices passed the five CPU checks.
+The six archived mirror means agree to better than 7 × 10⁻¹⁵. The fine
+sweep is in progress. A shallow depression leads the coarse energy
+rankings. The fixed follow-up will check whether the lead survives changes
+in quadrature, diagonal orientation and spatial sampling. No adaptive
 optimizer is scheduled.
 
 ## Phase 2 panel and mesh validation

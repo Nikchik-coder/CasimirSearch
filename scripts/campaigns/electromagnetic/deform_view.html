@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CasimirSearch • Independent sheets</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4f3;color:#142d37;font:15px/1.5 system-ui,sans-serif}
+main{width:min(1200px,96%);margin:2rem auto 4rem}section{border:1px solid #d5dfdc;background:white;border-radius:12px;padding:1rem}
+h1,h2,p{margin:0 0 .6rem}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em}h2{font-size:18px}small,.hint{color:#475f67;font-size:13px}
+.flex{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}label{font-weight:550}
+button,select{border:1px solid #b5c8c8;padding:8px 10px;border-radius:6px;background:white;color:inherit;font:inherit;cursor:pointer}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}.stack{display:grid;gap:14px;align-content:start}
+.scroll{overflow:auto;max-height:805px}table{width:100%;font-size:14px;font-variant-numeric:tabular-nums;border-collapse:collapse}
+td,th{text-align:right;border-bottom:1px solid #e0e6e3;padding:6px 5px;white-space:nowrap}th{position:sticky;top:0;background:#e6eeed;font-size:12px}td:nth-child(2),th:nth-child(2){text-align:left}
+tr.active{background:#d6f1e8}tr:hover{background:#edf5f2}td button{border:0;background:none;color:#116454;font-weight:600;padding:2px}
+.gain{color:#006550;font-weight:650}.sub{color:#96512d}svg{display:block;width:100%;font:13px system-ui}svg text{fill:#38515d}#gain{font-size:27px;font-weight:700}
+@media(max-width:930px){.layout{grid-template-columns:1fr}.stack{order:-1}.scroll{max-height:540px}}
+</style>
+<main>
+<small>CASIMIRSEARCH &nbsp; / &nbsp; PHASE 3 &nbsp; / &nbsp; STATIC PEC &nbsp; / &nbsp; FP64</small>
+<h1>Can a deformation beat flat plates?</h1>
+<p>Choose a score and select a row to compare each geometry with flat plates. The numbers are computed for a central cube of side 0.30.</p>
+<div class="flex">
+<label>Score <select id="metric"><option value="0">Mean energy density</option><option value="1">Integrated negative magnitude</option><option value="2">Least mean null stress</option></select></label>
+<label>Set <select id="panel"><option value="primary">37 original controls</option><option value="extended">45 with depth sweep</option></select></label>
+</div>
+<div class="layout">
+<section>
+<h2>Rank at 12,544 triangles</h2>
+<p id="units" class="hint"></p>
+<div class="scroll"><table>
+<thead><tr><th>#</th><th>Profile · rise</th><th>9,216</th><th>12,544</th><th>Gain vs flat</th></tr></thead>
+<tbody id="board"></tbody></table></div>
+</section>
+<div class="stack">
+<section>
+<h2 id="name"></h2>
+<div id="gain"></div><p class="hint" id="step"></p>
+<svg id="plot" viewBox="0 0 510 222" role="img" aria-label="Score improvement versus flat plates at each resolution"></svg>
+<p class="hint">Positive gain favors the selected design. Mesh sizes through 4,096 use 16 frequencies and 6³ probes. Fine meshes use 32 and 10³. Extra depths have two fine meshes only.</p>
+</section>
+<section>
+<h2>Surface geometry</h2>
+<svg id="scene" viewBox="0 0 500 302" role="img" aria-label="Oblique view of the two sheets with a central target cube"></svg>
+<div class="flex"><label>View angle <input id="angle" type="range" min="0" max="360" value="28"></label>
+<label><input id="exaggerate" type="checkbox"> Show 3× displacement</label></div>
+<p class="hint" id="widths"></p>
+<p class="hint">The gold cube stays fixed. Each smooth sheet has area 9. Clearance is the minimum over the pair. The drawing samples the analytic profiles on a 17 × 17 grid.</p>
+</section>
+</div>
+</div>
+<p class="hint" style="margin-top:14px">Exploratory results from a finite ideal-conductor model. Gain compares with the magnitude of the flat score. Mesh steps measure sensitivity and do not bound total error. Null stress uses one common direction per geometry.</p>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id);
+const {series,sheets,original}=JSON.parse($('data').textContent);
+const names={flat:'Flat',convex:'Convex',concave:'Concave',paraboloids:'Paraboloids',saddle:'Saddle',offset:'Offset',bump:'Bump',dent:'Depression',mixed:'Mixed',crossed:'Crossed',rim:'Curved rims',wave1:'1 wave',wave2:'2 waves'};
+const label=s=>{let [k,d]=s.split('-');return names[k]+(d?' · '+(+d/100).toFixed(2):'')};
+let chosen='dent-03',metric=0;
+const sign=()=>metric===1?1:-1;
+const val=(s,n)=>series[s][n][metric];
+const score=(s,n)=>val(s,n)*(metric===1?1e6:1e3);
+const gain=(s,n)=>sign()*100*(val(s,n)-val('flat',n))/Math.abs(val('flat',n));
+const pct=v=>(v>0?'+':'')+v.toFixed(3)+'%';
+function refresh(){
+  metric=+$('metric').value;
+  const list=$('panel').value==='primary'?[...original]:Object.keys(series);
+  if(!list.includes(chosen))chosen='dent-03';
+  list.sort((a,b)=>sign()*(val(b,56)-val(a,56)));
+  $('units').textContent=metric===1?'Larger is better. Units of 10⁻⁶ ℏc/L.':'Lower is better. Units of 10⁻³ ℏc/L⁴.';
+  $('board').innerHTML=list.map((s,i)=>`<tr class="${s===chosen?'active':''}"><td>${i+1}</td><td><button data-key="${s}" aria-pressed="${s===chosen}">${label(s)}</button></td><td>${score(s,48).toFixed(4)}</td><td>${score(s,56).toFixed(4)}</td><td class="${gain(s,56)>0?'gain':''}">${pct(gain(s,56))}</td></tr>`).join('');
+  $('name').textContent=label(chosen);
+  $('gain').textContent=pct(gain(chosen,56))+' vs flat';
+  $('gain').className=gain(chosen,56)>=0?'gain':'sub';
+  const d=gain(chosen,56)-gain(chosen,48);
+  $('step').textContent='Change in gain on the last mesh step  '+(d>0?'+':'')+d.toFixed(3)+' percentage points';
+  chart();draw();
+}
+function chart(){
+  let ns=Object.keys(series[chosen]).map(Number).sort((a,b)=>a-b);
+  let vs=ns.map(n=>gain(chosen,n)),lo=Math.min(-.05,...vs),hi=Math.max(.05,...vs);
+  const x=i=>67+i*392/(ns.length-1),y=v=>170-133*(v-lo)/(hi-lo);
+  const pts=vs.map((v,i)=>[x(i),y(v)]);
+  let html=`<line x1="30" x2="490" y1="${y(0)}" y2="${y(0)}" stroke="#859a9a" stroke-dasharray="4 4"/><polyline fill="none" stroke="#058278" stroke-width="2.5" points="${pts.join(' ')}"/>`;
+  pts.forEach(([a,b],i)=>{html+=`<circle r="4" cx="${a}" cy="${b}" fill="#037a6d"/><text text-anchor="middle" x="${a}" y="${b-12}">${vs[i].toFixed(2)}%</text><text text-anchor="middle" x="${a}" y="202">${4*ns[i]**2}</text>`});
+  $('plot').innerHTML=html;
+}
+function draw(){
+  let angle=+$('angle').value*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle),amp=$('exaggerate').checked?3:1;
+  let project=([x,y,z])=>[250+102*(c*x-s*y),151+29*(s*x+c*y)-98*z];
+  let poly=(pts,color,edge)=>`<polygon points="${pts.map(project).join(' ')}" fill="${color}" stroke="${edge}" stroke-width=".58"/>`;
+  let html='';
+  function sheet({w,h},side){
+    const p=(i,j)=>[w*(i/16-.5),w*(j/16-.5),side*(.5+amp*h[i][j])];
+    let cells=[];
+    for(let i=0;i<16;i++)for(let j=0;j<16;j++){
+      const pts=[p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1)];
+      const l=side>0?84:70;
+      cells.push([s*i+c*j,poly(pts,`hsl(${side>0?175:205} 43% ${l-65*h[i][j]}%)`,side>0?'#47988f':'#38688a')]);
+    }
+    cells.sort((a,b)=>a[0]-b[0]);html+=cells.map(t=>t[1]).join('');
+  }
+  const [a,b]=sheets[chosen];
+  sheet(a,-1);
+  let q=[[-.15,-.15],[.15,-.15],[.15,.15],[-.15,.15]],top=q.map(t=>[...t,.15]),bot=q.map(t=>[...t,-.15]);
+  q.forEach((v,i)=>{let j=(i+1)%4;html+=poly([top[i],top[j],bot[j],bot[i]],'#e5a331','#815524')});
+  html+=poly(top,'#ffd174','#815524');
+  sheet(b,1);
+  $('scene').innerHTML=html;
+  $('widths').textContent='Projected widths  '+a.w.toFixed(5)+' below  ·  '+b.w.toFixed(5)+' above';
+}
+$('board').onclick=e=>{const key=e.target.dataset.key;if(key){chosen=key;refresh();$('board').querySelector('[data-key="'+key+'"]').focus({preventScroll:true})}};
+$('metric').onchange=$('panel').onchange=refresh;
+$('angle').oninput=$('exaggerate').onchange=draw;
+refresh();
+</script>
+</html>

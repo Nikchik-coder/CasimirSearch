@@ -273,3 +273,139 @@ checks the area, and the result table also gives the area of each
 faceted approximation. Even mesh sizes include the point of minimum gap.
 The two nets are prescribed and mirror related. No control height was
 fitted to a field value.
+
+## Independent sheets
+
+The [pair integrator](../../src/casimir_search/em/pair.py) supports distinct
+meshes, edge counts and shapes. For two surfaces partition the current
+matrix into diagonal blocks $A,B$ and an off-diagonal block $C$. Form
+
+$$
+A=L_A L_A^T,\qquad X=L_A^{-1} C,\qquad
+B-X^T X=L_B L_B^T .
+$$
+
+For dipole right hand sides $F_A^T,F_B^T$, accumulate the same covariance
+as the full system using
+
+$$
+Y=L_A^{-1} F_A^T,\qquad Z=L_B^{-1}(F_B^T-X^T Y),
+\qquad F M^{-1} F^T=Y^T Y + Z^T Z.
+$$
+
+This factorization keeps the full coupling between the two conductors.
+Recomputing the cross distances each frequency reduces storage. The same
+self, near and probe quadratures apply to each sheet separately. A bound on
+the distance between bounding boxes certifies that every cross pair lies
+outside the near-panel correction radius. If the bound fails, use the
+[direct solver](../../src/casimir_search/em/integrate.py) within its face
+limit. The pair solver allows at most 6,272 triangles on each body.
+
+[Unit tests](../../tests/test_pair.py) use unequal edge counts, swap the
+bodies, reflect coordinates on each Cartesian axis, compare all tensor
+components with existing solvers and check force balance. The campaign
+also measures $\|\partial_i T_{ij}\|_2$ using centered finite differences
+with step $10^{-4}$ at four interior points. The resulting maximum tests
+local momentum conservation in vacuum. A finite set of points can miss
+other residuals. The trace identity is built into the tensor construction,
+so it only checks bookkeeping. The force routine imposes equal and
+opposite forces pairwise. The existing interaction-energy derivative
+test provides another check.
+
+### Geometry and material budget
+
+Write $p=u-1/2$, $q=v-1/2$, with $u,v$ in the unit square. Each sheet
+uses its own projected width $w$ and outward displacement $h$.
+
+$$
+(x,y,z)=(wp,wq,\pm(1/2+h(u,v))),\qquad
+w\int_{[0,1]^2}\sqrt{w^2+h_u^2+h_v^2}\,du\,dv=9.
+$$
+
+The [geometry module](../../src/casimir_search/em/design.py) solves for
+$w$ by bracketing the area root. Gauss rules of orders 24 and 48 per
+smooth span must agree with the target area within $10^{-10}$. Recorded
+triangle areas show how the numerical approximation differs from that
+smooth budget. The model uses ideal zero-thickness sheets. An area
+constraint only represents a material volume for a specified thickness.
+
+The 50 input heights are independent coefficients of two clamped
+bicubic splines with a single central knot per axis. The convex hull of
+each span's Bézier coefficients certifies $0\le h\le0.30$ throughout.
+This sufficient test can reject some valid graphs. The comparison set
+also requires equality of the unit minimum separation and 0.35 minimum
+clearance to the centered cube of side 0.30. Both profiles either reach
+zero at the center, or one spans the full width at zero displacement
+while the other reaches zero somewhere. In the latter case the minimum
+clearance is for the pair as a whole. Each sheet individually stays at
+least 0.35 away. Local separation and projected width can vary. Every
+case fits inside $[-1.5,1.5]^2\times[-0.8,0.8]$.
+
+### Deformation families
+
+The [fixed profiles](../../src/casimir_search/em/deformations.py) use
+peak displacements $a=0.03,0.12,0.30$ and a flat control. Let
+$R=2(p^2+q^2)$ and $D=4B_2(u)B_2(v)$ where $B_2$ is the central
+cubic basis function, indexed from zero. The wave and rim tests use
+analytic height graphs to preserve the exact sinusoid and flat center
+before triangulation. The other families use the 5 × 5 spline nets.
+
+| Family | Lower outward displacement | Upper outward displacement |
+| --- | --- | --- |
+| Flat | 0 | 0 |
+| Paraboloids | $aR$ | $aR$ |
+| Convex toward target | $aR$ | 0 |
+| Concave toward target | $a(1-R)$ | 0 |
+| Saddle | $a(1/2+2p^2-2q^2)$ | 0 |
+| Central bump | $a(1-D)$ | 0 |
+| Central depression (dent) | $aD$ | 0 |
+| Mixed | $a(1-D)$ | $aR/2$ |
+| Crossed cylinders | $4ap^2$ | $2aq^2$ |
+| Offset | Tapered displacement of one outer control row | Transposed and reversed profile with 70% amplitude |
+| Curved rims | $a[(4\lvert p\rvert-1)_+^3+(4\lvert q\rvert-1)_+^3]/2$ | Same |
+| One or two waves | $a\sin^2(m\pi p)$, $m=1,2$ | 0 |
+
+### Three rankings
+
+The [score functions](../../src/casimir_search/em/ranking.py) use equal
+volume weights. Minimize $\overline{T_{00}}$, maximize
+$\int_V\max(-T_{00},0)\,d^3x$, and separately minimize the volume mean
+of $T_{\mu\nu}k^\mu k^\nu$ over one common direction
+$k=(1,\mathbf n)$ with $\lVert\mathbf n\rVert=1$. In this static model
+the third score is $\overline{T_{00}}+\lambda_{\min}(\overline{T_{ij}})$.
+It keeps the direction fixed throughout each target. The axial mean and
+minimum over individual points and directions are separate diagnostics.
+None of these scores represents a complete-ray integral.
+
+Compare the same 37 cases across resolutions. The screening criterion
+requires Spearman correlation at least 0.98, identical top-five sets
+without a cutoff tie, unchanged comparisons against flat plates, and
+less than 2% relative score error for each of the five finest leaders.
+These thresholds are study decisions. Passing on a fixed panel of
+deformations cannot guarantee the ranking of arbitrary new shapes.
+
+### Periodic corrugation reference
+
+[Emig, Hanke, Golestanian and Kardar](https://arxiv.org/pdf/cond-mat/0211193)
+give the mixed order-$a^2$ term in the interaction energy of periodic
+corrugations. The [reference function](../../src/casimir_search/em/corrugation.py)
+uses equations 46 and 50 and sums the Lerch series of equation 49.
+For equal phase, $x=H/\lambda$ and $J=J_{TM}+J_{TE}$, the energy and
+normal force coefficients per projected area are $J(x)/H^5$ and
+$[5J(x)-xJ'(x)]/H^6$. The force convention is positive upward on the
+upper sheet. A positive mixed coefficient is compatible with a net
+attractive force.
+
+[The CPU test](../../scripts/campaigns/electromagnetic/waves.py) uses
+finite squares of projected width 3, $H=1$, wavelength 3 and profiles
+$z=\pm H/2+s a\cos(2\pi x/3)$ with independent signs $s$. For energy
+or upper normal force $Q$, extract
+
+$$
+\frac{Q_{++}+Q_{--}-Q_{+-}-Q_{-+}}{4\times 9 a^2}.
+$$
+
+The signs cancel terms that depend on only one sheet. Finite edges,
+higher powers of amplitude and mesh errors remain. This fixed mean-gap
+test measures the interaction at changing clearance and area. Its
+outputs are excluded from the fixed-clearance local-field rankings.

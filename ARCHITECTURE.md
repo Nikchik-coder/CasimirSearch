@@ -12,6 +12,10 @@ says which observables have numerical support.
 | Discretize currents | [Basis](src/casimir_search/em/basis.py) | Quadrature nodes, weighted current and divergence matrices, body partitions. |
 | Evaluate fields | [Green functions](src/casimir_search/em/green.py) | Vacuum surface kernel and dipole couplings. The panel correction assumes three nodes per triangle. |
 | Replace panel or probe quadrature | [Panel rules](src/casimir_search/em/panels.py), [sampling](src/casimir_search/em/sampling.py) | Prepare frequency-dependent block replacements or remap linear basis values. Preserve the edge space. |
+| Build independent sheets | [Height controls](src/casimir_search/em/design.py), [families](src/casimir_search/em/deformations.py) | A profile provides heights, gradients and smooth spans. Solve each area independently and check gap and clearance for comparisons. |
+| Solve two sheets | [Block Cholesky](src/casimir_search/em/pair.py) | Accept independent meshes and the same runtime and field contract as the direct solver. Bound cross-panel proximity. |
+| Test periodic corrugation | [Analytical coefficients](src/casimir_search/em/corrugation.py) | Return the mixed energy and normal-force response per projected area. |
+| Compare candidate rankings | [Scores and checks](src/casimir_search/em/ranking.py) | Score the target tensor independently of the solver. Keep a single null direction over the volume. |
 | Exploit plane reflection | [Mirror solver](src/casimir_search/em/mirror.py) | Require exact reflected pairs, solve both parity sectors, return the same field contract as the general batched solver. |
 | Check a closed box | [Cavity](src/casimir_search/em/cavity.py) | Evaluate an independent image sum at interior probes in the same coordinates and units. |
 | Integrate frequencies | [Solver](src/casimir_search/em/solver.py) | Inject compatible basis and kernel constructors. Return total and interaction tensors, force vectors and interaction energy. |
@@ -66,6 +70,8 @@ by descriptors such as body count, thickness and curvature. Score energy
 density, spatial extent and null stress separately and keep the field model,
 geometry constraints and target definition with each comparison.
 
-The proposed 4,096 initial designs, 100,000 evaluations and 100 refined
-finalists are future sizing targets. Benchmark before allocating them. Verify
-the simulation engine before introducing further search stages.
+The [electromagnetic preflight](scripts/campaigns/electromagnetic/preflight.py)
+uses 4,096 Sobol designs, 10,000 differential evolution evaluations and
+2,000 CMA-ES evaluations. Cost two fine meshes for 50 finalists. The
+five independent checks require a separate validation method. These are
+sizing assumptions. The fixed experiments do not start an optimizer.

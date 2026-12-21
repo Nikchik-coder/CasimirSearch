@@ -170,3 +170,69 @@ and settings before publishing. To rebuild the offline
 [panel report](../../../results/electromagnetic/quadrature-01/report.html)
 from the archived validation tables, run
 `.venv/bin/python "$em/refresh_panels.py"`.
+
+## Independent sheet comparisons
+
+The [Phase 3 design](../../../research/electromagnetic/METHOD.md#independent-sheets)
+uses two separate current meshes and a fixed volume. The following
+commands reconstruct the two CPU studies with the locked environment.
+Use fresh IDs. The [corrugation comparison](waves.py) uses four CPU
+processes. [CPU screening](deform_cpu.sh) uses up to 14 processes with
+one BLAS thread each, an 8 GiB address-space cap per process and a
+20-minute limit per stage. The first stage alone runs five numerical
+checks without the 111-case screen.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+em=scripts/campaigns/electromagnetic
+id=deform-02
+d=runs/electromagnetic/$id
+wav=runs/electromagnetic/waves-02
+mkdir -p runs/electromagnetic
+mkdir "$wav"
+(
+    export CUDA_VISIBLE_DEVICES=""
+    ulimit -v 6291456
+    git rev-parse HEAD > "$wav/revision"
+    rc=0
+    timeout -k 5s 600 .venv/bin/python -u "$em/waves.py" "$wav/waves.csv" > "$wav/run.log" 2>&1 || rc=$?
+    echo "$rc" > "$wav/run.exit"
+    exit "$rc"
+)
+bash "$em/deform_cpu.sh" "$id" cpu
+bash "$em/deform_cpu.sh" "$id" screen
+```
+
+With a fresh allocation of two idle H100s, the CUDA 12 extra and a
+clean checkout, use the [bounded launcher](deform_gpu.sh). From the
+first device check, the four commands share a single 30-minute limit,
+including inspection time. Each device uses one worker, one BLAS thread,
+a 24 GiB CuPy pool and a 16 GiB host data limit. Raw probes, timings,
+revision IDs and logs stay under the run directory. There are no restart
+checkpoints or adaptive optimizer steps. Check the first five cases
+against CPU fields, then the five refined cases against the Phase 2
+controls before drawing conclusions.
+
+```bash
+export CUDA_VISIBLE_DEVICES=0,1
+bash "$em/deform_gpu.sh" "$id" validate
+bash "$em/deform_gpu.sh" "$id" sweep
+bash "$em/deform_gpu.sh" "$id" fine
+bash "$em/deform_gpu.sh" "$id" spot
+```
+
+[The case list](deform.py) separates coarse inputs, high-resolution
+checks and body-order comparisons. [Sensitivity tests](spot.py) vary
+the quadrature, mesh, diagonal direction and grid. The fixed depth
+extension uses both fine meshes. The [audit](pack_deform.py) reads
+the raw measurements, checks device comparisons and regenerates
+the three rankings. [Preflight estimates](preflight.py) cost the
+proposed search stages without launching them. Choose a new output
+directory for each export.
+
+```bash
+dest=results/electromagnetic/$id
+.venv/bin/python "$em/pack_deform.py" "$d" "$wav" "$dest"
+.venv/bin/python "$em/preflight.py" "$dest"
+.venv/bin/python "$em/refresh_deform.py" "$dest"
+```
