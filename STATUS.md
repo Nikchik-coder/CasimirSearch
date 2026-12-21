@@ -11,6 +11,13 @@ Updated 2026-12-21. [Research objective and formulation](README.md) ·
 | Null energy condition violation | Flat plates had the most negative mean null stress across 45 fixed designs. | Compare other directions and geometries separately from complete-ray integrals. |
 | Spatial scalability | The best depression and flat pair both had negative density at all 8,000 sampled midpoints. | Vary the target size while controlling clearance. |
 
+## Phase 4
+
+Run `evolve-01` starts with 32 withheld asymmetric control nets. Compare
+4,096 and 12,544 faces before any optimizer launch. Five contact families
+share the Phase 3 target and area constraints. [Launcher](scripts/campaigns/electromagnetic/evolve.sh)
+· [Continuous constraints](src/casimir_search/em/contacts.py).
+
 ## Phase 3
 
 **Runs `deform-01` and `waves-01` completed.** [Results](results/electromagnetic/deform-01/README.md) ·
