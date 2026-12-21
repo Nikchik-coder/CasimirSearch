@@ -67,6 +67,14 @@ def spline_surface(control, cells, *, grading=0.0):
             "Expected a grid of 3D control points and a positive cell count"
         )
 
+    parameters = grid_axis(cells, grading)
+    u, v = np.meshgrid(parameters, parameters, indexing="ij")
+    return triangulate(spline_points(control, np.stack([u, v], axis=-1)))
+
+
+def grid_axis(cells, grading):
+    if cells < 1:
+        raise ValueError("Expected a positive cell count")
     if not np.isfinite(grading) or not 0 <= grading <= 3:
         raise ValueError("Grading must lie between 0 and 3")
     parameters = np.linspace(0, 1, cells + 1)
@@ -75,8 +83,11 @@ def spline_surface(control, cells, *, grading=0.0):
             1 + np.sinh(grading * (2 * parameters - 1)) / np.sinh(grading)
         ) / 2
 
-    u, v = np.meshgrid(parameters, parameters, indexing="ij")
-    p = spline_points(control, np.stack([u, v], axis=-1))
+    return parameters
+
+
+def triangulate(p):
+    """Split a rectangular array of Cartesian points along consistent diagonals."""
     a, b, c, d = p[:-1, :-1], p[1:, :-1], p[1:, 1:], p[:-1, 1:]
     return Surface(np.stack([a, b, c, a, c, d], axis=2).reshape(-1, 3, 3))
 
