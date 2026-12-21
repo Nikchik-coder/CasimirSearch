@@ -53,9 +53,18 @@ def validate(root, devices):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
-    p.add_argument("stage", choices=["validate"])
+    p.add_argument("stage", choices=["validate", "search"])
     args = p.parse_args()
     with Devices(args.root) as devices:
         errors = devices.calibrate(*next(holdout()))
         checkpoint(args.root / (args.stage + "-calibration.json"), errors)
-        validate(args.root, devices)
+        if args.stage == "validate":
+            validate(args.root, devices)
+        else:
+            from search_stage import optimize
+
+            if not audit(json.loads((args.root / "validation.json").read_text()))[
+                "pass"
+            ]:
+                raise RuntimeError("Gate has not passed")
+            optimize(args.root, devices)
