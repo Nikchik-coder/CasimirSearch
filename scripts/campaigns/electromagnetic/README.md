@@ -180,7 +180,9 @@ Use fresh IDs. The [corrugation comparison](waves.py) uses four CPU
 processes. [CPU screening](deform_cpu.sh) uses up to 14 processes with
 one BLAS thread each, an 8 GiB address-space cap per process and a
 20-minute limit per stage. The first stage alone runs five numerical
-checks without the 111-case screen.
+checks without the 111-case screen. [The depth check](depth_check.py)
+adds 16 screenings of closely spaced depths on the CPU, with
+up to 16 single-threaded workers, 8 GiB each and a ten-minute limit.
 
 ```bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
@@ -201,6 +203,7 @@ mkdir "$wav"
 )
 bash "$em/deform_cpu.sh" "$id" cpu
 bash "$em/deform_cpu.sh" "$id" screen
+bash "$em/depth_cpu.sh" "$id"
 ```
 
 With a fresh allocation of two idle H100s, the CUDA 12 extra and a

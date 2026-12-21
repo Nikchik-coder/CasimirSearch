@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 from deform import DESIGNS, cases, error, summarize
+from depth_check import checks
 from phase2 import ROOT, write_rows
 from spot import depth_profiles, tasks
 
@@ -140,14 +141,25 @@ def leaderboards(table, names):
             }
 
 
-def rankings(table):
+def depth_rows(root):
+    completed(root, "depth")
+    rev = revision(root / "depth.revision")
+    folder = root / "depth"
+    for case, r in zip(checks(), rows(folder / "summary.csv"), strict=True):
+        for key, val in asdict(case).items():
+            require(str(val) == r[key], f"Wrong {key} for {case}")
+        inspect_field(folder / case.filename, r, case.grid)
+        yield {**r, "revision": rev}
+
+
+def rankings(table, names=DESIGNS, levels=(12, 16, 24, 32, 48)):
     for objective, sign in OBJECTIVES.items():
-        fine = np.array([sign * float(table[name, 56][objective]) for name in DESIGNS])
-        flat = list(DESIGNS).index("flat")
+        fine = np.array([sign * float(table[name, 56][objective]) for name in names])
+        flat = list(names).index("flat")
         leaders = np.argsort(fine)[:5]
-        for n in (12, 16, 24, 32, 48):
+        for n in levels:
             screen = np.array(
-                [sign * float(table[name, n][objective]) for name in DESIGNS]
+                [sign * float(table[name, n][objective]) for name in names]
             )
             changed = np.sign(screen - screen[flat]) != np.sign(fine - fine[flat])
             delta = max(abs(screen[leaders] / fine[leaders] - 1))
@@ -155,6 +167,8 @@ def rankings(table):
             yield {
                 "objective": objective,
                 "cells": n,
+                "screen_winner": list(names)[np.argmin(screen)],
+                "fine_winner": list(names)[np.argmin(fine)],
                 **stats,
                 "flat_reversals": int(changed.sum()),
                 "max_top5_relative_error": delta,
@@ -187,7 +201,10 @@ def export(root, waves, dest):
     ranked = [r for r in runs if r["worker"] != "cpu" and r["stage"] != "check"]
     table = index(ranked)
     base = list(leaderboards(table, DESIGNS))
-    combined = index(ranked + [r for r in spot if r["label"].startswith("depth")])
+    depths = list(depth_rows(root))
+    combined = index(
+        ranked + depths + [r for r in spot if r["label"].startswith("depth")]
+    )
     final = list(leaderboards(combined, [*DESIGNS, *depth_profiles()]))
     completed(waves, "run")
     wave_table = rows(waves / "waves.csv")
@@ -200,6 +217,10 @@ def export(root, waves, dest):
             rtol=1e-10,
         )
     outputs = {
+        "depth_check": depths,
+        "holdout": list(
+            rankings(combined, [*DESIGNS, *depth_profiles()], (24, 32, 48))
+        ),
         "runs": runs,
         "sensitivity": spot,
         "leaders": base,

@@ -33,6 +33,7 @@ def model(folder):
     ranked.extend(
         r for r in read(folder, "sensitivity") if r["label"].startswith("depth")
     )
+    ranked.extend(read(folder, "depth_check"))
     data = {name: {} for name in cases}
     for r in ranked:
         data[r["name"]][r["cells"]] = [
