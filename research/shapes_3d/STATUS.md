@@ -1,17 +1,37 @@
-# 3D shape search
+# 3D null stress study
 
-Updated 2026-12-21. [Methods](PLAN.md) · [Campaign commands](../../scripts/campaigns/shapes_3d/README.md) · [Map](../../MAP.md)
+Updated 2026-12-21. [Project status](../../STATUS.md) · [Methods](PLAN.md) ·
+[Campaign commands](../../scripts/campaigns/shapes_3d/README.md)
 
 ## Live and planned
 
-- `cpu-replay-01` is replaying the supplied [pilot](../../results/shapes_3d/pilot/README.md).
-  The sector and paired searches completed 659 and 588 evaluations. Finer
-  grids and interaction checks are in progress.
-- Next is one bounded two-device pilot after CPU validation and a fresh
-  resource check. The paired search will use aligned sphere controls.
+CPU verification is complete. A bounded two-device pilot is waiting for
+the CUDA environment. Both cards must be free. Both workers must pass
+the CPU/GPU comparison before starting the searches. No restart checkpoints.
 
-## Evidence
+## CPU replay
 
-Seven CPU tests passed, including the independent sphere benchmark, the
-cylinder measure and the full-ray coupling check. The archived tables and
-viewer come from the supplied kit. Record new numerical checks separately.
+`cpu-replay-01` ran the [reproduction script](../../scripts/campaigns/shapes_3d/reproduce.sh)
+on the workstation with Python 3.14.0, NumPy 2.5.5 and SciPy 1.18.1.
+This ran during integration, before commit `846e32c`. The output is under
+`runs/shapes_3d/cpu-replay-01/`. The [original tables](../../results/shapes_3d/pilot/README.md)
+remain separate.
+
+- The 659 sector and 588 paired evaluations reproduced both coarse minima.
+  All paired scores matched to absolute tolerance 1e-12. In the first search,
+  the two mirrored height assignments tied to roundoff. Different choices
+  for the starting assignment preceded 280 differing evolution scores.
+  Reproduction of the minimum does not imply identical search trajectories.
+- The four refined minimal means and complete-ray integrals matched to
+  absolute tolerance 1e-12. The two aligned means were −0.001751897 for
+  ellipsoids and −0.001487981 for spheres. Both full rays stayed positive.
+- The aligned 192-node surface check gave −0.001751026 for ellipsoids.
+  It uses a different discretization of the same scalar model.
+
+## Cluster CPU verification
+
+[Run cpu-check-01](../../results/shapes_3d/cpu-check-01/README.md) completed
+on source `846e32c`. Both 320-node surface comparisons preserved the ranking.
+The aligned ellipsoid advantage was 17.73%. All 63 subsets at 96 and 144
+nodes confirmed that pair terms suffice to reverse the conformal mean.
+The original search reached both shape bounds. Global optimality remains open.

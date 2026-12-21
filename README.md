@@ -1,13 +1,66 @@
-# CasimirSearch
+# Inverse Design of Three-Dimensional Casimir Geometries for Maximizing Negative Vacuum Energy Density
 
-Which 3D arrangement of six bodies produces the most negative **mean null
-stress** inside a clear tube? CasimirSearch varies shape, tilt and placement
-at fixed body volume and axis clearance. The first model is a massless
-Dirichlet scalar field in flat space.
+**CasimirSearch** is a computational inverse-design project in quantum field
+theory. [Project status](STATUS.md) · [Repository map](MAP.md) ·
+[3D study](research/shapes_3d/STATUS.md)
+
+## Research objective
+
+**How negative can vacuum energy become within a prescribed region of
+empty space, and what physical configurations approach this limit?**
+
+We aim to determine the maximum achievable magnitude and spatial extent
+of negative vacuum energy density induced by the Casimir effect. We vary
+the number, shape, topology, orientation and spatial arrangement of
+interacting boundaries. The ultimate aim is to identify optimal geometries
+and establish quantitative physical limits on achievable negative energy
+distributions.
+
+## Mathematical formulation
+
+For a fixed target volume $V$ and a specified observer, find a geometry
+$\mathcal G$ that minimizes the signed renormalized vacuum energy in $V$.
+
+$$
+\boxed{
+\mathcal G^* =
+\underset{\mathcal G \in \mathcal A}{\arg\min}
+\int_V \langle T_{00}(\mathbf{x})\rangle_{\mathrm{ren}}\,d^3x
+}
+$$
+
+The feasible set $\mathcal A$ specifies minimum boundary separation,
+material properties, available material volume and clearance from the
+target region. With $V$ fixed, minimizing this integral also minimizes
+the mean density. Positive contributions count toward the total. A search
+finds the best tested configuration. Establishing a physical limit requires
+a separate bound or argument ruling out better feasible geometries.
+
+## Three objectives for FTL research
+
+1. **Negative energy density.** Minimize the volume integral of the
+   renormalized energy density $\langle T_{00}\rangle$ in the chosen frame.
+2. **Null energy condition violation.** For a fixed null vector $k$, minimize
+   the mean of $\langle T_{\mu\nu}\rangle_{\mathrm{ren}} k^\mu k^\nu$.
+   This quantity is relevant to wormhole and warp-drive research. Check the
+   complete null ray separately.
+3. **Spatial scalability.** Enlarge the target region and measure how much
+   of it stays below a chosen negative density threshold. Track intensity,
+   material budget and clearance as the region grows.
+
+**The preliminary simulation addresses objective 2.** In this static model
+the null stress includes axial pressure as well as energy density. A negative
+null stress alone establishes neither negative $T_{00}$ nor a mechanism for
+faster-than-light travel.
+
+## Current experiment
+
+We compare six triaxial ellipsoids with equal-volume spheres at fixed
+clearance in a massless Dirichlet scalar field. Each family has its own
+optimized height.
 
 [Download the interactive 3D viewer](results/shapes_3d/pilot/Casimir-3D.html)
-and open it locally to rotate the four supplied configurations. Each uses
-its own tuned height. The viewer displays precomputed data.
+and open it locally to rotate the four supplied configurations. The viewer displays precomputed data.
 
 ## Pilot comparison
 

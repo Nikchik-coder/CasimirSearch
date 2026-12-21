@@ -1,7 +1,7 @@
 # Repository map
 
 Start with the [README](README.md) for the research question and CPU commands.
-For an ongoing task, read [AGENTS.md](AGENTS.md) and the study's current status.
+Read [STATUS.md](STATUS.md) for progress across objectives and [AGENTS.md](AGENTS.md) for working conventions.
 
 ## Studies
 
@@ -19,6 +19,7 @@ For an ongoing task, read [AGENTS.md](AGENTS.md) and the study's current status.
 | Change the separate spheroid preview | [Geometry](src/casimir_search/geometry.py) and [tests](tests/test_geometry.py) |
 | Add reusable numerics, observables or search routines | [Python package](src/casimir_search/) with corresponding [tests](tests/) |
 | Run a study or add a configuration | [Campaign scripts](scripts/campaigns/) under `<study>/` and `<study>/configs/` |
+| Check the project milestones | [Root status](STATUS.md) and [CPU cross-check](results/shapes_3d/cpu-check-01/README.md) |
 | Record a decision, validation result or next step | [Research](research/) under `<study>/STATUS.md`. Keep long derivations in adjacent notes. |
 | Save logs, raw arrays and checkpoints | `runs/<study>/<run-id>/` locally. Create a fresh directory per attempt. |
 | Preserve a small reproducible result | [Results guide](results/README.md) and `results/<study>/<run-id>/` |

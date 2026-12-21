@@ -1,6 +1,6 @@
 # Working in CasimirSearch
 
-Read [MAP.md](MAP.md) and the current `research/<study>/STATUS.md` before
+Read [MAP.md](MAP.md), [STATUS.md](STATUS.md) and the current `research/<study>/STATUS.md` before
 changing a study. The main study is [3D shape search](research/shapes_3d/STATUS.md).
 The [aperture study](research/apertures/STATUS.md) supplies a benchmark.
 
@@ -17,6 +17,8 @@ The [aperture study](research/apertures/STATUS.md) supplies a benchmark.
   region in paired comparisons. Report changes to the field, coupling,
   boundary conditions, subtraction or units. A change to any of these can
   change the observable.
+- Track energy density, null stress and scalability separately. Update the
+  root STATUS when a milestone, blocker or research priority changes.
 - Keep the finite-volume score and complete-ray integral separate. Record
   convergence and an independent check before calling a result verified.
   Treat reported pilot values and candidate rankings as hypotheses until
@@ -27,6 +29,8 @@ The [aperture study](research/apertures/STATUS.md) supplies a benchmark.
 
 ## Cluster and data
 
+- Run CPU studies as well as GPU studies on the cluster. Parallelize independent
+  cases within the current CPU and memory quotas. Limit BLAS threads per worker.
 - Use Git for all project transfers. Push reviewed commits to the origin and
   pull with `git pull --ff-only origin main` in the receiving checkout.
   Never use SCP, rsync or file transfers over shell input. Check both worktrees
