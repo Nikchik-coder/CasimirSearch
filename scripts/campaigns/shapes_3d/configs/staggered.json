@@ -1,0 +1,8 @@
+{
+  "sphere_radius": 0.5,
+  "tube_radius": 1.0,
+  "layer_separation": 1.5,
+  "twist_deg": 60.0,
+  "aspect_ratio": 1.5,
+  "tilt_deg": 30.0
+}

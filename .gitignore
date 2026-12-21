@@ -1,0 +1,34 @@
+# Workstation and cluster notes, private settings and credentials
+/CLUSTER_GPU.local.md
+*.local.md
+*.local.json
+*.local.toml
+.env
+.env.*
+!.env.example
+
+# Raw runs, logs, checkpoints and scratch stay out of version control.
+# Keep small, reviewed data tables under results/ eligible for tracking.
+/runs/
+/scratch/
+*.log
+
+# Python environments, builds and caches
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+/build/
+/dist/
+
+# Editors and OS files
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
