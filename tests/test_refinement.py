@@ -8,7 +8,7 @@ from casimir_search.em.maps import Cube
 from casimir_search.em.mesh import square
 from casimir_search.em.metrics import measure, variation
 from casimir_search.em.observables import infinite_plates
-from casimir_search.em.refinement import scene, sequences, width_series
+from casimir_search.em.refinement import controlled_pair, scene, sequences, width_series
 from casimir_search.em.solver import solve
 
 
@@ -31,6 +31,19 @@ class ConvergenceTests(unittest.TestCase):
         for c in width_series():
             self.assertEqual(sum(len(s.triangles) for s in scene(c, [])), c.faces)
         self.assertEqual(Cube((0, 0, 0), 0.3, 40).points.shape, (64000, 3))
+
+    def test_subdivision_changes_basis_without_bending_the_surface(self):
+        ctrl = np.array([[[i, j, float(i == j)] for j in range(3)] for i in range(3)])
+        cases = dict(controlled_pair([ctrl], 4, 1.6))
+        a, b, c = cases["base"][0].triangles.transpose(1, 0, 2)
+        normals = np.cross(b - a, c - a)
+        split = cases["split"][0].triangles.reshape(len(a), 12, 3)
+        distances = np.einsum("fi,fki->fk", normals, split - a[:, None])
+        np.testing.assert_allclose(distances, 0.0, atol=1e-14)
+        self.assertGreater(
+            abs(split - cases["resampled"][0].triangles.reshape(split.shape)).max(),
+            0.01,
+        )
 
     def test_batched_tensor(self):
         scene = [square(2, z, 3) for z in (-0.5, 0.5)]

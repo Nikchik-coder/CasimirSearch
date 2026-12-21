@@ -14,8 +14,9 @@ Updated 2026-12-21. [Research objective and formulation](README.md) ·
 ## Phase 2
 
 The [convergence study](research/electromagnetic/STATUS.md) takes priority
-over optimization. Run the independent CPU checks first. Compare both GPUs
-point by point before using device results for refinement.
+over optimization. CPU references and both H100 agreement checks passed.
+The curved pair missed the 2% mean-density target on mesh refinement.
+A fixed-geometry comparison will isolate the source of the shift.
 
 ## Phase 1
 

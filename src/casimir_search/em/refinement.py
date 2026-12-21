@@ -116,3 +116,21 @@ def width_series():
         for width in (2, 3, 4)
         for shape, count in (("one_plane", 1), ("two_planes", 2))
     ]
+
+
+def subdivide(triangles):
+    """Split each triangle at its edge midpoints without altering its support."""
+    a, b, c = np.asarray(triangles).transpose(1, 0, 2)
+    d, e, f = (a + b) / 2, (b + c) / 2, (c + a) / 2
+    return np.stack([a, d, f, d, b, e, f, e, c, d, e, f], axis=1).reshape(
+        -1, 3, a.shape[1]
+    )
+
+
+def controlled_pair(controls, cells, grading):
+    """Separate support changes from refining the basis on a fixed polyhedron."""
+    uv = patch_parameters(2 * cells * cells, grading)
+    base = [Surface(spline_points(c, uv)) for c in controls]
+    yield "base", base
+    yield "split", [Surface(subdivide(b.triangles)) for b in base]
+    yield "resampled", [Surface(spline_points(c, subdivide(uv))) for c in controls]

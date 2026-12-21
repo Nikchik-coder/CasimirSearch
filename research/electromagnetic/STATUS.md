@@ -10,8 +10,15 @@ numerical checks.
 
 ## Phase 2 validation
 
-Starting from `d10df1e`, run `convergence-cpu-01` checks analytic limits and
-times six deterministic FP64 cases. The [study script](../../scripts/campaigns/electromagnetic/phase2.py)
+Run `convergence-cpu-01` passed all 34 checks on revision `5ed3cb6`.
+Both H100s agreed with the six CPU cases point by point. Run
+`convergence-gpu-01` completed all 48 additional FP64 cases.
+The curved-pair mean shifted about 18% from 2,000 to 4,000 triangles.
+The [next check](../../scripts/campaigns/electromagnetic/diagnose.py) splits
+triangles on the same physical surface, then moves the added vertices onto
+the original spline. It also checks the fine meshes on denser target grids.
+
+ The [study script](../../scripts/campaigns/electromagnetic/phase2.py)
 varies face count, frequency order, grid and cutoff independently. The primary
 quantity is the signed target mean. Also track the negative part of the integral
 and the volume below zero. No optimization while results are mesh-sensitive.
