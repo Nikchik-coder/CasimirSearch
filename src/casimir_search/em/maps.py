@@ -15,12 +15,12 @@ class Cube:
 
     def __post_init__(self):
         if (
-            not 1 <= self.count <= 16
+            not 1 <= self.count <= 40
             or not np.isfinite(self.extent)
             or self.extent <= 0
         ):
             raise ValueError(
-                "Expected a positive cube width and 1 to 16 cells on each axis"
+                "Expected a positive cube width and 1 to 40 cells on each axis"
             )
         if np.shape(self.center) != (3,) or not np.all(np.isfinite(self.center)):
             raise ValueError("Expected a finite 3D center")

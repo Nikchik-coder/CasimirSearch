@@ -6,7 +6,7 @@ from scipy.spatial.distance import cdist
 from casimir_search.quadrature import rule
 
 
-def _self_panels(triangles, points):
+def _self_panels(triangles, points, xp=np):
     # Split each triangle at each target. Map a unit square to each subtriangle
     # by r = target + u * ((1-t)*a + t*b). The Jacobian u cancels the 1/r pole.
     targets = points.reshape(-1, 3, 3)
@@ -25,29 +25,33 @@ def _self_panels(triangles, points):
         at_vertex, -1, axis=0
     )[:, None, :]
 
+    length, weights, edge = map(xp.asarray, (length, weights, edge))
+
     def panel_values(k):
         x = k * length
         # Radial moments of 1 and u. Use series for the small first moment numerator.
-        zero = -np.expm1(-x) / x
-        first = np.where(x < 1e-4, 0.5 - x / 3 + x * x / 8, (zero - np.exp(-x)) / x)
-        block = np.einsum("pqet,etj->pqj", weights * first, edge)
-        block += np.eye(3) * np.sum(weights * (zero - first), axis=(2, 3))[:, :, None]
+        zero = -xp.expm1(-x) / x
+        first = xp.where(x < 1e-4, 0.5 - x / 3 + x * x / 8, (zero - xp.exp(-x)) / x)
+        block = xp.einsum("pqet,etj->pqj", weights * first, edge)
+        block += xp.eye(3) * xp.sum(weights * (zero - first), axis=(2, 3))[:, :, None]
         return (block + block.transpose(0, 2, 1)) / 2
 
     return panel_values
 
 
 class VacuumKernel:
-    def __init__(self, triangles, points):
-        self.distance = cdist(points, points)
-        np.fill_diagonal(self.distance, np.inf)
+    def __init__(self, triangles, points, *, xp=np, distance=cdist):
+        self.xp = xp
+        nodes = xp.asarray(points)
+        self.distance = distance(nodes, nodes)
+        xp.fill_diagonal(self.distance, xp.inf)
         if self.distance.min() == 0:
             raise ValueError("Coincident quadrature points")
-        self.panels = _self_panels(triangles, points)
-        self.indices = np.arange(len(points)).reshape(-1, 3)
+        self.panels = _self_panels(triangles, points, xp)
+        self.indices = xp.arange(len(points)).reshape(-1, 3)
 
     def evaluate(self, k):
-        g = np.exp(-k * self.distance) / (4 * np.pi * self.distance)
+        g = self.xp.exp(-k * self.distance) / (4 * np.pi * self.distance)
         i = self.indices
         g[i[:, :, None], i[:, None, :]] = self.panels(k)
         return g
@@ -60,12 +64,21 @@ def gradient(x, y, k, distance, g):
         yield (a[:, None] - b) * scale
 
 
-def probe_fields(probes, currents, k):
+def probe_fields(probes, currents, k, *, xp=np, distance=cdist):
     """Electric and magnetic source couplings shaped (probe, Cartesian axis, edge)."""
-    r = cdist(probes, currents.points)
-    g = np.exp(-k * r) / (4 * np.pi * r)
+    r = distance(probes, currents.points)
+    g = xp.exp(-k * r) / (4 * np.pi * r)
     grad = tuple(gradient(probes, currents.points, k, r, g))
     j = currents.components
-    electric = [k * k * (g @ j[i]) - grad[i] @ currents.divergence for i in range(3)]
-    magnetic = [k * (grad[i - 2] @ j[i - 1] - grad[i - 1] @ j[i - 2]) for i in range(3)]
-    return np.stack(electric + magnetic, axis=1)
+
+    def apply(values, basis):
+        return (basis.T @ values.T).T
+
+    electric = [
+        k * k * apply(g, j[i]) - apply(grad[i], currents.divergence) for i in range(3)
+    ]
+    magnetic = [
+        k * (apply(grad[i - 2], j[i - 1]) - apply(grad[i - 1], j[i - 2]))
+        for i in range(3)
+    ]
+    return xp.stack(electric + magnetic, axis=1)

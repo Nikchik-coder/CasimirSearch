@@ -75,16 +75,27 @@ def spline_surface(control, cells, *, grading=0.0):
             1 + np.sinh(grading * (2 * parameters - 1)) / np.sinh(grading)
         ) / 2
 
-    def basis(n):
-        k = min(3, n - 1)
-        knots = np.r_[np.zeros(k), np.linspace(0, 1, n - k + 1), np.ones(k)]
-        return BSpline(knots, np.eye(n), k)(parameters)
-
-    p = np.einsum(
-        "ui,vj,ijc->uvc", basis(control.shape[0]), basis(control.shape[1]), control
-    )
+    u, v = np.meshgrid(parameters, parameters, indexing="ij")
+    p = spline_points(control, np.stack([u, v], axis=-1))
     a, b, c, d = p[:-1, :-1], p[1:, :-1], p[1:, 1:], p[:-1, 1:]
     return Surface(np.stack([a, b, c, a, c, d], axis=2).reshape(-1, 3, 3))
+
+
+def spline_points(control, parameters):
+    """Sample an open clamped spline at arbitrary paired (u,v) coordinates."""
+    control = np.asarray(control, float)
+
+    def basis(n, t):
+        k = min(3, n - 1)
+        knots = np.r_[np.zeros(k), np.linspace(0, 1, n - k + 1), np.ones(k)]
+        return BSpline(knots, np.eye(n), k)(t)
+
+    return np.einsum(
+        "...i,...j,ijc->...c",
+        basis(control.shape[0], parameters[..., 0]),
+        basis(control.shape[1], parameters[..., 1]),
+        control,
+    )
 
 
 def square(width, z, cells, *, grading=0.0):
@@ -113,7 +124,13 @@ def _check_probes(triangles, probes):
     norm = np.linalg.norm(cross, axis=1)
     normal = cross / norm[:, None]
     scale = np.max(np.ptp(triangles.reshape(-1, 3), axis=0))
-    for p in probes:
+    # Restrict all point-versus-face work to intersecting bounding boxes.
+    margin = 1e-10 * scale
+    active = (
+        (probes >= triangles.min((0, 1)) - margin)
+        & (probes <= triangles.max((0, 1)) + margin)
+    ).all(1)
+    for p in probes[active]:
         near = np.abs(((p - a) * normal).sum(axis=1)) <= 1e-10 * scale
         if not near.any():
             continue
@@ -124,22 +141,38 @@ def _check_probes(triangles, probes):
             raise ValueError("Probe on a conducting surface")
 
 
-def validate_scene(bodies, probes):
+def validate_scene(bodies, probes, *, max_faces=1280, max_probes=4096):
     """Bound the dense model and reject touching bodies and on-surface probes."""
-    if not bodies or sum(len(b.triangles) for b in bodies) > 1280:
-        raise ValueError("Expected 1 to 1280 total triangles")
+    if not bodies or sum(len(b.triangles) for b in bodies) > max_faces:
+        raise ValueError(f"Expected 1 to {max_faces} total triangles")
     if (
         probes.ndim != 2
         or probes.shape[1] != 3
-        or not 1 <= len(probes) <= 4096
+        or not 1 <= len(probes) <= max_probes
         or not np.isfinite(probes).all()
     ):
-        raise ValueError("Expected 1 to 4096 finite vacuum probes")
+        raise ValueError(f"Expected 1 to {max_probes} finite vacuum probes")
     for i, body in enumerate(bodies):
-        _check_probes(body.triangles, probes)
+        # For a large regular grid first certify the entire bounding cube.
+        # Fall back to the point test when the box contains a boundary.
+        if len(probes) > 4096:
+            try:
+                check_cube_clearance(
+                    [body],
+                    (probes.max(0) + probes.min(0)) / 2,
+                    np.ptp(probes, axis=0).max(),
+                )
+            except ValueError:
+                _check_probes(body.triangles, probes)
+        else:
+            _check_probes(body.triangles, probes)
         for other in bodies[:i]:
             xyz = other.triangles
             lo, hi = xyz.min(1), xyz.max(1)
+            if np.any(body.triangles.min((0, 1)) > hi.max(0)) or np.any(
+                body.triangles.max((0, 1)) < lo.min(0)
+            ):
+                continue
             for face in body.triangles:
                 near = ((lo <= face.max(0)) & (hi >= face.min(0))).all(1)
                 if any(_overlap(face, t) for t in xyz[near]):

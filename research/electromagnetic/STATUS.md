@@ -8,7 +8,15 @@ scaling, force versus energy derivative, trace, sphere refinement and map
 output. Keep optimization off until the relevant observables pass independent
 numerical checks.
 
-## Cluster CPU results
+## Phase 2 validation
+
+Starting from `d10df1e`, run `convergence-cpu-01` checks analytic limits and
+times six deterministic FP64 cases. The [study script](../../scripts/campaigns/electromagnetic/phase2.py)
+varies face count, frequency order, grid and cutoff independently. The primary
+quantity is the signed target mean. Also track the negative part of the integral
+and the volume below zero. No optimization while results are mesh-sensitive.
+
+## Phase 1 cluster CPU results
 
 [Run pec-check-01](../../results/electromagnetic/pec-check-01/README.md)
 completed ten reference checks and five maps. The 320-face shell was 4.6%

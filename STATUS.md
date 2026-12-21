@@ -11,7 +11,13 @@ Updated 2026-12-21. [Research objective and formulation](README.md) ·
 | Null energy condition violation | CPU and two H100s agree for the scalar model. The candidate complete-ray integrals are positive. | Test the electromagnetic tensor independently. |
 | Spatial scalability | Nine electromagnetic maps exist. The curved pair’s negative volume depends on resolution. | Vary the target dimensions at fixed clearance and material budget. Record the volume below a specified density threshold. |
 
-## Current work
+## Phase 2
+
+The [convergence study](research/electromagnetic/STATUS.md) takes priority
+over optimization. Run the independent CPU checks first. Compare both GPUs
+point by point before using device results for refinement.
+
+## Phase 1
 
 [Nine CPU maps](results/electromagnetic/compare.html) compare vacuum
 density and null stress across meshes. The [refined shell and plate tests](results/electromagnetic/pec-refine-01/README.md)
