@@ -9,6 +9,7 @@ from casimir_search.em.basis import rwg
 from casimir_search.em.maps import Cube, save_map
 from casimir_search.em.mesh import (
     Surface,
+    check_cube_clearance,
     read_stl,
     spherical_shell,
     spline_surface,
@@ -32,6 +33,15 @@ class GeometryTests(unittest.TestCase):
         basis = rwg([surface])
         self.assertEqual(basis.divergence.shape, (24, 8))
         np.testing.assert_allclose(basis.divergence.sum(axis=0), 0, atol=1e-14)
+
+    def test_grading_preserves_edges_and_checks_full_cube(self):
+        plate = square(3, 0.25, 6, grading=1.6)
+        x = np.unique(plate.triangles[:, :, 0].round(10))
+        np.testing.assert_allclose(x[[0, -1]], [-1.5, 1.5])
+        self.assertLess(x[4], 0.5)
+        check_cube_clearance([plate], (0.0, 0.0, 0.0), 0.49)
+        with self.assertRaisesRegex(ValueError, "target cube"):
+            check_cube_clearance([plate], (0.0, 0.0, 0.0), 0.55)
 
     def test_stl_formats(self):
         faces = square(2, 0, 1).triangles

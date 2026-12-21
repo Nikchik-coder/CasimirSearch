@@ -41,16 +41,20 @@ def read_stl(path):
         )
         xyz = np.frombuffer(raw[84:], dtype=record)["vertices"]
     else:
-        vertices = [
-            line.split()[1:]
-            for line in raw.decode("ascii").splitlines()
-            if line.strip().lower().startswith("vertex ")
-        ]
+        vertices = []
+        for line in raw.decode("ascii").splitlines():
+            tokens = line.split()
+            if tokens and tokens[0].lower() == "vertex":
+                if len(tokens) != 4:
+                    raise ValueError("Malformed ASCII STL vertex")
+                vertices.append(tokens[1:])
+        if not vertices or len(vertices) % 3:
+            raise ValueError("Incomplete ASCII STL triangles")
         xyz = np.array(vertices, dtype=float)
     return Surface(xyz.reshape(-1, 3, 3))
 
 
-def spline_surface(control, cells):
+def spline_surface(control, cells, *, grading=0.0):
     """Sample an open clamped tensor-product B-spline on a square parameter grid."""
     control = np.asarray(control, float)
     if (
@@ -63,10 +67,18 @@ def spline_surface(control, cells):
             "Expected a grid of 3D control points and a positive cell count"
         )
 
+    if not np.isfinite(grading) or not 0 <= grading <= 3:
+        raise ValueError("Grading must lie between 0 and 3")
+    parameters = np.linspace(0, 1, cells + 1)
+    if grading > 0:
+        parameters = (
+            1 + np.sinh(grading * (2 * parameters - 1)) / np.sinh(grading)
+        ) / 2
+
     def basis(n):
         k = min(3, n - 1)
         knots = np.r_[np.zeros(k), np.linspace(0, 1, n - k + 1), np.ones(k)]
-        return BSpline(knots, np.eye(n), k)(np.linspace(0, 1, cells + 1))
+        return BSpline(knots, np.eye(n), k)(parameters)
 
     p = np.einsum(
         "ui,vj,ijc->uvc", basis(control.shape[0]), basis(control.shape[1]), control
@@ -75,11 +87,11 @@ def spline_surface(control, cells):
     return Surface(np.stack([a, b, c, a, c, d], axis=2).reshape(-1, 3, 3))
 
 
-def square(width, z, cells):
+def square(width, z, cells, *, grading=0.0):
     if width <= 0:
         raise ValueError("Plate width must be positive")
     x = np.array([-width, width]) / 2
-    return spline_surface([[[u, v, z] for v in x] for u in x], cells)
+    return spline_surface([[[u, v, z] for v in x] for u in x], cells, grading=grading)
 
 
 def _overlap(a, b):
@@ -114,8 +126,8 @@ def _check_probes(triangles, probes):
 
 def validate_scene(bodies, probes):
     """Bound the dense model and reject touching bodies and on-surface probes."""
-    if not bodies or sum(len(b.triangles) for b in bodies) > 1200:
-        raise ValueError("Expected 1 to 1200 total triangles")
+    if not bodies or sum(len(b.triangles) for b in bodies) > 1280:
+        raise ValueError("Expected 1 to 1280 total triangles")
     if (
         probes.ndim != 2
         or probes.shape[1] != 3
@@ -156,3 +168,22 @@ def spherical_shell(radius, level):
             mid = (xyz + np.roll(xyz, 1, axis=1)) / 2
             vertices = np.unique(np.vstack((vertices, mid.reshape(-1, 3))), axis=0)
     return Surface(radius * xyz)
+
+
+def check_cube_clearance(bodies, center, extent):
+    """Reject triangles touching a target cube, including between sample points."""
+    half = extent / 2
+    cartesian = np.eye(3)
+    for surface in bodies:
+        for face in surface.triangles - center:
+            if np.any((face.min(0) > half) | (face.max(0) < -half)):
+                continue
+            edges = face - np.roll(face, 1, axis=0)
+            normal = np.cross(edges[0], edges[1])
+            axes = np.vstack(
+                [normal, np.cross(edges[:, None], cartesian).reshape(-1, 3)]
+            )
+            limit = half * np.abs(axes).sum(1)
+            projected = axes @ face.T
+            if not np.any((projected.min(1) > limit) | (projected.max(1) < -limit)):
+                raise ValueError("A conducting surface intersects the target cube")

@@ -10,7 +10,13 @@ import numpy as np
 import scipy
 
 from casimir_search.em.maps import Cube, save_map
-from casimir_search.em.mesh import read_stl, spherical_shell, spline_surface, square
+from casimir_search.em.mesh import (
+    check_cube_clearance,
+    read_stl,
+    spherical_shell,
+    spline_surface,
+    square,
+)
 from casimir_search.em.observables import null_stress
 from casimir_search.em.solver import solve
 
@@ -22,13 +28,17 @@ def bodies(args):
         return [read_stl(path) for path in args.stl]
     if args.splines:
         return [
-            spline_surface(p, args.cells) for p in json.loads(args.splines.read_text())
+            spline_surface(p, args.cells, grading=args.grading)
+            for p in json.loads(args.splines.read_text())
         ]
     if args.shell is not None:
         return [spherical_shell(1, args.shell)]
     if not np.isfinite(args.gap) or args.gap <= 0:
         raise ValueError("Plate gap must be positive")
-    return [square(args.width, z, args.cells) for z in (-args.gap / 2, args.gap / 2)]
+    return [
+        square(args.width, z, args.cells, grading=args.grading)
+        for z in (-args.gap / 2, args.gap / 2)
+    ]
 
 
 def main():
@@ -44,11 +54,17 @@ def main():
     source.add_argument(
         "--shell",
         type=int,
-        choices=(0, 1, 2),
+        choices=(0, 1, 2, 3),
         help="Unit spherical shell subdivision level",
     )
     parser.add_argument(
         "--cells", type=int, default=8, help="Subdivisions per square or spline axis"
+    )
+    parser.add_argument(
+        "--grading",
+        type=float,
+        default=0.0,
+        help="Concentrate spline or square mesh near the center (0 to 3)",
     )
     parser.add_argument("--gap", type=float, default=1.0)
     parser.add_argument("--width", type=float, default=3.0)
@@ -73,6 +89,7 @@ def main():
         cube = Cube(tuple(args.center), args.extent, args.grid)
         null_stress(np.eye(4), args.direction)
         scene = bodies(args)
+        check_cube_clearance(scene, cube.center, cube.extent)
         dest.mkdir(exist_ok=False, parents=True)
         revision = subprocess.run(
             ["git", "rev-parse", "HEAD"],

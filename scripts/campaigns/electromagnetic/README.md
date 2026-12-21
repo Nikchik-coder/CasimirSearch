@@ -17,15 +17,19 @@ em=scripts/campaigns/electromagnetic
 With no geometry option, the plates lie at z = ±gap/2. For a curved pair,
 edit the [control points](configs/bowls.json). Each entry in the outer list
 is one rectangular control net with three coordinates per point. Increasing
-`--cells` retessellates the same surface. For other geometries use
+`--cells` retessellates the same surface. Use `--grading 1.6` to place more triangles
+near the center of the square or spline parameter grid. Zero selects uniform
+spacing. Values up to 3 are allowed. Check stretched triangles separately. For other geometries use
 `--stl first.stl second.stl` with one ASCII or binary STL per rigid object.
 The order sets the zero-based indices used for forces. A closed mesh models
 a hollow conducting shell. Meshes have no inferred material, scale or thickness.
 
-The dense implementation allows 1,200 triangles across all surfaces and
+The dense implementation allows 1,280 triangles across all surfaces and
 4,096 sample points. Use conforming meshes with shared vertex coordinates,
 disjoint bodies, no self-intersections and a target cube entirely in vacuum.
-Check clearance yourself, including between sample points. Basic checks catch
+The map command rejects triangles intersecting the target cube, including
+between sample points. Check any additional clearance required by the study.
+Basic checks catch
 on-panel probes, degenerate or isolated triangles, duplicate faces,
 non-manifold edges and intersection between bodies. There is no mesh repair.
 Refine especially near corners, thin gaps or probes close to a surface.
@@ -53,3 +57,18 @@ Refine especially near corners, thin gaps or probes close to a surface.
   refine `--grid` for integrated target values.
 
 See [study status](../../../research/electromagnetic/STATUS.md) for limitations.
+
+## Resolution checks
+
+Reproduce the finer maps after the first examples. The shell check has 1,280
+faces. The last two plate runs vary the width and grade the mesh, keeping
+the central cell size approximately fixed as the outer edges move.
+
+```bash
+.venv/bin/python "$em/simulate.py" bowls-map-02 --splines "$em/configs/bowls.json" --cells 16 --grid 5
+.venv/bin/python "$em/simulate.py" plates-map-02 --gap 1 --width 3 --cells 16 --grid 5
+.venv/bin/python "$em/simulate.py" shell-map-02 --shell 3 --grid 7 --extent 0.6
+.venv/bin/python "$em/simulate.py" bowls-map-03 --splines "$em/configs/bowls.json" --cells 16 --grid 5 --grading 1.6
+.venv/bin/python "$em/simulate.py" plates-map-03 --gap 1 --width 3 --cells 16 --grid 5 --grading 1.6
+.venv/bin/python "$em/simulate.py" plates-map-04 --gap 1 --width 5 --cells 16 --grid 5 --grading 2.4
+```

@@ -98,15 +98,19 @@ def solve(
         g = kernel.evaluate(k)
         m = _matrix(g, currents, k)
         full = cho_factor(m)
-        solo = [(i, cho_factor(m[i, i])) for _, i in currents.blocks]
-        energy += w * (_logdet(full) - sum(_logdet(f) for _, f in solo)) / 2
-        forces += w * _forces(currents, k, kernel, g, full)
+        solo = []
+        if len(bodies) > 1:
+            solo = [(i, cho_factor(m[i, i])) for _, i in currents.blocks]
+            energy += w * (_logdet(full) - sum(_logdet(f) for _, f in solo)) / 2
+            forces += w * _forces(currents, k, kernel, g, full)
         for start in range(0, len(probes), 64):
             batch = slice(start, start + 64)
             fields = probe_fields(probes[batch], currents, k)
             total[batch] += w * _covariance(fields, full)
             for i, factor in solo:
                 isolated[batch] += w * _covariance(fields[:, :, i], factor)
+    if len(bodies) == 1:
+        isolated = total
     return Solution(
         stress_tensor(total),
         stress_tensor(total - isolated),

@@ -20,6 +20,10 @@ See the [study log](research/shapes_3d/STATUS.md) for run IDs and settings.
 
 ## Evidence and limits
 
+- [Electromagnetic CPU checks](results/electromagnetic/pec-check-01/README.md)
+  show appreciable mesh dependence. The curved pair's mean energy changes
+  sign under refinement. No electromagnetic ranking is supported.
+
 - The [supplied study](results/shapes_3d/pilot/README.md) and CPU replay
   give an aligned ellipsoid mean 17.7% more negative than the height-tuned
   aligned spheres. This compares **minimal-coupling null stress** at fixed
