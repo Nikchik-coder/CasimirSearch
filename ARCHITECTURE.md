@@ -4,6 +4,21 @@ Keep shape generation, physics, measurement and search independently testable.
 [Research objectives](README.md) define what to optimize. [Status](STATUS.md)
 says which observables have numerical support.
 
+## Electromagnetic pipeline
+
+| Responsibility | Code | Contract |
+| --- | --- | --- |
+| Represent surfaces | [Mesh](src/casimir_search/em/mesh.py) | One immutable triangle array per rigid body. STL import and parametric control nets share this interface. |
+| Discretize currents | [Basis](src/casimir_search/em/basis.py) | Quadrature nodes, weighted current and divergence matrices, body partitions. |
+| Evaluate fields | [Green functions](src/casimir_search/em/green.py) | Vacuum surface kernel and dipole couplings. The panel correction assumes three nodes per triangle. |
+| Integrate frequencies | [Solver](src/casimir_search/em/solver.py) | Inject compatible basis and kernel constructors. Return total and interaction tensors, force vectors and interaction energy. |
+| Measure and export | [Observables](src/casimir_search/em/observables.py), [maps](src/casimir_search/em/maps.py) | Static tensors in time, x, y, z order. Map export takes an array and a target grid. |
+| Compose studies | [Campaign](scripts/campaigns/electromagnetic/) | Own command-line arguments, input files, output directories, process counts and reference comparisons. |
+
+[Electromagnetic tests](tests/test_em.py) exercise geometry, maps and
+the solver separately. The scalar and electromagnetic models have distinct
+outputs, constraints and validation criteria.
+
 ## Scalar pipeline
 
 | Responsibility | Code | Contract |

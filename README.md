@@ -53,7 +53,16 @@ the null stress includes axial pressure as well as energy density. A negative
 null stress alone establishes neither negative $T_{00}$ nor a mechanism for
 faster-than-light travel.
 
-## Current experiment
+## Electromagnetic simulation
+
+The [CPU prototype](scripts/campaigns/electromagnetic/README.md) accepts
+STL meshes, B-spline patches, square plates and a spherical shell. It
+estimates the static electromagnetic stress tensor in a vacuum target,
+maps negative density and null projections, and computes forces on each
+perfect conductor. [Validation is in progress](research/electromagnetic/STATUS.md).
+The optimizer still uses the scalar model.
+
+## Scalar experiment
 
 We compare six triaxial ellipsoids with equal-volume spheres at fixed
 clearance in a massless Dirichlet scalar field. Each family has its own

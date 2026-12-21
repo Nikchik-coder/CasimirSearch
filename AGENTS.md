@@ -1,7 +1,8 @@
 # Working in CasimirSearch
 
 Read [MAP.md](MAP.md), [STATUS.md](STATUS.md) and the current `research/<study>/STATUS.md` before
-changing a study. The main study is [3D shape search](research/shapes_3d/STATUS.md).
+changing a study. The current priority is [electromagnetic validation](research/electromagnetic/STATUS.md).
+Keep [scalar shape search](research/shapes_3d/STATUS.md) separate.
 The [aperture study](research/apertures/STATUS.md) supplies a benchmark.
 
 ## Code and evidence
