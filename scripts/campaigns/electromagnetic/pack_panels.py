@@ -5,6 +5,7 @@ import re
 from dataclasses import asdict, replace
 from itertools import pairwise
 
+import matched
 import numpy as np
 from columns import analyze, scans
 from pack_phase2 import TOLERANCE, require, rows
@@ -19,6 +20,7 @@ from panel_study import (
 from phase2 import ROOT, write_rows
 
 from casimir_search.em.cavity import image_density
+from casimir_search.em.matched import faceted_area, sheet_area
 from casimir_search.em.metrics import measure, variation
 
 
@@ -58,8 +60,9 @@ def collect(root):
     for mode, cpu, check, cases in (
         ("direct", cpu_cases(), checks(), list(study_cases())),
         ("mirror", mirror_checks(), mirror_checks(), list(mirror_cases())),
+        ("matched", matched.checks(), matched.checks(), list(matched.cases())),
     ):
-        directory = root if mode == "direct" else root / "mirror"
+        directory = root if mode == "direct" else root / mode
         for stage in ("cpu", "check", "study"):
             require(
                 (directory / (stage + ".exit")).read_text().strip() == "0",
@@ -277,6 +280,37 @@ def verified_columns(root, fields):
     return summaries, layers
 
 
+def verified_controls(fields):
+    previous = {}
+    for t in matched.cases():
+        lower, upper = t.geometry()
+        width = float(np.ptp(lower.triangles[:, :, 0]))
+        rise = matched.RISE[t.shape]
+        area = sheet_area(width, rise, order=48)
+        np.testing.assert_allclose(area, 9, atol=2e-12, rtol=0.0)
+        gap = upper.triangles[:, :, 2].min() - lower.triangles[:, :, 2].max()
+        np.testing.assert_allclose(gap, 1, atol=1e-14, rtol=0.0)
+        key = t.shape, t.grading
+        metrics = measure(fields[t], t.target.extent**3)
+        step = variation(previous[key], metrics.mean) if key in previous else ""
+        if t.shape == "flat5":
+            baseline = Trial("flat", t.faces, "full", grid=t.grid, grading=t.grading)
+            np.testing.assert_allclose(fields[t], fields[baseline], atol=2e-8, rtol=0)
+        yield {
+            **asdict(t),
+            "rise": rise,
+            "width": width,
+            "smooth_area": area,
+            "facet_area": faceted_area(lower),
+            "gap": gap,
+            "clearance": (gap - t.target.extent) / 2,
+            **asdict(metrics),
+            "axis": "target" if t.grid == 20 else "mesh",
+            "mean_step": step,
+        }
+        previous[key] = metrics.mean
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run_id")
@@ -294,6 +328,7 @@ def main():
         "box": list(box_points(fields)),
         "columns": columns,
         "outer_layers": layers,
+        "matched": list(verified_controls(fields)),
     }
     dest = ROOT / "results/electromagnetic" / args.run_id
     dest.mkdir(parents=True)

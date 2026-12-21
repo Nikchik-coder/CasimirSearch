@@ -10,10 +10,15 @@ stage=${2:?Choose cpu or gpu}
 root=runs/electromagnetic/$id
 started=$root/gpu_start
 options=()
+runner=panel_study.py
 if [[ ${3:-} == --mirror ]]; then
     [[ $(cat "$root/study.exit") == 0 ]]
     root=$root/mirror
     options=(--mirror)
+elif [[ ${3:-} == --matched ]]; then
+    [[ $(cat "$root/mirror/study.exit") == 0 ]]
+    root=$root/matched
+    runner=matched.py
 elif [[ -n ${3:-} ]]; then
     exit 2
 fi
@@ -32,7 +37,7 @@ for pkg in ("numpy","scipy"):
     print(pkg,version(pkg))'
     } > "$root/cpu.manifest"
     rc=0
-    timeout -k 5s 600s "$py" -u "$em/panel_study.py" "$id" cpu "${options[@]}" > "$root/cpu.log" 2>&1 || rc=$?
+    timeout -k 5s 600s "$py" -u "$em/$runner" "$id" cpu "${options[@]}" > "$root/cpu.log" 2>&1 || rc=$?
     echo "$rc" > "$root/cpu.exit"
     exit "$rc"
 fi
@@ -65,7 +70,7 @@ for phase in "${phases[@]}"; do
         program=("$em/columns.py" "$id")
         git rev-parse HEAD > "$root/columns.revision"
     else
-        program=("$em/panel_study.py" "$id" "$phase" "${options[@]}")
+        program=("$em/$runner" "$id" "$phase" "${options[@]}")
     fi
     if [[ $phase == check ]]; then
         date +%s > "$root/gpu_start"

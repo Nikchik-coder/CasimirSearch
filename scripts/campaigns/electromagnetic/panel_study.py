@@ -229,43 +229,59 @@ def main():
         parser.error("Use a simple run ID")
     root = ROOT / "runs/electromagnetic" / args.run_id
     if args.mirror:
-        root = root / "mirror"
-    if args.phase == "cpu":
+        from casimir_search.em.mirror import integrate_mirror
+
+        run_campaign(
+            root / "mirror",
+            args.phase,
+            args.worker,
+            mirror_checks(),
+            mirror_checks(),
+            list(mirror_cases()),
+            integrate_mirror,
+        )
+    else:
+        run_campaign(
+            root,
+            args.phase,
+            args.worker,
+            cpu_cases(),
+            checks(),
+            list(study_cases()),
+            integrate,
+        )
+
+
+def run_campaign(root, phase, worker, cpu, bench, trials, solver):
+    if phase == "cpu":
         dest = root / "cpu"
         dest.mkdir(parents=True)
-        with ProcessPoolExecutor(4) as pool:
+        with ProcessPoolExecutor(min(4, len(cpu))) as pool:
             write_rows(
                 dest / "summary.csv",
                 pool.map(
                     partial(cpu_sample, dest=dest),
-                    mirror_checks() if args.mirror else cpu_cases(),
+                    cpu,
                 ),
             )
         return
-    if args.worker is None:
-        parser.error("Select a worker")
-    if args.phase == "study" and (root / "check.exit").read_text().strip() != "0":
+    if worker is None:
+        raise ValueError("Select a worker")
+    if phase == "study" and (root / "check.exit").read_text().strip() != "0":
         raise RuntimeError("Both workers must pass the CPU comparison first")
-    dest = root / f"{args.phase}{args.worker}"
+    dest = root / f"{phase}{worker}"
     dest.mkdir()
     runtime = cuda()
     limit = runtime.xp.get_default_memory_pool().get_limit()
     if runtime.xp.cuda.runtime.getDeviceCount() != 1 or not 0 < limit <= 24 * 1024**3:
         raise RuntimeError("Select exactly one GPU and bound the memory pool")
-    print("Worker", args.worker, "pool limit", limit)
-    benchmark = args.phase == "check"
-    if args.mirror:
-        from casimir_search.em.mirror import integrate_mirror
-
-        solver = integrate_mirror
-        cases = mirror_checks() if benchmark else list(mirror_cases())[args.worker :: 2]
-    else:
-        solver = integrate
-        cases = checks() if benchmark else list(study_cases())[args.worker :: 2]
+    print("Worker", worker, "pool limit", limit)
+    benchmark = phase == "check"
+    cases = bench if benchmark else trials[worker::2]
 
     def rows():
         for t in cases:
-            if args.mirror:
+            if solver is not integrate:
                 runtime.xp.get_default_memory_pool().free_all_blocks()
             yield sample(t, runtime, dest, root / "cpu" if benchmark else None, solver)
 
