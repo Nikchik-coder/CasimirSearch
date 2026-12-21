@@ -7,7 +7,7 @@ Read [STATUS.md](STATUS.md) for progress across objectives and [AGENTS.md](AGENT
 
 | Study | Current state and next steps | Design and inputs | Local output |
 | --- | --- | --- | --- |
-| Electromagnetic simulation | [STATUS](research/electromagnetic/STATUS.md) | [CPU examples and output](scripts/campaigns/electromagnetic/README.md) · [Solver](src/casimir_search/em/) · [Tests](tests/test_em.py) | `runs/electromagnetic/` |
+| Electromagnetic simulation | [STATUS](research/electromagnetic/STATUS.md) | [CPU examples and output](scripts/campaigns/electromagnetic/README.md) · [Method](research/electromagnetic/METHOD.md) · [Interactive maps](results/electromagnetic/compare.html) · [Solver](src/casimir_search/em/) · [Tests](tests/test_em.py) | `runs/electromagnetic/` |
 | 3D shape search | [STATUS](research/shapes_3d/STATUS.md) | [Plan](research/shapes_3d/PLAN.md) · [CPU and GPU commands](scripts/campaigns/shapes_3d/README.md) · [Pilot tables and viewer](results/shapes_3d/pilot/README.md) | `runs/shapes_3d/` |
 | Aperture benchmark | [STATUS and pilot table](research/apertures/STATUS.md) | Source package pending | `runs/apertures/` |
 

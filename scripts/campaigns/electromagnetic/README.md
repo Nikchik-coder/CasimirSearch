@@ -29,8 +29,7 @@ The dense implementation allows 1,280 triangles across all surfaces and
 disjoint bodies, no self-intersections and a target cube entirely in vacuum.
 The map command rejects triangles intersecting the target cube, including
 between sample points. Check any additional clearance required by the study.
-Basic checks catch
-on-panel probes, degenerate or isolated triangles, duplicate faces,
+Basic checks catch on-panel probes, degenerate or isolated triangles, duplicate faces,
 non-manifold edges and intersection between bodies. There is no mesh repair.
 Refine especially near corners, thin gaps or probes close to a surface.
 
@@ -56,7 +55,13 @@ Refine especially near corners, thin gaps or probes close to a surface.
   `--order` and `--cutoff` independently of the surface resolution and
   refine `--grid` for integrated target values.
 
-See [study status](../../../research/electromagnetic/STATUS.md) for limitations.
+See [study status](../../../research/electromagnetic/STATUS.md) for limitations
+and [the model](../../../research/electromagnetic/METHOD.md) for conventions.
+The [offline report](../../../results/electromagnetic/compare.html) embeds
+three fields from the nine reviewed CSV maps. Use
+`.venv/bin/python "$em/refresh_viewer.py"` to refresh values after updating
+the curated tables. Keep the report labels and geometry descriptions
+synchronized with those inputs.
 
 ## Resolution checks
 

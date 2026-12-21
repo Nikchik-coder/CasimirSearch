@@ -2,7 +2,7 @@
 
 **CasimirSearch** is a computational inverse-design project in quantum field
 theory. [Project status](STATUS.md) · [Repository map](MAP.md) · [Architecture](ARCHITECTURE.md) ·
-[3D study](research/shapes_3d/STATUS.md)
+[Electromagnetic study](research/electromagnetic/STATUS.md) · [Scalar study](research/shapes_3d/STATUS.md)
 
 ## Research objective
 
@@ -59,7 +59,17 @@ The [CPU prototype](scripts/campaigns/electromagnetic/README.md) accepts
 STL meshes, B-spline patches, square plates and a spherical shell. It
 estimates the static electromagnetic stress tensor in a vacuum target,
 maps negative density and null projections, and computes forces on each
-perfect conductor. [Validation is in progress](research/electromagnetic/STATUS.md).
+perfect conductor. See the [field equations and units](research/electromagnetic/METHOD.md).
+
+Download the **[offline map comparison](results/electromagnetic/compare.html)**
+and open the HTML file locally. Compare nine CPU
+maps of the shell, finite plates and curved pair. Choose a quantity and
+slice direction, then select a cell to compare its value across meshes.
+
+The [finer shell check](results/electromagnetic/pec-refine-01/README.md)
+came within 1.2% of the published center value. For the same curved pair,
+the estimated fraction of negative samples changed from 20% to 60% to
+100% across meshes. [Validation is in progress](research/electromagnetic/STATUS.md).
 The optimizer still uses the scalar model.
 
 ## Scalar experiment
@@ -90,8 +100,10 @@ search bounds. The complete-ray integral remains positive. These results
 apply to the tested scalar configurations. Electromagnetic performance
 and global optimality remain open.
 
-See the [study status](research/shapes_3d/STATUS.md) for reproduction and
-hardware checks, [methods](research/shapes_3d/PLAN.md) for definitions and
+The [two-H100 pilot](results/shapes_3d/gpu-pilot-01/README.md) completed 1,246
+evaluations, with all 24 rechecks agreeing with CPU stress and ray values
+within 3.86 × 10⁻¹⁶ absolute. See [study status](research/shapes_3d/STATUS.md)
+for reproduction, [methods](research/shapes_3d/PLAN.md) for definitions and
 the [supplied data](results/shapes_3d/pilot/README.md) for the numerical tables.
 
 ## Run locally
