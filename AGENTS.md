@@ -9,8 +9,9 @@ The [aperture study](research/apertures/STATUS.md) supplies a benchmark.
 - Put reusable Python code in `src/casimir_search/`, tests in `tests/` and
   study entry points and inputs in `scripts/campaigns/<study>/` and its
   `configs/` directory. Keep research writing in `research/<study>/`.
-- After changing the code, run `PYTHONPATH=src python3 -m unittest discover -s tests -v`.
-  Exercise the [README preview](README.md#try-the-geometry) after geometry changes.
+- Use the project's own `.venv`. After changing the code, run
+  `OPENBLAS_NUM_THREADS=1 .venv/bin/python -m unittest discover -s tests -v`.
+  Exercise the [README preview](README.md#run-locally) after geometry changes.
   Keep CPU tests independent of CUDA.
 - Preserve the ray normalization, tube clearance, body volume and sampling
   region in paired comparisons. Report changes to the field, coupling,
@@ -26,6 +27,10 @@ The [aperture study](research/apertures/STATUS.md) supplies a benchmark.
 
 ## Cluster and data
 
+- Use Git for all project transfers. Push reviewed commits to the origin and
+  pull with `git pull --ff-only origin main` in the receiving checkout.
+  Never use SCP, rsync or file transfers over shell input. Check both worktrees
+  and verify the revision before a run. Keep environments local to each clone.
 - For cluster work read the root `CLUSTER_GPU.local.md` when present. It is
   private and absent in fresh clones. Keep hostnames, accounts, absolute
   machine paths, credentials and raw device logs out of tracked files.

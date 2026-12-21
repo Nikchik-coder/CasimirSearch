@@ -1,30 +1,17 @@
 # 3D shape search
 
-Updated 2026-12-21. [Design and validation plan](PLAN.md) · [Repository map](../../MAP.md)
+Updated 2026-12-21. [Methods](PLAN.md) · [Campaign commands](../../scripts/campaigns/shapes_3d/README.md) · [Map](../../MAP.md)
 
-## Live and queued
+## Live and planned
 
-No CasimirSearch runs launched or queued here. Remote state has not been checked.
+- `cpu-replay-01` is replaying the supplied [pilot](../../results/shapes_3d/pilot/README.md).
+  The sector and paired searches completed 659 and 588 evaluations. Finer
+  grids and interaction checks are in progress.
+- Next is one bounded two-device pilot after CPU validation and a fresh
+  resource check. The paired search will use aligned sphere controls.
 
-## What is verified
+## Evidence
 
-The [preview](../../scripts/campaigns/shapes_3d/preview.py) builds two triples
-and a sphere control from the [seed](../../scripts/campaigns/shapes_3d/configs/staggered.json).
-[CPU tests](../../tests/test_geometry.py) check volume, clearance, placement
-and rejection of invalid inputs. The example dimensions are illustrative.
-
-The initial suggestion that staggered triples perform well is unverified.
-There are no stress data, optimized controls or GPU results in this checkout.
-
-## Next steps
-
-1. Implement a CPU reference for the local stress with explicit vacuum
-   subtraction. Check it against a known scalar boundary problem.
-2. Measure the seed and the sphere control with the same sampling scheme.
-   Refine the surface mesh and quadrature independently.
-3. Search spacing and twist for the spheres as well as the shaped bodies.
-   Re-evaluate leading candidates at higher resolution and integrate both
-   tails of the axial ray before drawing conclusions.
-
-Save reviewed comparisons under `results/shapes_3d/` using the
-[results guide](../../results/README.md).
+Seven CPU tests passed, including the independent sphere benchmark, the
+cylinder measure and the full-ray coupling check. The archived tables and
+viewer come from the supplied kit. Record new numerical checks separately.

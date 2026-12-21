@@ -7,14 +7,16 @@ For an ongoing task, read [AGENTS.md](AGENTS.md) and the study's current status.
 
 | Study | Current state and next steps | Design and inputs | Local output |
 | --- | --- | --- | --- |
-| 3D shape search | [STATUS](research/shapes_3d/STATUS.md) | [Plan](research/shapes_3d/PLAN.md) · [Seed](scripts/campaigns/shapes_3d/configs/staggered.json) · [Preview](scripts/campaigns/shapes_3d/preview.py) | `runs/shapes_3d/` |
+| 3D shape search | [STATUS](research/shapes_3d/STATUS.md) | [Plan](research/shapes_3d/PLAN.md) · [CPU and GPU commands](scripts/campaigns/shapes_3d/README.md) · [Pilot tables and viewer](results/shapes_3d/pilot/README.md) | `runs/shapes_3d/` |
 | Aperture benchmark | [STATUS and pilot table](research/apertures/STATUS.md) | Source package pending | `runs/apertures/` |
 
 ## Where to work
 
 | Task | Location |
 | --- | --- |
-| Change shape construction or clearance checks | [Geometry](src/casimir_search/geometry.py) and [tests](tests/test_geometry.py) |
+| Check triaxial geometry, scalar stress or full-ray quadrature | [Field solver](src/casimir_search/field3d.py), [single-layer check](src/casimir_search/single_layer.py), [tests](tests/test_field3d.py) |
+| Search or validate a candidate | [Search](scripts/campaigns/shapes_3d/search3d.py), [recheck](scripts/campaigns/shapes_3d/validate3d.py), [GPU launcher](scripts/campaigns/shapes_3d/two_gpu.sh) |
+| Change the separate spheroid preview | [Geometry](src/casimir_search/geometry.py) and [tests](tests/test_geometry.py) |
 | Add reusable numerics, observables or search routines | [Python package](src/casimir_search/) with corresponding [tests](tests/) |
 | Run a study or add a configuration | [Campaign scripts](scripts/campaigns/) under `<study>/` and `<study>/configs/` |
 | Record a decision, validation result or next step | [Research](research/) under `<study>/STATUS.md`. Keep long derivations in adjacent notes. |

@@ -1,49 +1,55 @@
 # CasimirSearch
 
-Can six curved bodies surrounding a clear light path produce more negative
-**local null stress** than six spheres with the same volume and clearance?
-CasimirSearch is a computational field theory project for exploring that
-question in three dimensions.
+Which 3D arrangement of six bodies produces the most negative **mean null
+stress** inside a clear tube? CasimirSearch varies shape, tilt and placement
+at fixed body volume and axis clearance. The first model is a massless
+Dirichlet scalar field in flat space.
 
-![Two views of the six-body seed, showing the clear tube and central sampling region](research/shapes_3d/seed.svg)
+[Download the interactive 3D viewer](results/shapes_3d/pilot/Casimir-3D.html)
+and open it locally to rotate the four supplied configurations. Each uses
+its own tuned height. The viewer displays precomputed data.
 
-The first design places two staggered groups of three tilted spheroids around
-the z axis. The search will vary shape, orientation and placement, and give
-the sphere control its own spacing search. The score is the mean null stress
-inside a fixed central ball. We will separately integrate along the complete
-light ray to see how positive and negative contributions balance.
+## Pilot comparison
 
-**Current scope.** The CPU preview builds both geometries and checks their
-constraints. The field solver, optimizer and GPU backend are planned. No
-configuration has a verified stress score yet.
+The supplied CPU study reports the following dimensionless scores multiplied
+by 1,000. The target is a cylinder of radius 0.35a and half-height 0.4a,
+where a is the tube radius. The full-ray integral includes both infinite tails.
 
-## Try the geometry
+| Design | Minimal mean | Conformal mean | Full ray, minimal |
+| --- | ---: | ---: | ---: |
+| Staggered spheres | −1.471 | −0.093 | +0.893 |
+| Staggered ellipsoids | −1.734 | −0.110 | +1.101 |
+| Aligned spheres | −1.488 | −0.106 | +0.876 |
+| Aligned ellipsoids | −1.752 | −0.123 | +1.084 |
 
-From the repository root with Python 3.10 or later, run the following
-commands. The preview and tests use only the standard library.
+The aligned ellipsoids give a 17.7% larger negative magnitude than the
+aligned spheres in the minimal model. Both shape parameters reached their
+search bounds. The complete-ray integral remains positive. These results
+apply to the tested scalar configurations. Electromagnetic performance
+and global optimality remain open.
+
+See the [study status](research/shapes_3d/STATUS.md) for reproduction and
+hardware checks, [methods](research/shapes_3d/PLAN.md) for definitions and
+the [supplied data](results/shapes_3d/pilot/README.md) for the numerical tables.
+
+## Run locally
+
+Use Python 3.10 or later and uv. The default installation is CPU-only.
 
 ```bash
-export PYTHONPATH=src
-python3 scripts/campaigns/shapes_3d/preview.py
-python3 -m unittest discover -s tests -v
+uv sync --locked
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python scripts/campaigns/shapes_3d/smoke.py
 ```
 
-The preview prints JSON with six centers, unit axes and pairs of semiaxes
-for each design. To try another geometry, copy the [seed configuration](scripts/campaigns/shapes_3d/configs/staggered.json)
-and pass its path to `preview.py`. The [design notes](research/shapes_3d/PLAN.md)
-explain the parameters and the conservative separation check.
+The [campaign guide](scripts/campaigns/shapes_3d/README.md) covers CPU
+reproduction, a bounded two-GPU search and independent numerical checks.
+The [geometry preview](scripts/campaigns/shapes_3d/preview.py) is a separate
+spheroid example. Run it with `.venv/bin/python scripts/campaigns/shapes_3d/preview.py`.
 
-For an editable install, run `uv sync --locked` and use `.venv/bin/python`
-in place of `python3`. This route needs no `PYTHONPATH` setting.
+[Repository map](MAP.md) · [Agent instructions](AGENTS.md) ·
+[Perforated plate benchmark](research/apertures/STATUS.md)
 
-## Research tracks
-
-| Study | First comparison | Progress |
-| --- | --- | --- |
-| [3D shape search](research/shapes_3d/PLAN.md) | Tilted shapes versus equal-volume spheres at fixed clearance | [Geometry ready](research/shapes_3d/STATUS.md) |
-| [Perforated plates](research/apertures/STATUS.md) | Single-plate benchmark, then stacks of aligned apertures | Pilot excerpt awaiting reproduction |
-
-See the [repository map](MAP.md) for code, research notes and data locations.
-[Agent instructions](AGENTS.md) cover validation and run handling. Cluster
-access details stay in the Git-ignored `CLUSTER_GPU.local.md` on configured
-workstations.
+Cluster details stay in the Git-ignored `CLUSTER_GPU.local.md` on configured
+workstations. Synchronize project files through Git push and pull only.

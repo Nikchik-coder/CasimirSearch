@@ -1,10 +1,13 @@
 [project]
 name = "casimir-search"
 version = "0.1.0"
-description = "Geometry and validation tools for Casimir null stress studies"
+description = "Three-dimensional Dirichlet scalar Casimir stress and geometry search"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = ["numpy>=1.26", "scipy>=1.12"]
+
+[project.optional-dependencies]
+cuda12 = ["cupy-cuda12x>=13.6,<14"]
 
 [build-system]
 requires = ["hatchling"]
