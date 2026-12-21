@@ -6,9 +6,11 @@ Updated 2026-12-21. [Project status](../../STATUS.md) · [Campaign](../../script
 
 Cluster CPU run `waves-01` completed all 24 fixed-phase checks at three
 resolutions on `c97bb65`. The finite plates still differ from the
-periodic reference. Next, `deform-01` compares the independent-sheet
-factorization against the full matrix, then checks rankings on 37 fixed
-designs. No adaptive optimizer is scheduled.
+periodic reference. In `deform-01`, the CPU control cases agreed pointwise
+to 2.3 × 10⁻¹⁵ or better after changing factorization, reflecting the
+geometry or reversing body order. The CPU sweep is underway. Both devices
+will be checked against those fields before refinement. No adaptive
+optimizer is scheduled.
 
 ## Phase 2 panel and mesh validation
 
