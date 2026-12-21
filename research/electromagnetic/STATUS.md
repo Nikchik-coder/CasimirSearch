@@ -2,6 +2,14 @@
 
 Updated 2026-12-21. [Project status](../../STATUS.md) · [Campaign](../../scripts/campaigns/electromagnetic/README.md) · [Equations](METHOD.md) · [Map viewer](../../results/electromagnetic/compare.html)
 
+## Phase 3
+
+Cluster CPU run `waves-01` completed all 24 fixed-phase checks at three
+resolutions on `c97bb65`. The finite plates still differ from the
+periodic reference. Next, `deform-01` compares the independent-sheet
+factorization against the full matrix, then checks rankings on 37 fixed
+designs. No adaptive optimizer is scheduled.
+
 ## Phase 2 panel and mesh validation
 
 [Run quadrature-01](../../results/electromagnetic/quadrature-01/README.md) ·

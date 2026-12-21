@@ -11,6 +11,14 @@ Updated 2026-12-21. [Research objective and formulation](README.md) ·
 | Null energy condition violation | CPU and two H100s agree for the scalar model. The candidate complete-ray integrals are positive. | Test the electromagnetic tensor independently. |
 | Spatial scalability | The matched curved control gives about 85% negative volume by interpolated crossings. Raw midpoint counts still vary. | Resolve the transition using fresh probes before changing the target size. |
 
+## Phase 3
+
+Cluster CPU run `waves-01` completed all 24 fixed-phase checks at three
+resolutions on `c97bb65`. The finite plates still differ from the
+periodic reference. Next, `deform-01` compares the independent-sheet
+factorization against the full matrix, then checks rankings on 37 fixed
+designs. No adaptive optimizer is scheduled.
+
 ## Phase 2
 
 **Run `quadrature-01` completed.** [Results](results/electromagnetic/quadrature-01/README.md) ·
