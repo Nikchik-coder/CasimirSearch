@@ -11,6 +11,7 @@ from .green import VacuumKernel, probe_fields
 from .mesh import validate_scene
 from .observables import stress_tensor
 from .runtime import CPU
+from .sampling import composite_sampling, probe_sampling
 
 
 @dataclass(frozen=True)
@@ -25,7 +26,18 @@ class Field:
         return self.tensor[:, 0, 0]
 
 
-def integrate(bodies, probes, *, order=32, cutoff=32.0, batch=256, runtime=CPU):
+def integrate(
+    bodies,
+    probes,
+    *,
+    order=32,
+    cutoff=32.0,
+    batch=256,
+    runtime=CPU,
+    panels=None,
+    probe_degree=2,
+    composite_level=0,
+):
     """Return full static T and separate signed electric/magnetic energy densities."""
     probes = np.asarray(probes, dtype=np.float64)
     bodies = tuple(bodies)
@@ -54,13 +66,25 @@ def integrate(bodies, probes, *, order=32, cutoff=32.0, batch=256, runtime=CPU):
     xp = runtime.xp
     host = rwg(bodies)
     mesh = np.concatenate([b.triangles for b in bodies])
-    kernel = VacuumKernel(mesh, host.points, xp=xp, distance=runtime.distance)
-    currents = Currents(
-        xp.asarray(host.points),
-        tuple(map(runtime.sparse, host.components)),
-        runtime.sparse(host.divergence),
-        host.blocks,
+    if composite_level and panels is not None:
+        raise ValueError("Choose either composite or pair integration")
+    probes_host = probe_sampling(host, mesh, probe_degree)
+    if composite_level:
+        host, mesh = composite_sampling(host, mesh, composite_level)
+    kernel = VacuumKernel(
+        mesh, host.points, xp=xp, distance=runtime.distance, panels=panels
     )
+
+    def upload(values):
+        return Currents(
+            xp.asarray(values.points),
+            tuple(map(runtime.sparse, values.components)),
+            runtime.sparse(values.divergence),
+            values.blocks,
+        )
+
+    currents = upload(host)
+    sources = currents if probes_host is host else upload(probes_host)
     n = currents.divergence.shape[1]
     points = xp.asarray(probes)
     accum = xp.zeros((len(points), 2, 3, 3), dtype=xp.float64)
@@ -73,7 +97,7 @@ def integrate(bodies, probes, *, order=32, cutoff=32.0, batch=256, runtime=CPU):
             for start in range(0, len(points), batch):
                 sl = slice(start, start + batch)
                 fields = probe_fields(
-                    points[sl], currents, k, xp=xp, distance=runtime.distance
+                    points[sl], sources, k, xp=xp, distance=runtime.distance
                 )
                 # F M^-1 F^T = (L^-1 F^T)^T (L^-1 F^T). One triangular solve.
                 y = runtime.whiten(lower, fields.reshape(-1, n).T).T.reshape(

@@ -40,20 +40,27 @@ def _self_panels(triangles, points, xp=np):
 
 
 class VacuumKernel:
-    def __init__(self, triangles, points, *, xp=np, distance=cdist):
+    def __init__(self, triangles, points, *, xp=np, distance=cdist, panels=None):
         self.xp = xp
         nodes = xp.asarray(points)
         self.distance = distance(nodes, nodes)
         xp.fill_diagonal(self.distance, xp.inf)
         if self.distance.min() == 0:
             raise ValueError("Coincident quadrature points")
-        self.panels = _self_panels(triangles, points, xp)
-        self.indices = xp.arange(len(points)).reshape(-1, 3)
+        if panels is None:
+            self_values = _self_panels(triangles, points, xp)
+            i = xp.arange(len(points)).reshape(-1, 3)
+
+            def correct(g, k):
+                g[i[:, :, None], i[:, None, :]] = self_values(k)
+
+            self.correct = correct
+        else:
+            self.correct = panels.prepare(triangles, xp)
 
     def evaluate(self, k):
         g = self.xp.exp(-k * self.distance) / (4 * np.pi * self.distance)
-        i = self.indices
-        g[i[:, :, None], i[:, None, :]] = self.panels(k)
+        self.correct(g, k)
         return g
 
 
