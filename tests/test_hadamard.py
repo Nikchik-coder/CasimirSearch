@@ -36,3 +36,24 @@ class TestTraces(unittest.TestCase):
         self.assertAlmostEqual(w.sum(), 1)
         self.assertEqual(len(p), len(w))
         self.assertTrue((w > 0).all())
+
+
+class CurrentTests(unittest.TestCase):
+    def test_trace_convention(self):
+        from casimir_search.em.integrate import integrate
+        from casimir_search.em.mesh import spherical_shell
+        from casimir_search.em.panels import PanelRule
+        from casimir_search.em.shell import topology
+        from casimir_search.em.trace_currents import surface_gradient, torus
+
+        p = np.zeros((1, 3))
+        b = [spherical_shell(0.7, 1)]
+        e, g, _ = surface_gradient(b, p, np.ones(1), 10, 26)
+        field = integrate(
+            b, p, order=10, cutoff=26, panels=PanelRule(6, near=1.5), probe_degree=5
+        )
+        np.testing.assert_allclose(
+            e, [field.electric[0], field.magnetic[0]], atol=1e-10
+        )
+        self.assertTrue(np.all(g[:, 0] < 0) and np.all(g[:, 1] > 0))
+        self.assertEqual(topology(torus(0.69, 0.395, 10).triangles), (1, 0, 0))

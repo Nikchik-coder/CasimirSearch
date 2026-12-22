@@ -7,8 +7,9 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 Completed CPU control `annulus-01` for the spherical derivative and nested
 PEC boundary test. CPU `hollow-01` passed interval checks for the inner
-wall sign. Launching `gradient-01` for dual sources, independent panels,
-and full gradient maps. Compare with the 98 paired deformations.
+wall sign. `gradient-01` finished 38 evaluations. The dual source trace
+is unstable near curvature jumps. Launching `currents-01` to check
+these gradients and the 98 perturbations with RWG charge and current.
 
 ## Clearance-matched shells
 
