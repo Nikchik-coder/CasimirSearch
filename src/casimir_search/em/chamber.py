@@ -30,7 +30,18 @@ def transfer(z, km, inv, R, S, modes):
         yield h, j, A, B, P, np.array([np.ones_like(z), inv])
 
 
-def weights(nm, t, T, modes, cut, material="Al", oxide=0.0, surface=None, cap=False):
+def weights(
+    nm,
+    t,
+    T,
+    modes,
+    cut,
+    material="Al",
+    oxide=0.0,
+    surface=None,
+    cap=False,
+    longitudinal=None,
+):
     """pt and E correction coefficients in ascending powers of (r/R)^2.
     Material callback returns z² χ. Optional inner oxide callback returns ε.
     """
@@ -48,6 +59,9 @@ def weights(nm, t, T, modes, cut, material="Al", oxide=0.0, surface=None, cap=Fa
     change = material(z, L) if callable(material) else dispersion(z, L, material)[0]
     km = np.sqrt(z * z + change)
     inv = np.divide(z * z, km**2, out=np.zeros_like(z), where=z > 0)
+    if longitudinal and (material != "Al" or cap):
+        raise ValueError("Check film response")
+    shifts = longitudinal(z, L, R, S, modes) if longitudinal else None
     films = [transfer(z, km, inv, R, S, modes)]
     if oxide:
         eps = surface(z, L)
@@ -66,11 +80,16 @@ def weights(nm, t, T, modes, cut, material="Al", oxide=0.0, surface=None, cap=Fa
         load = outer
         for i, layer in enumerate(films):
             H, J, A, B, P, y = next(layer)
+            if not i and shifts:
+                inside, outside = next(shifts)
+                load = np.stack([outer, outer + outside])
             Z = P * (y * B - load) / (y * J + load)
             if cap and not i:
                 Z[0, 1:] = -P[1:]
                 Z[1, 1:] = (P * B / J)[1:]
             load = y * (A - H * Z) / (1 + Z)
+            if not i and shifts:
+                load[1] += inside
         refl = (load - g) / (load + h)
         norm = norm * (2 * l + 1) / (l + h[1:])
         m = l * (l + 1)

@@ -230,7 +230,17 @@ def coupled(name, nm, t, d, gap, L, order, radius, q, cut, runtime=CPU):
                 if D not in table:
                     table[D] = axial(L, order, D * pitch, z, S)
                 mask = dist == D
-                R = xp.asarray(rotations(L, tuple(map(tuple, vec[mask] / D))))
+                R = xp.asarray(
+                    rotations(
+                        L,
+                        tuple(
+                            map(
+                                tuple,
+                                vec[mask] / np.linalg.norm(vec[mask], axis=1)[:, None],
+                            )
+                        ),
+                    )
+                )
                 F = xp.asarray(table[D][sl])
                 n = size // 2
                 V = xp.empty((nb, len(R), size, size))

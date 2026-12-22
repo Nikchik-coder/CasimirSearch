@@ -9,7 +9,10 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 points plus 36 local searches. device-final-01 repeated only the controls
 due to a missing argument. device-final-02 checked all 18 finalists by
 direct spherical waves. The 300 K volume leader is near 366.3/34.33 nm.
-Next check periodic coupling in device-lattice-01 on both cards.
+device-lattice-01 completed 68 periodic cases in 33 s per card.
+The 366/35 nm FCC signed-core correction is about −0.00090 J/m³.
+Next test full-precision directions, film response and cell shapes.
+device-material-01 uses fixed optical inputs at six temperatures.
 
 ## Cellular structures
 
