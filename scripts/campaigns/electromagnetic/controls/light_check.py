@@ -46,6 +46,7 @@ def controls(root):
             65,
             limit=350,
             epsabs=1e-13,
+            epsrel=0,
         )[0]
         measured = lap + np.exp(-a * s)
         exact = np.exp(-a * np.hypot(s, b))

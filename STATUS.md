@@ -8,8 +8,9 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 **light-01 from 068be73.** CPU light-pulse-01, light-rays-01,
 light-beam-01 and light-pitch-01 complete. The optimized ideal
 periodic subinterval gives a phase advance of about 5.9e-44 s.
-The entire period gives a delay. Check the normalization, pulse
-resolution and a causal impulse control in CPU light-check-01.
+The entire period gives a delay. CPU light-check-01 stopped on
+the Laplace test. Rerun as light-check-02 with absolute quadrature
+control for the nearly cancelling front and tail.
 
 ## Smooth tunnels
 
