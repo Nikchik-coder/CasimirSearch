@@ -1,0 +1,120 @@
+{
+  "laminates-01": [
+    "bc3dccc9ad057f567fad866d34c9eec30a130379",
+    "Tue Dec 22 11:14:13 UTC 2026",
+    ".venv/bin/python -u scripts/campaigns/electromagnetic/controls/laminates.py runs/electromagnetic/laminates-01",
+    "Python 3.12.14",
+    "2.5.5 1.18.1",
+    "Tue Dec 22 11:14:25 UTC 2026"
+  ],
+  "voids-01": [
+    "2b671c6391d61b4113d9d1027a680f5df017d4e8",
+    "Tue Dec 22 11:16:07 UTC 2026",
+    ".venv/bin/python -u scripts/campaigns/electromagnetic/controls/voids.py runs/electromagnetic/voids-01",
+    "Python 3.12.14",
+    "2.5.5 1.18.1",
+    "Tue Dec 22 11:16:10 UTC 2026"
+  ],
+  "void-check-01": [
+    "67fe367b28bcb183ac8d4e6dded11f274cace9c9",
+    "Tue Dec 22 11:18:31 UTC 2026",
+    ".venv/bin/python -u scripts/campaigns/electromagnetic/controls/check_voids.py runs/electromagnetic/void-check-01",
+    "Python 3.12.14",
+    "2.5.5 1.18.1",
+    "Tue Dec 22 11:18:33 UTC 2026"
+  ],
+  "nitride-01": [
+    "e6c9d15972c03bd6beddc3e59c58f7d41a84f1f6",
+    "Tue Dec 22 11:20:30 UTC 2026",
+    ".venv/bin/python -u scripts/campaigns/electromagnetic/controls/nitride.py runs/electromagnetic/nitride-01",
+    "Python 3.12.14",
+    "2.5.5 1.18.1",
+    "Tue Dec 22 11:20:32 UTC 2026"
+  ],
+  "assemblies-01": [
+    "cc60fde46d2bef70ab02b58af893cb650a023d5a",
+    "Tue Dec 22 11:22:57 UTC 2026",
+    ".venv/bin/python -u scripts/campaigns/electromagnetic/controls/assemblies.py runs/electromagnetic/assemblies-01",
+    "Python 3.12.14",
+    "2.5.5 1.18.1",
+    "Tue Dec 22 11:22:58 UTC 2026"
+  ],
+  "cellular-01": {
+    "attempts": [
+      {
+        "launch": [
+          "3a863cae5ae4f542407ddb28eced45705a84a166",
+          "Tue Dec 22 11:11:19 UTC 2026",
+          "CUDA_VISIBLE_DEVICES=0,1 bash scripts/campaigns/electromagnetic/topology.sh cellular-01 cellular 1780",
+          ".venv/bin/python -u scripts/campaigns/electromagnetic/cellular.py runs/electromagnetic/cellular-01",
+          "Python 3.12.14",
+          "['2.5.5', '1.18.1', '13.6.0']"
+        ],
+        "end": "Tue Dec 22 11:11:32 UTC 2026",
+        "status": 1
+      },
+      {
+        "launch": [
+          "3a863cae5ae4f542407ddb28eced45705a84a166",
+          "Tue Dec 22 11:11:38 UTC 2026",
+          "CUDA_VISIBLE_DEVICES=0,1 bash scripts/campaigns/electromagnetic/topology.sh cellular-01 cellular 1780",
+          ".venv/bin/python -u scripts/campaigns/electromagnetic/cellular.py runs/electromagnetic/cellular-01",
+          "Python 3.12.14",
+          "['2.5.5', '1.18.1', '13.6.0']"
+        ],
+        "end": "Tue Dec 22 11:11:44 UTC 2026",
+        "status": 1
+      },
+      {
+        "launch": [
+          "3a863cae5ae4f542407ddb28eced45705a84a166",
+          "Tue Dec 22 11:11:50 UTC 2026",
+          "CUDA_VISIBLE_DEVICES=0,1 bash scripts/campaigns/electromagnetic/topology.sh cellular-01 cellular 1780",
+          ".venv/bin/python -u scripts/campaigns/electromagnetic/cellular.py runs/electromagnetic/cellular-01",
+          "Python 3.12.14",
+          "['2.5.5', '1.18.1', '13.6.0']"
+        ],
+        "end": "Tue Dec 22 11:11:56 UTC 2026",
+        "status": 1
+      }
+    ],
+    "calibration": {
+      "rwg": [
+        4.218847493575595e-15,
+        4.218847493575595e-15
+      ]
+    },
+    "completed": 36
+  },
+  "cell-cpu-01": [
+    "09a65697fb73f4f76b2a2b673608ace47840e015",
+    "Tue Dec 22 11:17:23 UTC 2026",
+    ".venv/bin/python -u scripts/campaigns/electromagnetic/cell_cpu.py runs/electromagnetic/cell-cpu-01",
+    "Python 3.12.14",
+    "2.5.5 1.18.1",
+    "Tue Dec 22 11:22:25 UTC 2026"
+  ],
+  "cellular-02": {
+    "attempts": [
+      {
+        "launch": [
+          "e6c9d15972c03bd6beddc3e59c58f7d41a84f1f6",
+          "Tue Dec 22 11:21:12 UTC 2026",
+          "CUDA_VISIBLE_DEVICES=0,1 bash scripts/campaigns/electromagnetic/topology.sh cellular-02 cellular 1080",
+          ".venv/bin/python -u scripts/campaigns/electromagnetic/cellular.py runs/electromagnetic/cellular-02",
+          "Python 3.12.14",
+          "['2.5.5', '1.18.1', '13.6.0']"
+        ],
+        "end": "Tue Dec 22 11:22:17 UTC 2026",
+        "status": 0
+      }
+    ],
+    "calibration": {
+      "rwg": [
+        4.218847493575595e-15,
+        4.218847493575595e-15
+      ]
+    },
+    "completed": 62
+  }
+}
