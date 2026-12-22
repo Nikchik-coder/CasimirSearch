@@ -40,6 +40,16 @@ RULES = {
 }
 
 
+RECHECK = {
+    "mesh50": Sampling(50, 10, 32),
+    "mesh54": Sampling(54, 10, 32),
+    "edge50": Sampling(50, 10, 32, "adaptive"),
+    "flux32": Sampling(32, 10, 32, "graded", True, True),
+    "freq48": Sampling(50, 10, 48, cutoff=48.0),
+}
+ALL_RULES = {**RULES, **RECHECK}
+
+
 def meshes(design, rule):
     # Some body counts round unevenly. Reduce the pitch resolution together
     # until BOTH dense blocks and the chosen independent solver fit.
@@ -98,7 +108,7 @@ def calibration(devices):
 
 
 def signature(design, label, part):
-    payload = {"layout": asdict(design), "rule": asdict(RULES[label]), "part": part}
+    payload = {"layout": asdict(design), "rule": asdict(ALL_RULES[label]), "part": part}
     return hashlib.sha256(
         json.dumps(payload, sort_keys=True, allow_nan=False).encode()
     ).hexdigest()
@@ -108,7 +118,7 @@ def solve_one(key, design, label, part):
     pool = pec_trial.device.xp.get_default_memory_pool()
     pool.free_all_blocks()
     start = perf_counter()
-    tensor, info = field(design, RULES[label], part, pec_trial.device)
+    tensor, info = field(design, ALL_RULES[label], part, pec_trial.device)
     return dict(
         **info,
         **scores(tensor, 0.3**3),

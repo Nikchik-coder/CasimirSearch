@@ -339,12 +339,14 @@ export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
 mkdir -p runs/electromagnetic
 bash "$em/topology.sh" topology-reproduction
 bash "$em/topology.sh" channel-reproduction topology-reproduction
+bash "$em/topology.sh" resolution-reproduction channel-reproduction
 .venv/bin/python "$em/pack_topology.py" runs/electromagnetic/topology-reproduction results/electromagnetic/topology-reproduction
 .venv/bin/python "$em/pack_topology.py" runs/electromagnetic/channel-reproduction results/electromagnetic/channel-reproduction --channel
+.venv/bin/python "$em/pack_topology.py" runs/electromagnetic/resolution-reproduction results/electromagnetic/resolution-reproduction --resolution
 ```
 
-The second command requires successful completion of the first and
-uses its deadline. Both runs together have 30 minutes from the original
+The wall and resolution runs require successful completion of their
+respective parents. All three runs together have 30 minutes from the original
 start, including retries, and reserve 15 seconds for teardown.
 Each worker has one BLAS thread, a 24 GiB CuPy pool and a 16 GiB
 data limit. Start only after checking resources. The launcher checks
@@ -360,7 +362,7 @@ The [replay and export script](pack_topology.py) reconstructs the
 schedule against the cache without another field evaluation. Every
 archived layout is independently usable via
 `topology.layout_of(record)`. Pass it to
-`topology_field.meshes(layout, RULES[level])` to recreate the actual
+`topology_field.meshes(layout, ALL_RULES[level])` to recreate the actual
 mesh. In `scores.csv` a suffix such as `fine_1` denotes the field of
 body 1 alone using the full layout's mesh settings and geometric
 certificates. Counts, area and spacing columns describe the full

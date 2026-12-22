@@ -149,3 +149,15 @@ the two campaigns. Before evolutionary use, add quality remeshing, an
 area projection, minimum feature thickness and continuous clearance
 checks for nonconvex components. Test sensitivity to lattice orientation
 and mesh scale on the same benchmark geometries.
+
+## Matched resolution checks
+
+The [recheck](../../scripts/campaigns/electromagnetic/resolution.py) selects
+the two original target leaders plus the best two-body and multi-body
+density layouts on the follow-up target grid. Keep the 10³ grid,
+32 frequencies and cutoff 32 while raising the nominal cell count from
+46 to 50 and 54. At 50 cells also test the adaptive mesh. A direct BDM1
+repeat requests 32 cells, with the usual budget adjustment. Raise order
+and cutoff together from 32 to 48 on the 50-cell geometry before changing
+only spatial sampling to 20³. Compare these paired variations to the
+difference between designs. All runs share the original clock.

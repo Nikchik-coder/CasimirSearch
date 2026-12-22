@@ -8,9 +8,10 @@ The two MAP-Elites campaigns in `topology-01` finished 512 proposals
 and the 25 symmetry controls on `302e397`. Three attempts stopped at
 the standalone solver's face limit. Revision `fc56d9d` reused all
 612 cached solves and raised the isolated limit to 4,232 to match the
-full mesh. Verification is in progress. Follow-up `channel-01` will
-vary the side walls and compare strict unit separation and additional
-end walls within the original 30-minute deadline.
+full mesh. The 641 solves are complete. B100 gave −0.04847515 and
+B196 gave −0.10004947 in the respective 20³ density and null rankings.
+Follow-up `channel-01` is running on `88176fa` to test strict separation,
+wall dimensions and end walls under the original 30-minute deadline.
 
 ## Phase 4 evolution
 

@@ -18,6 +18,9 @@ if [[ -n $parent ]]; then
     parent_root=runs/electromagnetic/$parent
     [[ $(cat "$parent_root/topology.exit") == 0 ]]
     script=channel
+    if [[ -s $parent_root/parent && -n $(cat "$parent_root/parent") ]]; then
+        script=resolution
+    fi
 fi
 if [[ ! -d $root ]]; then
     mkdir "$root"

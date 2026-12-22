@@ -9,8 +9,9 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 from channel import validation
+from resolution import validate_resolution
 from topology import experiment
-from topology_field import RULES, meshes, signature
+from topology_field import ALL_RULES, meshes, signature
 
 from casimir_search.em.observables import minimum_null_stress, null_stress
 
@@ -43,7 +44,7 @@ class Replay:
                 rtol=0,
             )
             if level == "target":
-                _, proof = meshes(design, RULES[level])
+                _, proof = meshes(design, ALL_RULES[level])
                 for name, value in proof.items():
                     np.testing.assert_allclose(value, r[name], rtol=0, atol=1e-12)
             if not (
@@ -111,7 +112,7 @@ def contributions(rows):
 def frames(rows):
     for r in rows:
         for name, value in r.items():
-            if name.split("_")[0] not in RULES:
+            if name.split("_")[0] not in ALL_RULES:
                 continue
             t = np.array(value["average"])
             yield {
@@ -140,13 +141,16 @@ def frames(rows):
             }
 
 
-def export(source, destination, channel):
+def export(source, destination, channel, resolution=False):
     study = json.loads((source / "study.json").read_text())
     if study["stage"] != "complete" or int((source / "topology.exit").read_text()):
         raise ValueError("Incomplete campaign")
     with TemporaryDirectory() as tmp:
         lab = Replay(source, Path(tmp))
-        (validation if channel else experiment)(lab)
+        if resolution:
+            validate_resolution(lab, source)
+        else:
+            (validation if channel else experiment)(lab)
         if (
             lab.used != lab.cache.keys()
             or json.loads((lab.root / "study.json").read_text()) != study
@@ -179,12 +183,13 @@ def export(source, destination, channel):
     print(json.dumps(stats))
     destination.mkdir(parents=True)
     table(destination / "scores.csv", observations)
-    table(destination / "contributions.csv", list(contributions(rows)))
+    if not resolution:
+        table(destination / "contributions.csv", list(contributions(rows)))
     layouts = [
-        {k: v for k, v in r.items() if k.split("_")[0] not in RULES} for r in rows
+        {k: v for k, v in r.items() if k.split("_")[0] not in ALL_RULES} for r in rows
     ]
     data = {"summary": stats, "layouts": layouts}
-    if not channel:
+    if not channel and not resolution:
         data["archives"] = study["archives"]
     for key, payload in data.items():
         (destination / f"{key}.json").write_text(
@@ -196,6 +201,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("out", type=Path)
-    parser.add_argument("--channel", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--channel", action="store_true")
+    mode.add_argument("--resolution", action="store_true")
     args = parser.parse_args()
-    export(args.source, args.out, args.channel)
+    export(args.source, args.out, args.channel, args.resolution)
