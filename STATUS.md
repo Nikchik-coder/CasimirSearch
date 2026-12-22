@@ -1,6 +1,6 @@
 # CasimirSearch progress
 
-Updated 2026-12-21. [Research objective and formulation](README.md) ·
+Updated 2026-12-22. [Research objective and formulation](README.md) ·
 [Repository map](MAP.md) · [3D study log](research/shapes_3d/STATUS.md)
 
 ## Research objectives
@@ -16,9 +16,11 @@ Updated 2026-12-21. [Research objective and formulation](README.md) ·
 Run `evolve-01` passed the 32-case withheld test. All three top-five sets
 matched at 4,096 and 12,544 faces. The worst top-five mean error scaled by
 the fine winner was 0.198%. The two-device search started from `2c47b1a`
-with two scrambles, ten DE populations and four CMA-ES starts. Preserve
-the cache and history for recovery. Compare the top 50 on both fine meshes
-before using the [second edge basis](src/casimir_search/bdm.py) on the finalists.
+with two scrambles, ten DE populations and four CMA-ES starts. All 16,096
+proposals, ten controls and 60 two-mesh comparisons completed. Trial 14012
+led at 12,544 faces and 10³ points. Recheck five finalists and three
+controls at 20³ with the [second edge basis](src/casimir_search/bdm.py)
+before assessing the small difference from the Phase 3 depression.
 
 ## Phase 3
 

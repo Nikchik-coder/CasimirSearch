@@ -25,9 +25,16 @@ def leaders(rows):
 
 
 def progress(root):
-    elapsed = time() - int((root / "start").read_text())
+    limit = root / "verify.deadline"
+    deadline = (
+        int(limit.read_text())
+        if limit.exists()
+        else int((root / "start").read_text()) + 17985
+    )
     rows = read_cache(root)
-    print("Elapsed seconds", round(elapsed), "remaining", int(17985 - elapsed))
+    if (root / "flux.json").exists():
+        rows.extend(json.loads((root / "flux.json").read_text()).values())
+    print("Seconds to deadline", int(deadline - time()))
     print(
         "Cached solves",
         len(rows),

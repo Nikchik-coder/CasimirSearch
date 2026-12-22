@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The wall limit is shared by validation, optimization, verification and retries.
+# Budget five hours across phases, including retries. Exclude only the
+# idle interval between completed search and first verification launch.
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 id=${1:?Supply a unique run id}
@@ -28,6 +29,17 @@ tag="$root/$phase"
 [[ ! -e $tag.exit || $(cat "$tag.exit") != 0 ]]
 git diff --quiet "$(cat "$root/revision")" HEAD -- src/casimir_search/em "$em"/pec_trial.py uv.lock
 deadline=$(($(cat "$root/start")+17985))
+if [[ $phase == verify ]]; then
+    if [[ ! -e $root/verify.deadline ]]; then
+        end=$(stat -c %Y "$root/search.exit")
+        now=$(date +%s)
+        (( end > $(cat "$root/start") && end <= now && end < deadline ))
+        remaining=$((deadline-end))
+        if (( remaining > 7185 )); then remaining=7185; fi
+        echo $((now+remaining)) > "$root/verify.deadline"
+    fi
+    deadline=$(cat "$root/verify.deadline")
+fi
 for retry in 1 2 3; do
     run=$tag.$(date +%s)
     for check in 1 2 3 4 5; do
