@@ -47,6 +47,7 @@ tag="$root/topology"
 [[ ! -e $root/duration || $(cat "$root/duration") == "$duration" ]]
 deadline=$(($(cat "$root/start")+duration))
 for retry in 1 2 3; do
+    if [[ $script == cellular && $retry != 1 ]]; then break; fi
     run=$tag.$(date +%s)
     for check in 1 2 3 4 5; do
         [[ -z $(nvidia-smi --query-compute-apps=pid --format=csv,noheader) ]] || exit 1

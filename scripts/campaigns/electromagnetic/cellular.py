@@ -219,9 +219,27 @@ def compute(root, key, params):
     )
 
 
+def resolved_plan():
+    # The first 36 coarse records are durable in cellular-01.
+    return {
+        k: v
+        for k, v in plan()
+        if not v[0].startswith("disorder")
+        and (v[-1] or v[0] in NETWORKS or v[0] == "sealed")
+    }
+
+
+def guarded(root, key, params):
+    try:
+        return compute(root, key, params)
+    except np.linalg.LinAlgError:
+        print("Rejected factorization", key, flush=True)
+        return {"key": key, "rejected": "factorization", "seconds": 0}
+
+
 if __name__ == "__main__":
     root = Path(sys.argv[1])
-    tasks = dict(plan())
+    tasks = resolved_plan()
     if "--check" in sys.argv:
         for k, v in tasks.items():
             b, parts, shape = setup(*v)
@@ -235,7 +253,7 @@ if __name__ == "__main__":
                 for k, v in tasks.items()
                 if k not in lab.cache or not (root / (k + ".npz")).is_file()
             }
-            rows = lab.batch(list(tasks), todo, compute)
+            rows = lab.batch(list(tasks), todo, guarded)
             if set(lab.cache) != set(tasks):
                 raise ValueError("Plan mismatch")
             print("complete", len(rows), flush=True)

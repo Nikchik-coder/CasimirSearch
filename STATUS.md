@@ -5,10 +5,11 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Cellular structures
 
-Preparing cellular-01. Both levels of the 106 closed and coupled-cell
-cases pass mesh preflight. Compare homologous polyhedral cores and a
-common central ball separately. Follow with dispersive film controls,
-material budgets and finite-device projections.
+cellular-01 retained 36 coarse records. All three attempts stopped at
+the first disordered Voronoi pair with a Cholesky failure. Quarantine
+those four irregular cells at both levels. The corrected 62-case plan
+excludes previously accepted data and logs rejected factorizations.
+No GPU claims yet. Prepare film stacks and device scaling on CPU.
 
 ## Variable clearance and accessible energy
 
