@@ -5,10 +5,10 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Variable clearance and accessible energy
 
-clearance-01 prepared for two CPU refinements of spherical pressure,
-cube images and hollow layers. Original target volume and material
-ceiling retained. Independent exclusions will use unchanged cavities.
-GPU clearance checks approved for 30 minutes per card, pending calibration.
+clearance-01 completed on cluster CPUs. At h=0.20 the hollow layer
+prefers an intermediate radius. interior-01 and transition-01 prepared for
+an interval comparison and numerical stationary points. GPU allocation
+approved for the variable-clearance controls, pending calibration.
 
 ## Strong hollow shell and convexity
 
