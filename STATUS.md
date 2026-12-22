@@ -6,11 +6,10 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 ## Light propagation
 
 **light-01 from 068be73.** CPU light-pulse-01, light-rays-01,
-light-beam-01 and light-pitch-01 complete. The optimized ideal
-periodic subinterval gives a phase advance of about 5.9e-44 s.
-The entire period gives a delay. CPU light-check-01 stopped on
-the Laplace test. Rerun as light-check-02 with absolute quadrature
-control for the nearly cancelling front and tail.
+light-beam-01, light-pitch-01 and corrected light-check-02 complete.
+The light-check-01 cancellation failure is retained. The corrected
+Laplace residual is below 3e-15 and three plate controls match.
+Audit the phase integrals and compare four frequency discretizations.
 
 ## Smooth tunnels
 
