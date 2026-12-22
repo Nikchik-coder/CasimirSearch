@@ -4,6 +4,16 @@
 theory. [Project status](STATUS.md) · [Repository map](MAP.md) · [Architecture](ARCHITECTURE.md) ·
 [Electromagnetic study](research/electromagnetic/STATUS.md) · [Scalar study](research/shapes_3d/STATUS.md)
 
+[Light propagation dashboard](results/electromagnetic/light-01/report.html) · [Results](results/electromagnetic/light-01/README.md) · [Phase, pulse and front](research/electromagnetic/LIGHT.md)
+
+**Can light get through sooner?** A favorable part of an ideal periodic
+tunnel advances the phase by about 5.9 × 10⁻⁴⁴ seconds. The whole
+period produces a net delay. Both independent open-guide calculations
+also predict a delay. A separate pulse experiment in the model found
+no earlier peak. No faster-than-light signaling was demonstrated.
+Open the comparison offline with
+`xdg-open results/electromagnetic/light-01/report.html` on Linux.
+
 [Smooth tunnel dashboard](results/electromagnetic/tunnels-01/report.html) · [Results and uncertainties](results/electromagnetic/tunnels-01/README.md) · [Maxwell bound and curvature response](research/electromagnetic/TUNNELS.md)
 
 **Where does the positive stress return?** In a gently varying ideal

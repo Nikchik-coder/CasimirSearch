@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Light in a Casimir tunnel</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f2f2eb;
+        color: #192f39;
+        font:
+          16px/1.53 system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(1110px, 94%);
+        margin: auto;
+      }
+      header,
+      .row,
+      .tools,
+      .stats {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      header {
+        font-weight: 600;
+        letter-spacing: 1px;
+        font-size: 13px;
+        border-bottom: 1px solid #bec6c4;
+        padding: 15px 0;
+      }
+      h1,
+      h2 {
+        font:
+          normal clamp(32px, 4.2vw, 55px)/1.12 Georgia,
+          serif;
+        letter-spacing: -1px;
+        margin: 0.5em 0 0.22em;
+      }
+      h2 {
+        font-size: 30px;
+        margin: 0;
+      }
+      p {
+        margin: 0.5em 0 1.2em;
+        max-width: 90ch;
+      }
+      .panel,
+      article {
+        background: #102e3a;
+        color: #f4f4eb;
+        border-radius: 12px;
+        padding: 24px;
+        margin: 18px 0;
+      }
+      .tools {
+        justify-content: flex-start;
+      }
+      label,
+      dt,
+      .meta {
+        font-size: 13px;
+        color: #b8d2d7;
+      }
+      select,
+      button {
+        display: block;
+        cursor: pointer;
+        background: #f6faf8;
+        color: #183541;
+        border: 1px solid #cad6d2;
+        font: 600 14px system-ui;
+        padding: 9px 13px;
+        border-radius: 6px;
+        max-width: 100%;
+      }
+      select,
+      input {
+        margin-top: 5px;
+      }
+      input {
+        display: block;
+        width: 220px;
+        max-width: 100%;
+        accent-color: #5ce2cd;
+      }
+      .stats {
+        border-block: 1px solid #42606d;
+        padding: 12px 0;
+        margin: 16px 0;
+      }
+      dd {
+        font-size: 24px;
+        margin: 0;
+        font-variant-numeric: tabular-nums;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        font-size: 14px;
+        overflow: visible;
+      }
+      .explain {
+        margin: 0;
+        color: #d4e4e6;
+      }
+      .green {
+        color: #62e2cf;
+      }
+      .orange {
+        color: #ffb171;
+      }
+      article {
+        background: white;
+        color: inherit;
+      }
+      article p {
+        margin-bottom: 8px;
+      }
+      article svg {
+        max-height: 300px;
+      }
+      a {
+        color: inherit;
+      }
+      footer {
+        margin: 20px auto 50px;
+        font-size: 14px;
+      }
+      @media (max-width: 700px) {
+        .panel,
+        article {
+          padding: 15px;
+        }
+        label,
+        select,
+        input {
+          width: 100%;
+        }
+        .chart {
+          overflow: auto;
+        }
+        svg {
+          min-width: 670px;
+        }
+        dd {
+          font-size: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span>CASIMIRSEARCH &nbsp; / &nbsp; LIGHT 01</span
+        ><span>40 nm clearance · FP64</span>
+      </header>
+      <h1>Can light get through sooner?</h1>
+      <p>
+        Part of a wave can gain phase in a negative-stress region. The
+        surrounding positive stress reverses that gain over the full route. We
+        found no evidence of a faster-than-light signal.
+      </p>
+      <section class="panel">
+        <div class="tools">
+          <label>QED ray model<select id="track"></select></label>
+          <label
+            >Start <span id="from"></span
+            ><input type="range" min="0" max="1000" id="a"
+          /></label>
+          <label
+            >Finish <span id="to"></span
+            ><input type="range" min="0" max="1000" id="b"
+          /></label>
+          <button id="best">Best stretch</button
+          ><button id="whole">Full plot</button>
+        </div>
+        <dl class="stats">
+          <div>
+            <dt>Selected length</dt>
+            <dd id="length"></dd>
+          </div>
+          <div>
+            <dt>Selected phase time</dt>
+            <dd id="shift"></dd>
+          </div>
+          <div>
+            <dt id="total"></dt>
+            <dd class="orange" id="net"></dd>
+          </div>
+        </dl>
+        <div class="row">
+          <strong>Local phase change</strong
+          ><span
+            ><span class="green">● Advance</span> &nbsp;
+            <span class="orange">● Delay</span></span
+          >
+        </div>
+        <div class="chart">
+          <svg
+            id="profile"
+            viewBox="0 0 1030 258"
+            role="img"
+            aria-label="Signed null stress and selected segment"
+          ></svg>
+        </div>
+        <p class="explain" id="detail"></p>
+        <div class="meta">
+          Times are equivalent phase shifts at low photon energy. A negative
+          time is a phase advance over the selected distance. The calculation
+          cannot determine the arrival of new information.
+        </div>
+      </section>
+      <article>
+        <div class="row">
+          <h2>When does a pulse peak?</h2>
+          <select id="pulse" aria-label="Classical guide"></select>
+        </div>
+        <p>
+          Separate classical Maxwell test with a transverse dipole at each end.
+          Compare the peaks of identical excitations in free space and through
+          the open ideal conductor. Each curve is normalized to its own peak.
+        </p>
+        <div class="row">
+          <strong id="lag"></strong
+          ><span style="color: #536483"
+            >● Free vacuum &nbsp;
+            <span style="color: #ad4e19">● With walls</span></span
+          >
+        </div>
+        <div class="chart">
+          <svg
+            id="wave"
+            viewBox="0 0 1030 258"
+            role="img"
+            aria-label="Normalized pulse intensities versus time in femtoseconds"
+          ></svg>
+        </div>
+        <p>
+          Reflections and diffraction reshape these pulses. Their peaks arrive
+          later in every tested case. A pulse with a limited frequency range has
+          an early tail, so its peak cannot locate the first causal signal.
+        </p>
+      </article>
+      <footer>
+        <a href="README.md">Measurements</a> ·
+        <a href="../../../research/electromagnetic/LIGHT.md"
+          >Derivation and references</a
+        >
+        · <a href="../tunnels-01/report.html">Tunnel geometry</a>
+      </footer>
+    </main>
+    <script>
+      const data = "LIGHT_DATA",
+        $ = (id) => document.getElementById(id),
+        orange = "#ffb171",
+        green = "#62e2cf";
+      for (let [s, rows] of [
+        ["track", data.tracks],
+        ["pulse", data.pulse],
+      ])
+        rows.forEach((v, i) => $(s).add(new Option(v.label, i)));
+      function line(x, y, a, b, c, w = 1) {
+        return (
+          '<line x1="' +
+          x +
+          '" y1="' +
+          y +
+          '" x2="' +
+          a +
+          '" y2="' +
+          b +
+          '" stroke="' +
+          c +
+          '" stroke-width="' +
+          w +
+          '"/>'
+        );
+      }
+      function text(x, y, msg, c, anchor = "middle") {
+        return (
+          '<text x="' +
+          x +
+          '" y="' +
+          y +
+          '" text-anchor="' +
+          anchor +
+          '" fill="' +
+          c +
+          '">' +
+          msg +
+          "</text>"
+        );
+      }
+      const fmt = (x) => Number(x.toPrecision(4)),
+        show = (x) => (x === 0 ? "0 s" : (x * 1e-44).toExponential(3) + " s");
+      function interp(x, z, y) {
+        let i = 1;
+        while (i < z.length - 1 && z[i] < x) i++;
+        return (
+          y[i - 1] + ((y[i] - y[i - 1]) * (x - z[i - 1])) / (z[i] - z[i - 1])
+        );
+      }
+      function graph(x, sets, title, unit, range) {
+        let ys = sets.flatMap((d) => d[0]),
+          lo = Math.min(...ys, 0),
+          hi = Math.max(...ys, 0),
+          X = (a) => 85 + ((a - x[0]) * 920) / (x.at(-1) - x[0]),
+          Y = (b) => 202 - (160 * (b - lo)) / (hi - lo),
+          ink = range ? "#c6dadd" : "#3f5960",
+          s = text(85, 21, title, ink, "start");
+        if (range)
+          s +=
+            '<rect x="' +
+            X(range[0]) +
+            '" width="' +
+            (X(range[1]) - X(range[0])) +
+            '" y="35" height="174" fill="#ffffff14"/>';
+        for (let v of new Set([hi, lo, 0, (lo + hi) / 2])) {
+          if (v !== 0 && Math.abs(v) < 0.09 * (hi - lo)) continue;
+          s +=
+            text(75, Y(v) + 5, fmt(v), ink, "end") +
+            line(
+              85,
+              Y(v),
+              1005,
+              Y(v),
+              v === 0 ? ink : range ? "#345260" : "#d5e0dc",
+            );
+        }
+        for (let i = 0; i < 5; i++) {
+          let p = x[0] + ((x.at(-1) - x[0]) * i) / 4;
+          s += text(X(p), 226, fmt(p), ink);
+        }
+        for (let [y, col] of sets) {
+          if (col) {
+            s +=
+              '<polyline stroke="' +
+              col +
+              '" fill="none" stroke-width="3" points="' +
+              x
+                .map((v, i) => X(v).toFixed(2) + "," + Y(y[i]).toFixed(2))
+                .join(" ") +
+              '"/>';
+            continue;
+          }
+          for (let i = 1; i < x.length; i++) {
+            let a = x[i - 1],
+              b = x[i],
+              v = y[i - 1],
+              w = y[i];
+            let seg = (a, v, b, w) =>
+              line(X(a), Y(v), X(b), Y(w), v + w < 0 ? green : orange, 3);
+            if (v * w < 0) {
+              let root = a + ((b - a) * v) / (v - w);
+              s += seg(a, v, root, 0) + seg(root, 0, b, w);
+            } else s += seg(a, v, b, w);
+          }
+        }
+        if (range)
+          for (let p of range) s += line(X(p), 35, X(p), 209, ink, 1.3);
+        return s + text(545, 251, unit, ink);
+      }
+      function draw() {
+        let r = data.tracks[+$("track").value],
+          x = r.z,
+          a = +$("a").value,
+          b = +$("b").value;
+        let delay = interp(b, x, r.time) - interp(a, x, r.time);
+        $("from").textContent = fmt(a) + " nm";
+        $("to").textContent = fmt(b) + " nm";
+        $("length").textContent = fmt(b - a) + " nm";
+        $("shift").textContent = show(delay);
+        $("shift").className = delay < 0 ? "green" : "orange";
+        $("net").textContent = show(r.net);
+        let per = r.label.startsWith("Periodic");
+        $("total").textContent = per
+          ? "Net delay per period"
+          : "Net delay including exterior";
+        $("profile").innerHTML = graph(
+          x,
+          [[r.N, null]],
+          "Axial null stress · J/m³",
+          "Position along ray · nm",
+          [a, b],
+        );
+        $("detail").textContent = per
+          ? "One repeating pitch has no openings. The local phase gain is smaller than the delay in the rest of the pitch."
+          : r.label.includes("Al")
+            ? "Aluminum removes the negative interval in these rippled guides. The full integral includes the leads beyond this plot."
+            : "The two models agree on a net delay and disagree on the size of the local advance. The full integral includes both exterior tails.";
+        $("best").disabled = r.lo === r.hi;
+      }
+      function choose(best) {
+        let r = data.tracks[+$("track").value],
+          x = r.z;
+        for (let id of ["a", "b"]) {
+          let s = $(id);
+          s.min = x[0];
+          s.max = x.at(-1);
+          s.step = "any";
+        }
+        let focus = best && r.hi > r.lo;
+        $("a").value = focus ? r.lo : x[0];
+        $("b").value = focus ? r.hi : x.at(-1);
+        draw();
+      }
+      $("a").oninput = () => {
+        if (+$("a").value > +$("b").value) $("b").value = $("a").value;
+        draw();
+      };
+      $("b").oninput = () => {
+        if (+$("b").value < +$("a").value) $("a").value = $("b").value;
+        draw();
+      };
+      $("track").onchange = $("best").onclick = () => choose(true);
+      $("whole").onclick = () => choose(false);
+      $("pulse").onchange = () => {
+        let p = data.pulse[+$("pulse").value];
+        $("lag").textContent =
+          "Peak delay of " + fmt(p.shift) + " femtoseconds";
+        $("wave").innerHTML = graph(
+          p.x,
+          [
+            [p.free, "#536483"],
+            [p.wall, "#b45119"],
+          ],
+          "Normalized intensity",
+          "Time relative to the vacuum flight time · fs",
+          null,
+        );
+      };
+      choose(true);
+      $("pulse").onchange();
+    </script>
+  </body>
+</html>

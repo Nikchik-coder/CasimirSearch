@@ -884,3 +884,81 @@ The fixed-axis ray is never twisted.
   uses 9 sidebands per side, 66 nodes per coordinate and cutoff 33.
   All production paths use real FP64 or complex numbers with two FP64
   components. Compare the finite and periodic definitions separately.
+## Light propagation
+
+[Results](../../../results/electromagnetic/light-01/README.md) ·
+[Assumptions and coefficients](../../../research/electromagnetic/LIGHT.md) ·
+[Interactive comparison](../../../results/electromagnetic/light-01/report.html)
+
+Regenerate the HTML locally from the committed tables with
+`.venv/bin/python scripts/campaigns/electromagnetic/light_report.py`.
+Reproduce the CPU work on a cluster checkout with the published
+`tunnels-01` archive and a clean run tree. The scripts use one BLAS
+thread per process and at most 12 processes per job. They need no GPU.
+Use a fresh base directory for a new run. All geometry and quadrature
+choices are deterministic. No random seed is needed.
+
+```bash
+set -eu
+py=.venv/bin/python
+em=scripts/campaigns/electromagnetic
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+export CUDA_VISIBLE_DEVICES=""
+base=runs/electromagnetic/light-replay-01
+mkdir -p "$base"
+run_light_cpu() (
+    ulimit -v 6291456
+    out="$base/light-$1-$2"
+    job="$em/controls/light_$1.py"
+    mkdir "$out"
+    {
+        git rev-parse HEAD
+        date -u
+        echo "$py -u $job $out"
+        "$py" -V
+        "$py" -c 'import numpy,scipy; print(numpy.__version__,scipy.__version__)'
+        rc=0
+        timeout -k 5s 900s "$py" -u "$job" "$out" > "$out/log" 2>&1 || rc=$?
+        echo "$rc" > "$out/exit"
+        date -u
+    } > "$out/manifest"
+    exit "$rc"
+)
+run_light_cpu pulse 01
+run_light_cpu rays 01
+run_light_cpu beam 01
+run_light_cpu pitch 01
+run_light_cpu check 02
+run_light_cpu open 01
+mkdir "$base/pack"
+"$py" "$em/pack_light.py" "$base/pack" "$base"
+cp "$base/light-open-01"/open.csv "$base/light-open-01"/open_traces.csv "$base/light-open-01"/open.json "$base/pack/"
+```
+
+* [Rays](controls/light_rays.py) reads the tunnel profiles and uses
+  exact cubic-segment integration. Positive signed times denote delays.
+  The clipped columns in screen.csv follow the same thermal subtraction
+  as tunnels-01. The body and endpoints restore the physical bath.
+* [Pitch](controls/light_pitch.py) uses a grid over pitch/clearance
+  2–8 in steps of 0.25 at eight amplitudes from 0.002 to 0.08. Each
+  amplitude then gets a bounded pitch search over 2–6 and three
+  sideband checks with analytic harmonic integrals. The best amplitude
+  is at the grid edge. [Open controls](controls/light_open.py) take the
+  selected pitch from that run. Surface grades 1 and 2 and volume
+  levels 2 and 3 follow the smooth-tunnel rules above.
+* [Beam](controls/light_beam.py) keeps 31 radii and compares nominal
+  5 and 3.5 nm volume steps. The first ten azimuthal modes contribute
+  to both transverse electric and magnetic correlations.
+* [Dipole transmission](controls/light_pulse.py) uses real dimensionless
+  frequencies 2.4–9.6 with step 0.075, two-point meridian quadrature,
+  target spacings 12 and 8 nm and 46 and 58 angular nodes. Repeat on
+  3–9 with step 0.15 and 5.5 nm panels at 72 nodes.
+  [Independent controls](controls/light_check.py) add 6.5 nm panels,
+  degree three, 80 angular nodes, plate and wavefront checks.
+  The common 41-point comparison uses the same subset of the two
+  denser spectra. The historical failed check-01 is optional for the
+  archive reader. Only check-02 contains the corrected tolerances.
+* [Pack](pack_light.py) compares envelope peaks on matched grids and
+  checks reciprocity, residuals, row counts and signed integrals.
+  Open data have a separate manifest. Review CSVs before publication.
+  Preserve the previous run under its original ID.

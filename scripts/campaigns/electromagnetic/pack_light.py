@@ -76,6 +76,9 @@ def pack(dest, base):
         ("check-02", {"higher": 164, "front": 951, "limits": 201}),
     ]:
         folder = base / ("light-" + tag)
+        if not files and not folder.exists():
+            # A fresh replay omits the historical failed quadrature attempt.
+            continue
         lines = (folder / "manifest").read_text().splitlines()
         status = int((folder / "exit").read_text())
         assert status == int(not files)

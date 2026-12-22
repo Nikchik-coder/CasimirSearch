@@ -5,12 +5,20 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Light propagation
 
-**light-01 from 068be73.** CPU light-pulse-01, light-rays-01,
-light-beam-01, light-pitch-01 and corrected light-check-02 complete.
-The light-check-01 cancellation failure is retained. The corrected
-Laplace residual is below 3e-15 and three plate controls match.
-Evidence a8fbb1e. Launching CPU light-open-01 to test the optimized
-121.59 nm pitch with finite openings, two materials and two formulations.
+**light-01 completed from 068be73.** [Measurements](results/electromagnetic/light-01/README.md) · [Interactive comparison](results/electromagnetic/light-01/report.html) · [Manifest](results/electromagnetic/light-01/manifest.json) · [Open checks](results/electromagnetic/light-01/open.json)
+
+A 121.59 nm ideal repeating pitch gave a local phase advance of
+5.90 × 10⁻⁴⁴ s and a net delay of 2.99 × 10⁻⁴⁴ s per period. Both
+finite models agree on a delay, with unresolved local magnitudes.
+All four classical pulse peaks arrived later than in free vacuum.
+No evidence for faster-than-light information transfer.
+
+CPU light-rays-01, light-beam-01, light-pitch-01, light-pulse-01,
+light-check-02 and light-open-01 completed. Preserve light-check-01
+for the relative quadrature tolerance failure. Portable data
+a8fbb1e and 196671a. No GPU launches. Next check the conditional
+phase ceiling independently and resolve the finite corrugations
+with a conforming mesh.
 
 ## Smooth tunnels
 
