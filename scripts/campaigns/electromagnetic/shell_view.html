@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CasimirSearch · Shape sensitivity</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1521;color:#eef6fa;margin:0 auto;padding:30px 22px 52px;font:15px/1.48 system-ui,sans-serif;max-width:1260px;font-variant-numeric:tabular-nums}
+header,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{color:#6edfcf;letter-spacing:1.6px;font-size:12px;font-weight:650}small,header span+span,p,th{color:#adbed0;letter-spacing:0}h1{font-size:clamp(28px,3vw,39px);line-height:1.18;letter-spacing:-1px;margin:12px 0 6px}
+h2{font-size:19px;margin:0 0 8px}p{margin:4px 0 14px;max-width:88ch}main{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin:22px 0 16px}
+section{min-width:0;background:#111f2f;border:1px solid #293e53;padding:20px;border-radius:12px}
+select,button{background:#1b3249;color:inherit;font:inherit;border:1px solid #476682;cursor:pointer;border-radius:6px;padding:6px 10px;font-size:14px;max-width:100%}button:hover,select:hover{border-color:#6edfcf}
+canvas{display:block;width:100%;height:390px;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;border-block:1px solid #28405a;margin:15px 0;padding:14px 0}
+#metrics b{display:block;font-size:21px;font-weight:560}
+#cost{font-size:29px;font-weight:600;color:#fadd91;margin:7px 0}
+small{font-size:13px}.gold{color:#fadd91}#key{display:inline-block;width:90px;height:7px;background:linear-gradient(90deg,#50ded0,#ffab54);border-radius:8px}#legend{margin-top:5px}
+.scroller{overflow-x:auto}table{width:100%;min-width:720px;border-collapse:collapse;font-size:14px}td,th{text-align:right;border-bottom:1px solid #2a4057;padding:8px 10px}th:first-child,td:first-child{text-align:left}
+label{cursor:pointer}input{accent-color:#70ddd2}#detail{min-height:44px}#disclaimer{margin-bottom:0}
+@media(max-width:850px){main{grid-template-columns:1fr}body{padding:18px 11px}section{padding:14px}canvas{height:310px}}
+</style>
+<header><span>CASIMIRSEARCH &nbsp; / &nbsp; ENCLOSURES</span><span>Ideal PEC · FP64 · Density in ℏc / L⁴</span></header>
+<h1>What happens when the wall moves outward?</h1>
+<p>For the 0.30 L cube, the uniform offset still leads. Every tested bump made the mean less negative. Compare one-sided costs or switch geometry to inspect the other targets and openings.</p>
+<main>
+<section>
+<div class="row"><select id="shape" aria-label="Enclosure and target"></select><label><input id="cut" type="checkbox"> Cutaway</label><button id="reset">Reset view</button></div>
+<canvas aria-label="Rotatable conducting enclosure and target. Select a colored site to inspect the sensitivity."></canvas>
+<small>Drag to rotate. The <span class="gold">gold wireframe</span> marks the target inside the conductor. Cutaway only changes the view.</small>
+<div id="legend"><small>Smaller cost &nbsp;<span id="key"></span>&nbsp; Larger cost · Click a site or use the selector.</small></div>
+</section>
+<section>
+<h2 id="title"></h2>
+<small id="meta"></small><div id="metrics"></div>
+<div id="map">
+<div class="row"><select id="site" aria-label="Sensitivity site"></select><select id="width" aria-label="Bump support"><option value="0.14">Wide · 30.7°</option><option value="0.07">Medium · 21.6°</option><option value="0.035">Narrow · 15.2°</option></select></div>
+<div id="cost"></div><p id="detail"></p>
+<small>Estimated change in mean per L of peak radial displacement. Each slope uses two amplitudes at one of six symmetry representatives. The 98 broad sites were also solved individually. Colors rescale with support width.</small>
+</div><p id="disclaimer"></p>
+</section>
+</main>
+<section style="margin-bottom:16px"><h2>One volume, two leaders</h2>
+<p>Choose a target to see its offset shell. At 0.027 L³, the sphere leads on energy density and the ellipsoid on the least mean null stress. The box and cube means are close enough for their order to change between methods.</p>
+<div class="scroller"><table><thead><tr><th>Target</th><th>Mean · dual</th><th>Mean · mesh</th><th>Least null · dual</th><th>Least null · mesh</th></tr></thead><tbody id="rank"></tbody></table></div></section>
+<section><h2>Do the challengers survive refinement?</h2>
+<p>Entries are challenger minus its own parent. Negative would favor the challenger. The matched mesh holds the expansion for triangle clearance fixed across the pair. The check uses dual sources for closed shells and a second current basis for openings.</p>
+<div class="scroller"><table><thead><tr><th>Challenger</th><th>Refitted mesh</th><th>Matched mesh</th><th>Check</th><th>Spread</th><th>Decision</th></tr></thead><tbody id="pairs"></tbody></table></div>
+<small>Spread is the range across matched refinements and checks. A is the closed 0.30 L case. B labels port diameters and C labels seam gaps. The handle and overlapping covers were separate pilots.</small>
+</section>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id), canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d')
+const shape=el('shape'),site=el('site'),width=el('width'),cut=el('cut'), num=(v,n=6)=>v.toFixed(n).replace('-','−')
+data.models.forEach((v,i)=>shape.add(new Option(v.title,i)))
+data.sites.forEach((v,i)=>site.add(new Option('Site '+String(i).padStart(2,'0')+' · '+v.orbit,i)))
+let yaw=-.66,pitch=.5,model,origin,hits=[],pan
+function view([x,y,z]){
+ const a=x*Math.cos(yaw)-y*Math.sin(yaw), b=x*Math.sin(yaw)+y*Math.cos(yaw)
+ return [a,-z*Math.cos(pitch)+b*Math.sin(pitch),-b*Math.cos(pitch)-z*Math.sin(pitch)]
+}
+function render(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,r=Math.min(devicePixelRatio,2)
+ canvas.width=w*r;canvas.height=h*r;ctx.scale(r,r)
+ const sc=.436*Math.min(w,h)/Math.max(...model.v.map(v=>Math.hypot(...v)))
+ const project=v=>{const [x,y,z]=view(v);return [w/2+x*sc,h/2+y*sc,z]}
+ const p=model.v.map(project)
+ const map=+shape.value===0
+ const costs=data.sites.map(s=>s['slope_'+width.value])
+ const lo=Math.min(...costs),hi=Math.max(...costs)
+ const color=(x,a)=>{const t=(x-lo)/(hi-lo);return 'rgba('+(80+175*t)+','+(222-51*t)+','+(208-124*t)+','+a+')'}
+ const path=ps=>{ctx.beginPath();ps.forEach(([x,y])=>ctx.lineTo(x,y));ctx.closePath()}
+ const faces=model.faces.map(f=>[f,f.reduce((a,i)=>a+p[i][2],0)/3]).sort((a,b)=>a[1]-b[1])
+ for(const [f,d] of faces){
+  if(cut.checked && d>0)continue
+  const tri=f.map(i=>p[i]);path(tri)
+  const l=Math.round(27+10*d+.012*(w/2-tri[0][0]))
+  ctx.fillStyle='hsl(199,40%,'+l+'%)';ctx.fill()
+  ctx.strokeStyle='#89bcd04d';ctx.lineWidth=.65;ctx.stroke()
+ }
+ ctx.strokeStyle='#ffda7c';ctx.lineWidth=1.55
+ function line(points){ctx.beginPath();points.map(project).forEach(([x,y])=>ctx.lineTo(x,y));ctx.stroke()}
+ const a=model.half
+ if(['ball','ellipsoid','cylinder'].includes(model.target)){
+  const cylinder=model.target==='cylinder'
+  for(let i=0;i<(cylinder?2:3);i++)line(Array.from({length:65},(_,j)=>{
+   const q=j*Math.PI/32, v=[Math.cos(q),Math.sin(q),0]
+   if(cylinder)v[2]=2*i-1
+   return a.map((k,r)=>k*v[cylinder?r:(r+i)%3])
+  }))
+  if(cylinder)for(let i=0;i<4;i++)line([-1,1].map(s=>[a[0]*Math.cos(i*Math.PI/2),a[1]*Math.sin(i*Math.PI/2),s*a[2]]))
+ }else for(let i=0;i<3;i++)for(let j of [-1,1])for(let k of [-1,1])line([-1,1].map(t=>a.map((v,r)=>v*[t,j,k][(r+i)%3])))
+ hits=[]
+ if(!map)return
+ for(let i of [...data.sites.keys()].filter(i=>i!==+site.value).concat(+site.value)){
+  const s=data.sites[i], [x,y,d]=project([s.x,s.y,s.z]),sel=i===+site.value
+  if(cut.checked?d>0:d<0)continue
+  ctx.beginPath();ctx.arc(x,y,sel?9:5.7,0,Math.PI*2);ctx.fillStyle=color(costs[i],1);ctx.fill();ctx.strokeStyle=sel?'white':'#17263c';ctx.lineWidth=sel?3:1.2;ctx.stroke()
+  hits.push([x,y,i])
+  if(sel){ctx.fillStyle='white';ctx.font='bold 14px system-ui';ctx.fillText(''+i,x+13,y+4)}
+ }
+}
+function refresh(){
+ model=data.models[+shape.value]
+ const map=+shape.value===0
+ el('title').textContent=model.title;el('meta').textContent=model.method+' · '+num(model.area,4)+' L² · '+model.components+' connected component'+(model.components>1?'s':'')
+ el('metrics').innerHTML=[['Mean density',model.mean],['Least mean null',model.min_mean_null],['Electric',model.electric],['Magnetic',model.magnetic]].map(([k,v])=>'<div><small>'+k+'</small><b>'+num(v)+'</b></div>').join('')
+ el('map').hidden=el('legend').hidden=!map
+ const s=data.sites[+site.value],k=width.value
+ el('cost').textContent='+'+num(s['slope_'+k],5)+' per L'
+ el('detail').textContent='Mesh '+num(s['mesh_'+k],5)+' · Dual '+num(s['dual_'+k],5)+' · Spread '+num(s['spread_'+k],5)+'  /  Site ('+[s.x,s.y,s.z].map(x=>num(x,3)).join(', ')+') L'
+ el('disclaimer').textContent=map?'The n = 18 source estimate is shown for paired comparisons. Refining to n = 22 gives −0.470915.':(model.method==='Dual sources'?'The mean uses the analytic surface. The display shows the clearance-corrected triangular approximation. Changing the target changes the objective.':'The mean uses the displayed triangular mesh. Small differences from the closed shell are sensitive to discretization.')
+ render()
+}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);origin=[e.clientX,e.clientY];pan=[yaw,pitch]}
+canvas.onpointermove=e=>{if(!pan)return;yaw=pan[0]+(e.clientX-origin[0])*.009;pitch=pan[1]+(e.clientY-origin[1])*.009;render()}
+canvas.onpointerup=e=>{
+ if(pan&&Math.hypot(e.clientX-origin[0],e.clientY-origin[1])<5){
+  const pt=hits.find(([x,y])=>Math.hypot(e.offsetX-x,e.offsetY-y)<11)
+  if(pt){site.value=pt[2];refresh()}
+ }
+ pan=null
+}
+canvas.onpointercancel=()=>pan=null
+for(let item of [shape,width,site,cut])item.onchange=refresh
+el('reset').onclick=()=>{yaw=-.66;pitch=.5;cut.checked=false;refresh()}
+const models=[4,1,2,3,0,5]
+el('rank').innerHTML=data.ranking.map((r,i)=>'<tr><td><button data-index="'+models[i]+'">'+data.models[models[i]].title.split(' ·')[0]+'</button></td>'+['mean','mesh_mean','min_mean_null','mesh_min_mean_null'].map(key=>'<td>'+num(r[key])+'</td>').join('')+'</tr>').join('')
+el('rank').onclick=e=>{if(e.target.dataset.index!==undefined){shape.value=e.target.dataset.index;refresh();canvas.parentElement.scrollIntoView({block:'center'})}}
+site.onchange=()=>{
+ const {x,y,z}=data.sites[+site.value], f=cut.checked?-1:1
+ yaw=Math.atan2(-f*x,-f*y);pitch=Math.atan2(-f*z,Math.hypot(x,y));refresh()
+}
+el('pairs').innerHTML=data.comparisons.map(r=>'<tr><td>'+r.challenger+'</td>'+['mesh18','matched18','check','spread'].map(k=>'<td>'+num(r[k])+'</td>').join('')+'<td>'+r.decision+'</td></tr>').join('')
+site.value='2';refresh();window.onresize=render
+</script>
+</html>

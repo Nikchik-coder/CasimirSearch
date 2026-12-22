@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="475" viewBox="0 0 960 475" role="img">
+<title>Cost of a localized outward displacement</title><desc>ΔU / peak displacement in ℏc / L⁵, at n = 18. Cap angle measures angular support from its center.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<g fill="#172d43" font-family="DejaVu Sans, sans-serif" font-size="16"><text x="30" y="39" font-size="23" font-weight="bold">Cost of a localized outward displacement</text><text x="30" y="69">ΔU / peak displacement in ℏc / L⁵, at n = 18. Cap angle measures angular support from its center.</text>
+<text x="175" y="108" font-weight="bold">30.7° cap</text>
+<path d="M175 124v254" stroke="#c3cdd5"/><text x="175" y="403" text-anchor="middle">0.00</text>
+<path d="M283.4 124v254" stroke="#c3cdd5"/><text x="283.4" y="403" text-anchor="middle">0.04</text>
+<path d="M391.8 124v254" stroke="#c3cdd5"/><text x="391.8" y="403" text-anchor="middle">0.08</text>
+<text x="23" y="149">Face center</text>
+<path d="M175 144h122.1796404515564" stroke="#c1dfdf" stroke-width="8"/><rect x="297.3671225633815" y="145" width="8" height="8" fill="#b3471b"/><circle cx="297.1796404515564" cy="140" r="5" fill="#087e82"/>
+<text x="23" y="192">Face flank</text>
+<path d="M175 187h187.03205968438272" stroke="#c1dfdf" stroke-width="8"/><rect x="355.6869036633072" y="188" width="8" height="8" fill="#b3471b"/><circle cx="362.0320596843827" cy="183" r="5" fill="#087e82"/>
+<text x="23" y="235">Edge center</text>
+<path d="M175 230h202.27578964697767" stroke="#c1dfdf" stroke-width="8"/><rect x="369.6953274199593" y="231" width="8" height="8" fill="#b3471b"/><circle cx="377.27578964697767" cy="226" r="5" fill="#087e82"/>
+<text x="23" y="278">Face diagonal</text>
+<path d="M175 273h177.34745220584728" stroke="#c1dfdf" stroke-width="8"/><rect x="346.9856560462031" y="274" width="8" height="8" fill="#b3471b"/><circle cx="352.3474522058473" cy="269" r="5" fill="#087e82"/>
+<text x="23" y="321">Near corner</text>
+<path d="M175 316h178.48226977656032" stroke="#c1dfdf" stroke-width="8"/><rect x="348.1096416530811" y="317" width="8" height="8" fill="#b3471b"/><circle cx="353.4822697765603" cy="312" r="5" fill="#087e82"/>
+<text x="23" y="364">Corner</text>
+<path d="M175 359h163.85568444801493" stroke="#c1dfdf" stroke-width="8"/><rect x="334.19923230413167" y="360" width="8" height="8" fill="#b3471b"/><circle cx="338.8556844480149" cy="355" r="5" fill="#087e82"/>
+<text x="436" y="108" font-weight="bold">21.6° cap</text>
+<path d="M436 124v254" stroke="#c3cdd5"/><text x="436" y="403" text-anchor="middle">0.00</text>
+<path d="M544.4 124v254" stroke="#c3cdd5"/><text x="544.4" y="403" text-anchor="middle">0.04</text>
+<path d="M652.8 124v254" stroke="#c3cdd5"/><text x="652.8" y="403" text-anchor="middle">0.08</text>
+<path d="M436 144h48.57293933404151" stroke="#c1dfdf" stroke-width="8"/><rect x="484.1335028510905" y="145" width="8" height="8" fill="#b3471b"/><circle cx="484.5729393340415" cy="140" r="5" fill="#087e82"/>
+<path d="M436 187h97.91081520317914" stroke="#c1dfdf" stroke-width="8"/><rect x="528.4067471207999" y="188" width="8" height="8" fill="#b3471b"/><circle cx="533.9108152031791" cy="183" r="5" fill="#087e82"/>
+<path d="M436 230h104.29967631237002" stroke="#c1dfdf" stroke-width="8"/><rect x="533.5954854909409" y="231" width="8" height="8" fill="#b3471b"/><circle cx="540.29967631237" cy="226" r="5" fill="#087e82"/>
+<path d="M436 273h88.1550966050952" stroke="#c1dfdf" stroke-width="8"/><rect x="519.5210303312932" y="274" width="8" height="8" fill="#b3471b"/><circle cx="524.1550966050952" cy="269" r="5" fill="#087e82"/>
+<path d="M436 316h87.96709736402181" stroke="#c1dfdf" stroke-width="8"/><rect x="519.7201987887073" y="317" width="8" height="8" fill="#b3471b"/><circle cx="523.9670973640218" cy="312" r="5" fill="#087e82"/>
+<path d="M436 359h79.75006187602492" stroke="#c1dfdf" stroke-width="8"/><rect x="511.1803986381061" y="360" width="8" height="8" fill="#b3471b"/><circle cx="515.7500618760249" cy="355" r="5" fill="#087e82"/>
+<text x="697" y="108" font-weight="bold">15.2° cap</text>
+<path d="M697 124v254" stroke="#c3cdd5"/><text x="697" y="403" text-anchor="middle">0.00</text>
+<path d="M805.4 124v254" stroke="#c3cdd5"/><text x="805.4" y="403" text-anchor="middle">0.04</text>
+<path d="M913.8 124v254" stroke="#c3cdd5"/><text x="913.8" y="403" text-anchor="middle">0.08</text>
+<path d="M697 144h22.330498866969492" stroke="#c1dfdf" stroke-width="8"/><rect x="716.8676187164117" y="145" width="8" height="8" fill="#b3471b"/><circle cx="719.3304988669695" cy="140" r="5" fill="#087e82"/>
+<path d="M697 187h50.47837503812036" stroke="#c1dfdf" stroke-width="8"/><rect x="742.6528913661924" y="188" width="8" height="8" fill="#b3471b"/><circle cx="747.4783750381204" cy="183" r="5" fill="#087e82"/>
+<path d="M697 230h53.00013126293004" stroke="#c1dfdf" stroke-width="8"/><rect x="743.8610545772221" y="231" width="8" height="8" fill="#b3471b"/><circle cx="750.00013126293" cy="226" r="5" fill="#087e82"/>
+<path d="M697 273h43.594995774364406" stroke="#c1dfdf" stroke-width="8"/><rect x="736.3915554411685" y="274" width="8" height="8" fill="#b3471b"/><circle cx="740.5949957743644" cy="269" r="5" fill="#087e82"/>
+<path d="M697 316h43.2013264904258" stroke="#c1dfdf" stroke-width="8"/><rect x="736.3888049681536" y="317" width="8" height="8" fill="#b3471b"/><circle cx="740.2013264904258" cy="312" r="5" fill="#087e82"/>
+<path d="M697 359h39.199564289128034" stroke="#c1dfdf" stroke-width="8"/><rect x="731.9188862666199" y="360" width="8" height="8" fill="#b3471b"/><circle cx="736.199564289128" cy="355" r="5" fill="#087e82"/>
+<circle cx="32" cy="446" r="5" fill="#087e82"/><text x="45" y="451">Dual sources</text><rect x="206" y="442" width="8" height="8" fill="#b3471b"/><text x="227" y="451">Panel currents</text><text x="456" y="451">Positive values mean weaker negative density.</text></g></svg>

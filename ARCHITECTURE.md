@@ -8,6 +8,9 @@ says which observables have numerical support.
 
 | Responsibility | Code | Contract |
 | --- | --- | --- |
+| Certify clearance | [Charts](src/casimir_search/em/shell.py), [radial shapes](src/casimir_search/em/radial.py), [supports and cubature](src/casimir_search/em/targets.py), [topology probes](src/casimir_search/em/handles.py) | Build geometry without the field backend. Enforce triangle separation and topology. Preserve physical cuts under common-scale comparisons. |
+| Evaluate closed cavities | [Sources](src/casimir_search/em/sources.py), [spectral relaxation](src/casimir_search/em/envelope.py) | Match tangential PEC data inside a closed boundary. Pass weighted probe Gram matrices to a separate observer. Preserve signed tensor and spectral normalization. |
+| Compare shell searches | [Experiments](scripts/campaigns/electromagnetic/shell_free.py), [field adapter](scripts/campaigns/electromagnetic/shell_field.py), [archive tests](tests/test_shell_archive.py) | Keep separate classes and targets. Compare gains at identical resolution and clearance correction. Audit geometry keys, probe weights and tensors. |
 | Measure irreducible orders | [Subset inversion](src/casimir_search/em/manybody.py) | Require every nonempty mask, subtract on the mean tensor and preserve the original grid. |
 | Build enclosures | [Geometry checks](src/casimir_search/em/enclosure.py), [counts](src/casimir_search/em/counts.py), [six walls](src/casimir_search/em/walls.py) | Generate physical meshes separately from scoring. Certify full-facet clearance, gaps and allocated area. |
 | Solve volume Maxwell equations | [Yee lattice](src/casimir_search/em/yee.py), [tests](tests/test_yee.py) | Consume rectangles and independent quadrature, return static stress in the same units. Keep the lattice fixed across subsets. |

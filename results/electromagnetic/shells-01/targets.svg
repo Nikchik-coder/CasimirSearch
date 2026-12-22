@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="518" viewBox="0 0 960 518" role="img">
+<title>Mean density inside the uniform offset  ·  ℏc / L⁴</title><desc>Green bars compare equal volumes of 0.027 L³. Every target has 0.35 L minimum clearance.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<g fill="#172d43" font-family="DejaVu Sans, sans-serif" font-size="16"><text x="30" y="39" font-size="23" font-weight="bold">Mean density inside the uniform offset  ·  ℏc / L⁴</text><text x="30" y="69">Green bars compare equal volumes of 0.027 L³. Every target has 0.35 L minimum clearance.</text>
+<text x="30" y="121">Sphere</text><rect x="182" y="104" width="608.409" height="22" fill="#087e82"/><path d="M787.504 101v28" stroke="#181826" stroke-width="2"/><text x="816" y="121">−0.563341</text>
+<text x="30" y="159">Ellipsoid</text><rect x="182" y="142" width="590.473" height="22" fill="#087e82"/><path d="M766.017 139v28" stroke="#181826" stroke-width="2"/><text x="816" y="159">−0.546734</text>
+<text x="30" y="197">Cylinder</text><rect x="182" y="180" width="547.809" height="22" fill="#087e82"/><path d="M724.201 177v28" stroke="#181826" stroke-width="2"/><text x="816" y="197">−0.507230</text>
+<text x="30" y="235">Box 2×1×1</text><rect x="182" y="218" width="511.596" height="22" fill="#087e82"/><path d="M687.524 215v28" stroke="#181826" stroke-width="2"/><text x="816" y="235">−0.473700</text>
+<text x="30" y="273">Cube 0.30</text><rect x="182" y="256" width="508.418" height="22" fill="#087e82"/><path d="M686.896 253v28" stroke="#181826" stroke-width="2"/><text x="816" y="273">−0.470757</text>
+<text x="30" y="311">Box 2×2×1</text><rect x="182" y="294" width="504.981" height="22" fill="#087e82"/><path d="M680.965 291v28" stroke="#181826" stroke-width="2"/><text x="816" y="311">−0.467575</text>
+<text x="30" y="369">Cube 0.45</text><rect x="182" y="352" width="304.172" height="22" fill="#3661a0"/><path d="M483.165 349v28" stroke="#181826" stroke-width="2"/><text x="816" y="369">−0.281641</text>
+<text x="30" y="407">Cube 0.60</text><rect x="182" y="390" width="201.566" height="22" fill="#3661a0"/><path d="M380.274 387v28" stroke="#181826" stroke-width="2"/><text x="816" y="407">−0.186636</text>
+<text x="30" y="445">Cube 0.90</text><rect x="182" y="428" width="106.507" height="22" fill="#3661a0"/><path d="M285.828 425v28" stroke="#181826" stroke-width="2"/><text x="816" y="445">−0.098618</text>
+<path d="M30 335h895" stroke="#c3cdd5"/><text x="30" y="493">Blue bars vary cube volume. Black ticks show the independently solved, clearance-corrected mesh.</text></g></svg>

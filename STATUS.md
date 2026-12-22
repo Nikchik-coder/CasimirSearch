@@ -5,12 +5,22 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Clearance-matched shells
 
-Runs `controls-01` through `targets-01` passed field replay. Preserve
-the failed electric dipole control, early port artifact and reversals
-between mesh and source rankings. All nine targets favored their offsets
-in high-accuracy source comparisons. Run `bridges-01` tests matched
-meshes and the operator relaxation. Next `local-01` narrows the cap
-support and increases the collocation resolution through n=22.
+[Report](results/electromagnetic/shells-01/README.md) · [Interactive map](results/electromagnetic/shells-01/report.html) · [Operator comparison](research/electromagnetic/ENCLOSURES.md)
+
+Completed `controls-01` and `limits-01` on CPU. All nine two-GPU runs from
+`shells-01` through `local-01` passed field replay, covering 2,816 solves
+and 0.580 GPU-hours. No jobs remain. At fixed 0.30 L cube, the uniform
+offset is still the leader at approximately −0.471. The n=22 source estimate
+is −0.470915. The n=18 mesh gives −0.467496. No challenger survived
+paired checks in `bridges-01`. One 0.10 L seam comparison is unresolved.
+Keep the failed electric dipole control and the 0.01 L seam diagnostic.
+
+`check-01` and `local-01` found a positive cost for every sampled outward
+bump. `free-01` and `targets-01` screened 1,512 proposals. At equal
+volume, sphere leads on mean energy and ellipsoid on null violation.
+The estimated operator floor near −1.66 leaves substantial room. Next
+check the shape derivative directly and constrain the relaxed operator
+across frequencies. Global optimality remains open.
 
 ## Phase 6
 

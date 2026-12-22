@@ -4,6 +4,8 @@
 theory. [Project status](STATUS.md) · [Repository map](MAP.md) · [Architecture](ARCHITECTURE.md) ·
 [Electromagnetic study](research/electromagnetic/STATUS.md) · [Scalar study](research/shapes_3d/STATUS.md)
 
+[Enclosure results](results/electromagnetic/shells-01/README.md) · [3D sensitivity map](results/electromagnetic/shells-01/report.html) · [Maxwell comparison argument](research/electromagnetic/ENCLOSURES.md)
+
 [Six-wall results and seam checks](results/electromagnetic/mechanism-01/README.md) · [Explore interaction orders](results/electromagnetic/mechanism-01/report.html)
 
 ## Research objective
@@ -56,6 +58,29 @@ null stress alone establishes neither negative $T_{00}$ nor a mechanism for
 faster-than-light travel.
 
 ## Electromagnetic simulation
+
+### Clearance-matched enclosures
+
+**The uniform offset remains the best supported enclosure for the 0.30 L cube.**
+Its estimated mean is −0.471 ℏc/L⁴ with 0.35 L clearance and area 4.0586 L².
+Across nine target geometries, the shortlisted deformations produced no verified
+gain. All 98 sampled outward displacements weakened the mean. This gives
+numerical evidence for a design rule. Global optimality remains open.
+
+At fixed volume 0.027 L³, a spherical target surrounded by its offset sphere
+had the most negative mean (−0.56334). An ellipsoidal target had the
+strongest least mean null contraction (−0.90394). These are different
+objectives. [Full results](results/electromagnetic/shells-01/README.md) ·
+[Matched uncertainty](results/electromagnetic/shells-01/paired.csv) ·
+[Open the interactive map locally](scripts/campaigns/electromagnetic/README.md#clearance-matched-shells)
+
+### Phase 6 · Fixed area and six-wall interactions
+
+[Six-wall results](results/electromagnetic/mechanism-01/README.md) ·
+[Explorer](results/electromagnetic/mechanism-01/report.html)
+
+Earlier work held area at 18 L². The new clearance series treats it as an
+upper bound. Rankings stay separate across these constraints.
 
 ### Phase 5 · More than two boundaries
 

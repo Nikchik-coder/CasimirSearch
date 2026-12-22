@@ -444,3 +444,52 @@ to regenerate the paired envelopes and offline comparison.
 "$py" "$em/phase6_analysis.py" results/electromagnetic/mechanism-01
 "$py" "$em/view_many_body.py"
 ```
+
+## Clearance-matched shells
+
+[Results](../../../results/electromagnetic/shells-01/README.md) · [Derivation](../../../research/electromagnetic/ENCLOSURES.md)
+
+Rebuild the offline map, vector figures and comparisons from the archived data with no solver calls.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+em=scripts/campaigns/electromagnetic
+.venv/bin/python "$em/shell_report.py"
+google-chrome results/electromagnetic/shells-01/report.html
+```
+
+For raw reproduction use the source revision, exact command and seeds in each run's manifest. Use an isolated clean checkout with empty run directories for an exact historical replay. The completed campaigns on the shared node should stay intact. The launch order was `shells`, `shell_sources`, `shell_cuts`, `shell_verify`, `shell_check`, `shell_free`, `shell_targets`, `shell_bridges`, `shell_local`. The bridge study reads the completed `free-01` and `targets-01` inputs. The launcher checks both cards, reserves a 24 GiB CuPy pool per worker, uses one thread per process and retains checkpoints after each pair of evaluations. All retries share a deadline. Use a fresh run ID for a changed study.
+
+The two CPU references use one thread each. The commands below illustrate the raw layout from a fresh project root on a compute node. The exact revisions are in [controls-01.json](../../../results/electromagnetic/shells-01/controls-01.json) and [limits-01.json](../../../results/electromagnetic/shells-01/limits-01.json). The first script writes radial.csv in its working directory.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+py="$PWD/.venv/bin/python"
+em="$PWD/scripts/campaigns/electromagnetic"
+root="$PWD/runs/electromagnetic"
+mkdir -p "$root"
+for name in controls limits; do
+    folder="$root/$name-01"
+    mkdir "$folder" || exit 1
+    git rev-parse HEAD > "$folder/revision"
+    (cd "$folder" && "$py" "$em/controls/$name.py" > "$name.csv")
+    echo $? > "$folder/status"
+done
+```
+
+After the CPU and GPU jobs, use the reporting revision to audit without calling the solvers.
+
+```bash
+.venv/bin/python scripts/campaigns/electromagnetic/pack_shells.py runs/electromagnetic runs/electromagnetic/portable-shells
+```
+
+Each manifest maps names and labels to exact geometry and quadrature inputs. Keys hash the original dictionaries including the defaults at that revision. Scores include the ten independent tensor components, electric and magnetic parts, axial and least mean null stress, minimum and maximum interior samples, negative fraction, spatial standard deviation and separate zero-weight diagnostic points. For curved targets the last three diagnostics are intercepts on x, y and z. The labels face, edge and corner apply to boxes. A zero face count indicates direct analytic collocation. Area on a freeform analytic surface uses numerical solid-angle integration. Clearance for those surfaces and the convex-target panel certificates gives a lower bound. Geometric data in each selected NPZ have coordinates p, normalized weights w, full tensor t, energy components e and m, and ordered triangle vertices for mesh solves. The frequency table already includes quadrature weights.
+
+To reconstruct the winning faceted geometry at the archived mesh resolution, run this from the repository root.
+
+```python
+from casimir_search.em.shell import Shell, build
+
+walls, certificate = build(Shell(0.15), 18)
+triangles = walls[0].triangles
+```
