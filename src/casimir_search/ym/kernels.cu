@@ -188,3 +188,28 @@ K loops(int n,const M* u,const int* nb,int time,int R,int T,double* w){
         w[k]=trace(a);
     }
 }
+// Fold charge reflection, both transverse axes and all hypercubic orientations.
+// Six channels per shell: W, W Htt, W Hzz, W Hrr, W Hphi, unweighted Haa/4.
+K profile(int n,const double* h,const double* w,const int* nb,int count,double* out){
+    EACH(n){
+        int bin=k%count,x=k/count;
+        bool axial=bin>count/2;
+        int offset=axial?bin-count/2:bin;
+        double v[6]={};
+        for(int t=0;t<4;t++)for(int j=0;j<3;j++){
+            int z=(t+1+j)%4;
+            double a=w[(t*n/count+x)*3+j];
+            for(int r=0;r<4;r++)if(r!=t && r!=z){
+                int b=6-r-t-z;
+                for(int sign=0;sign<=4;sign+=4){
+                    int y=x;
+                    for(int l=0;l<offset;l++)y=shift(nb,y,sign+(axial?z:r));
+                    v[0]+=a;v[1]+=a*h[y*10+t];v[2]+=a*h[y*10+z];
+                    v[3]+=a*h[y*10+r];v[4]+=a*h[y*10+b];
+                    v[5]+=h[y*10+t];
+                }
+            }
+        }
+        for(int i=0;i<6;i++)out[k*6+i]=v[i]/48.;
+    }
+}
