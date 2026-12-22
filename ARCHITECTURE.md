@@ -8,6 +8,10 @@ says which observables have numerical support.
 
 | Responsibility | Code | Contract |
 | --- | --- | --- |
+| Measure irreducible orders | [Subset inversion](src/casimir_search/em/manybody.py) | Require every nonempty mask, subtract on the mean tensor and preserve the original grid. |
+| Build enclosures | [Geometry checks](src/casimir_search/em/enclosure.py), [counts](src/casimir_search/em/counts.py), [six walls](src/casimir_search/em/walls.py) | Generate physical meshes separately from scoring. Certify full-facet clearance, gaps and allocated area. |
+| Solve volume Maxwell equations | [Yee lattice](src/casimir_search/em/yee.py), [tests](tests/test_yee.py) | Consume rectangles and independent quadrature, return static stress in the same units. Keep the lattice fixed across subsets. |
+| Audit campaign data | [Replay](scripts/campaigns/electromagnetic/pack_enclosures.py), [paired analysis](scripts/campaigns/electromagnetic/phase6_analysis.py) | Replay selection against saved values. Reject missing or unused solves and report empirical ranges within each method. |
 | Represent surfaces | [Mesh](src/casimir_search/em/mesh.py) | One immutable triangle array per rigid body. STL import and parametric control nets share this interface. |
 | Discretize currents | [Basis](src/casimir_search/em/basis.py) | Quadrature nodes, weighted current and divergence matrices, body partitions. |
 | Evaluate fields | [Green functions](src/casimir_search/em/green.py) | Vacuum surface kernel and dipole couplings. The panel correction assumes three nodes per triangle. |

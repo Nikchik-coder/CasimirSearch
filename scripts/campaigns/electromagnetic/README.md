@@ -375,3 +375,72 @@ Run `.venv/bin/python scripts/campaigns/electromagnetic/view_topology.py`
 to rebuild the offline HTML from the portable tables. The viewer
 uses 24-cell previews of curved boundaries and shows planar faces
 as single quadrilaterals. Its rankings use the full saved calculations.
+
+## Phase 6 many-body and volume runs
+
+[Measurement protocol](../../../research/electromagnetic/MANY_BODY.md)
+covers the subtraction, controls and parameterization. Start in a clean,
+synchronized checkout and complete the resource checks first. The original
+run used two H100s, FP64 and one BLAS thread per worker. The limits below
+are per-run safety ceilings. The entire series shared a separate budget
+of 60 active minutes per card. Run sequentially, monitor the remaining
+allocation and lower individual ceilings when necessary. These instructions
+do not start a job.
+
+Set `em=scripts/campaigns/electromagnetic`, `base=runs/electromagnetic`,
+`py=.venv/bin/python` and set `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS`
+and `OMP_NUM_THREADS` to 1. The CPU image calculation used a separate
+directory, four workers, one thread and a 6 GiB address-space cap per
+worker. Preserve the command, source revision, logs and exit status.
+
+```bash
+mkdir "$base/closed-01"
+(ulimit -v 6291456
+ export CUDA_VISIBLE_DEVICES=""
+ git rev-parse HEAD
+ timeout 300 "$py" "$em/closed_control.py" "$base/closed-01/closed.csv"
+ echo $? > "$base/closed-01/result.exit"
+) > "$base/closed-01/study.log" 2>&1
+```
+
+With a fresh allocation, on idle devices 0 and 1, use
+`CUDA_VISIBLE_DEVICES=0,1 bash "$em/topology.sh" RUN SCRIPT SECONDS`.
+The original order and revision for each invocation are below. Keep the
+box run in the same parent directory as its follow-ups. For reproduction
+use a fresh checkout with fresh run directories. The two follow-ups read
+the completed `box-01/study.json`.
+
+| Run | Script | Seconds | Revision | Portable subdirectory |
+| --- | --- | ---: | --- | --- |
+| mechanism-01 | mechanism | 1100 | 639b731 | . |
+| scaling-01 | scaling | 825 | c9c7879 | scaling |
+| box-01 | optimize_box | 1400 | 9b49d8d | box |
+| yee-01 | yee_study | 720 | 8885834 | volume |
+| yee-orders-01 | yee_orders | 560 | 8885834 | orders |
+| edges-01 | edge_check | 610 | c46af08 | edges |
+| finalists-01 | yee_finalists | 480 | 38f7288 | finalists |
+| focus-01 | yee_focus | 480 | 38f7288 | focus |
+
+Every run calibrates both cards against CPU before production, records
+device memory once per second and appends the two worker results to a
+durable cache. A failed stage may retry within its original deadline on the
+same revision. Do not restart a successful run. Both volume and surface
+sets can be audited without importing CUDA. Use the current exporter,
+including its completeness check for cache hits, and a fresh destination.
+
+```bash
+out="$base/portable-phase6"
+"$py" "$em/pack_enclosures.py" "$base/mechanism-01" "$out" --closed "$base/closed-01"
+for pair in scaling-01:scaling box-01:box yee-01:volume yee-orders-01:orders edges-01:edges finalists-01:finalists focus-01:focus
+do
+    "$py" "$em/pack_enclosures.py" "$base/${pair%:*}" "$out/${pair#*:}" || exit 1
+done
+```
+
+Once reviewed and synchronized through Git, use the public tables alone
+to regenerate the paired envelopes and offline comparison.
+
+```bash
+"$py" "$em/phase6_analysis.py" results/electromagnetic/mechanism-01
+"$py" "$em/view_many_body.py"
+```

@@ -3,22 +3,21 @@
 Updated 2026-12-22. [Research objective and formulation](README.md) ·
 [Repository map](MAP.md) · [3D study log](research/shapes_3d/STATUS.md)
 
+## Clearance-matched shells
+
+Run `controls-01` will recompute the kit references. First field test
+is the uniformly offset shell followed by both endpoints. Area ≤ 18 L².
+
 ## Phase 6
 
-`mechanism-01` finished 221 distinct solves. The pair term ranges
-from −0.16872 to −0.16765. Higher orders together oppose it on all
-three meshes. `closed-01` finished the CPU reference. `scaling-01`
-finished 78 designs on two grids. Six to twenty faces gave similar
-results in the close channel. The flat pair led with a common floor
-of one. Run `box-01` finished 855 distinct solves. Its density
-and null-stress winners differ. Run `yee-01` checked seven gaps
-and a welded reference using a volume grid. The two solvers agree on
-the trend but disagree at small gaps. Run `yee-orders-01` reproduced the
-positive higher-order sum with 126 volume solves. Run `edges-01`
-checks removal of the extra caps. After these controls run the
-finalists and change edge spacing independently of the bulk pitch.
-The first volume archive replay counted pending requests instead of
-cache hits. Repeat the export with the corrected completeness check.
+[Report](results/electromagnetic/mechanism-01/README.md) · [Explorer](results/electromagnetic/mechanism-01/report.html)
+
+All eight GPU runs through `focus-01` and CPU run `closed-01` finished.
+The archive passed replay after fixing cache-hit accounting. Adjacent pairs
+dominate. Higher orders offset 11–13% of the pair magnitude. Count gains
+beyond six are unresolved. Keep the 0.01 seam diagnostic. Comparing
+−0.18827 against −0.19874 shows residual disagreement after edge refinement.
+The 18 L² equality series is complete.
 
 ## Phase 5
 

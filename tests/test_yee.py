@@ -99,3 +99,46 @@ class MaxwellTests(unittest.TestCase):
         xyz = list(grid(faces, 18, 8, edge=0.003))
         self.assertTrue(all(np.all(np.diff(x) > 0) for x in xyz))
         self.assertGreater(np.sum((xyz[2] > 0.49) & (xyz[2] < 0.5)), 0)
+
+    def test_tilt_gradient_and_symmetry(self):
+        from casimir_search.em.tangent import tangent_rows
+        from casimir_search.em.yee import volume
+
+        axes = [
+            np.array([-2.0, -0.61, -0.50, 0.7]),
+            np.array([-2.0, -0.5, -0.05, 0.5]),
+            np.array([-2.0, -0.4, 0.1, 0.4]),
+        ]
+        rng = np.random.default_rng(16)
+        potential = rng.normal(size=(2, 3, 3))
+        data = []
+        # Edge gradients as normalized Yee field coefficients.
+        widths = [np.diff(np.r_[x, x[0] + 4]) for x in axes]
+        dual = [(w + np.roll(w, 1)) / 2 for w in widths]
+        for x in range(2):
+            for d in (1, 2):
+                block = np.diff(potential[x], axis=d - 1)
+                for i, j in np.ndindex(block.shape):
+                    f = dual[0][x + 1] * (dual[2][j + 1] if d == 1 else dual[1][i + 1])
+                    data.append(
+                        block[i, j] * np.sqrt(f / widths[d][1 + (i if d == 1 else j)])
+                    )
+        for i, j in np.ndindex(3, 3):
+            data.append(
+                (potential[1, i, j] - potential[0, i, j])
+                * np.sqrt(dual[1][i + 1] * dual[2][j + 1] / widths[0][1])
+            )
+        for rev in (False, True):
+            t = np.array([0.0, 0.45, 1.0])[:, None]
+            if rev:
+                t = 1 - t
+            trace = potential[0] * (1 - t) + potential[1] * t
+            expected = np.r_[
+                np.diff(trace, axis=0).ravel(), np.diff(trace, axis=1).ravel()
+            ]
+            op = tangent_rows(axes, 4, (1, 1, 1), (2, 3, 3), rev)
+            np.testing.assert_allclose(op @ data, expected, atol=1e-14)
+        faces = [Rectangle((d, -0.5, -0.4), (d, 0.5, 0.4)) for d in (-0.6, -0.5)]
+        a, _ = volume(faces, 0.3, 2, 4, 10, 6, 20, tilt=1)
+        b, _ = volume(faces, 0.3, 2, 4, 10, 6, 20, tilt=-1)
+        self.assertAlmostEqual(a.mean(0)[0, 0], b.mean(0)[0, 0], places=11)

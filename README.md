@@ -4,6 +4,8 @@
 theory. [Project status](STATUS.md) · [Repository map](MAP.md) · [Architecture](ARCHITECTURE.md) ·
 [Electromagnetic study](research/electromagnetic/STATUS.md) · [Scalar study](research/shapes_3d/STATUS.md)
 
+[Six-wall results and seam checks](results/electromagnetic/mechanism-01/README.md) · [Explore interaction orders](results/electromagnetic/mechanism-01/report.html)
+
 ## Research objective
 
 **How negative can vacuum energy become within a prescribed region of

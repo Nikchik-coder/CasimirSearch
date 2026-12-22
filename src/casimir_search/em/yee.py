@@ -234,6 +234,7 @@ def volume(
     grading=0.0,
     mask=None,
     edge=0.0,
+    tilt=0,
     runtime=CPU,
 ):
     """Scattered stress at cubic midpoints. Vacuum is the same empty periodic cell."""
@@ -249,7 +250,26 @@ def volume(
         if not 0 < mask < 1 << len(rectangles):
             raise ValueError("Invalid subset")
         rectangles = [r for i, r in enumerate(rectangles) if mask & (1 << i)]
+    if tilt:
+        from .tangent import tilt_operator
+
+        a, b = rectangles[-2:]
+        if (
+            tilt not in (-1, 1)
+            or a.lo[0] >= b.lo[0]
+            or a.lo[1:] != b.lo[1:]
+            or a.hi[1:] != b.hi[1:]
+            or any(
+                a.lo[0] < p[0] < b.lo[0]
+                for rect in rectangles
+                for p in (rect.lo, rect.hi)
+            )
+        ):
+            raise ValueError("Invalid tilt supports")
+        axes[0] = axes[0][(axes[0] <= a.lo[0]) | (axes[0] >= b.lo[0])]
     blocks = list(wall_blocks(rectangles, axes))
+    if tilt:
+        blocks, projection = tilt_operator(axes, period, blocks, tilt < 0)
     dim = sum(b.size for b in blocks)
     if dim > 18500 or max(map(len, axes)) > 220:
         raise ValueError(f"Oversized volume system {dim}")
@@ -260,6 +280,11 @@ def volume(
     keep = independent_edges(blocks)
     active = len(keep)
     idx = xp.asarray(keep) if active != dim else None
+    if tilt:
+        if idx is not None or projection.shape[1] != dim:
+            raise ValueError("Overlapping supports in tilted solve")
+        active = projection.shape[0]
+        restrict = runtime.sparse(projection)
     t, dt = heat_nodes(freq.min(), spacing)
     heat = [Heat(x, period, t, xs, xp) for x in axes]
     accum = xp.zeros((count**3, 3, 3))
@@ -276,16 +301,24 @@ def volume(
                     matrix[r, s] = value
                     if a != b:
                         matrix[s, r] = value.T
-            lower = runtime.factor(matrix if idx is None else matrix[idx[:, None], idx])
+            if tilt:
+                lower = runtime.factor(restrict @ (restrict @ matrix).T)
+            else:
+                lower = runtime.factor(
+                    matrix if idx is None else matrix[idx[:, None], idx]
+                )
             for magnetic in (False, True):
                 for i in range(3):
                     detector = Block(i, (slice(0, count),) * 3, True)
                     for b, s in spans(blocks):
                         probe[i, :, s] = coupling(heat, detector, b, k, w, magnetic)
                 rhs = probe if idx is None else probe[:, :, idx]
-                solved = runtime.whiten(lower, rhs.reshape(-1, active).T).T.reshape(
-                    rhs.shape
+                source = (
+                    restrict @ rhs.reshape(-1, dim).T
+                    if tilt
+                    else rhs.reshape(-1, active).T
                 )
+                solved = runtime.whiten(lower, source).T.reshape(3, count**3, active)
                 y = solved.transpose(1, 0, 2)
                 accum += (-weight if magnetic else weight) * (y @ y.swapaxes(1, 2))
                 del y, solved
