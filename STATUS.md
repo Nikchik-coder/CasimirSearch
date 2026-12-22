@@ -23,7 +23,7 @@ All 172 periodic and 231 individual shape cases finished. device-audit-01 finish
 device-free-01 completed 140 trials. All three GPU attempts are closed.
 Both cards returned to idle after 195 s per card. The refined Galerkin
 and collocation results agree near 2.903 mJ/m³ for an isolated-cell
-projection at fixed gap. Next audit the full comparisons and render them.
+projection at fixed gap. Next check the deformed lattice in device-array-01 on CPUs.
 
 ## Cellular structures
 

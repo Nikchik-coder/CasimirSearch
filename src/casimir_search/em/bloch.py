@@ -209,13 +209,40 @@ def coupled(name, nm, t, d, gap, L, order, radius, q, cut, runtime=CPU):
         raise ArithmeticError("Non-passive shell")
     S = 0.5 + t / nm
     pitch = 2 * S + gap / nm
+    total = np.zeros((2, 2))
+    basis = len(crystal(name)[1])
     size = T.shape[1]
+    N = size * basis
+    worst = 0.0
+    for sl, U, err in translations(name, L, order, radius, q, z, S, pitch, runtime):
+        worst = max(worst, err)
+        nb = len(z[sl])
+        a = xp.asarray(np.tile(np.sqrt(-T[sl]), basis))
+        A = U * a[:, None, :, None] * a[:, None, None, :]
+        eye = xp.eye(N)
+        with runtime.errors():
+            inv = xp.linalg.inv(eye + A)
+        # Exclude first-order image aliases analytically. L=U-U a (1+aUa)^-1 a U.
+        V = U * a[:, None, None, :]
+        for j, X in enumerate((V, V @ inv)):
+            diag = -(X * V.conj()).real.sum(-1).mean(1)
+            vals = diag.reshape(nb, basis, size).mean(1) * xp.asarray(W[sl])
+            total[j] += runtime.host(vals.reshape(nb, 2, -1).sum(axis=(0, 2)))
+        del V, X, inv, U, A
+    runtime.sync()
+    if not np.isfinite(total).all() or worst > 1e-5:
+        raise ArithmeticError((total, worst))
+    return total, worst
+
+
+def translations(name, L, order, radius, q, z, S, pitch, runtime):
+    xp = runtime.xp
+    size = 2 * L * (L + 2)
     basis = len(crystal(name)[1])
     N = size * basis
     cloud = list(neighbors(name, radius))
     phases = np.array(list(product(np.arange(q) / q, repeat=3)))
     table = {}
-    total = np.zeros((2, 2))
     # Limit storage for rotated translations and batched inverses.
     batch = min(12, max(1, int(1.6e8 / (16 * N * N * len(phases)))))
     worst = 0
@@ -256,19 +283,5 @@ def coupled(name, nm, t, d, gap, L, order, radius, q, cut, runtime=CPU):
         adj = U.swapaxes(2, 3).conj()
         worst = max(worst, float(xp.max(xp.abs(U - adj))))
         U = (U + adj) * 0.5
-        a = xp.asarray(np.tile(np.sqrt(-T[sl]), basis))
-        A = U * a[:, None, :, None] * a[:, None, None, :]
-        eye = xp.eye(N)
-        with runtime.errors():
-            inv = xp.linalg.inv(eye + A)
-        # Exclude first-order image aliases analytically. L=U-U a (1+aUa)^-1 a U.
-        V = U * a[:, None, None, :]
-        for j, X in enumerate((V, V @ inv)):
-            diag = -(X * V.conj()).real.sum(-1).mean(1)
-            vals = diag.reshape(nb, basis, size).mean(1) * xp.asarray(W[sl])
-            total[j] += runtime.host(vals.reshape(nb, 2, -1).sum(axis=(0, 2)))
-        del V, X, inv, U, A, adj
-    runtime.sync()
-    if not np.isfinite(total).all() or worst > 1e-5:
-        raise ArithmeticError((total, worst))
-    return total, worst
+        yield sl, U, worst
+        del U, adj

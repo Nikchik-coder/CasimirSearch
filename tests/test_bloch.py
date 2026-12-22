@@ -23,3 +23,12 @@ class LatticeTests(unittest.TestCase):
             )
         delta, _ = coupled("FCC", 400, 40, 150, 50, 2, 12, 1.0, 3, 1.3)
         self.assertTrue((delta[:, 0] < 0).all() and (delta[:, 1] > 0).all())
+
+    def test_scattering(self):
+        from casimir_search.em.cell_array import array_shift
+
+        res = array_shift(400, 40, 150, 0, 0, 3, 2, 3, 1.0, 1.3)
+        delta, _ = coupled("FCC", 400, 40, 150, 50, 2, 14, 1.0, 3, 1.3)
+        np.testing.assert_allclose(
+            delta.sum(1), [res["pair"], res["change"]], rtol=1e-9
+        )

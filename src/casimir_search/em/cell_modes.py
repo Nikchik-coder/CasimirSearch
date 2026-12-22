@@ -132,7 +132,7 @@ class Galerkin:
         C = xp.concatenate([-V, X], axis=1) * km / z
         return xp.concatenate([E, C], axis=0)
 
-    def match(self, z, km, S):
+    def match(self, z, km, S, *, ports=False):
         xp = self.xp
         idx = np.arange(1, self.L + 1)
         b, g = slopes(idx, z * 0.5)[2:]
@@ -156,6 +156,16 @@ class Galerkin:
         # Normalize columns before elimination. Large residuals still require
         # changing the angular resolution or rejecting the shape.
         norm = xp.max(xp.abs(M), axis=0)
+        if ports:
+            inc = self.traces(z, z, S, b, False)
+            rhs = xp.vstack(
+                [
+                    xp.hstack([-out, xp.zeros_like(out)]),
+                    xp.hstack([xp.zeros_like(out), inc]),
+                ]
+            )
+            C = xp.linalg.solve(M / norm, rhs) / norm[:, None]
+            return C[:m, m:], C[-m:, :m], C[-m:, m:]
         rhs = xp.vstack([out, xp.zeros_like(out)])
         coef = xp.linalg.solve(M / norm, rhs) / norm[:, None]
         return xp.diag(coef[:m]).reshape(2, -1)
