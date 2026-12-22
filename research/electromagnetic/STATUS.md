@@ -4,11 +4,11 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 ## Light propagation
 
-**light-01 from 068be73.** CPU light-pulse-01 and light-rays-01
-complete. In 201 archived trajectories, favorable subintervals
-give tiny phase advances. Whole open rays and periodic cells have
-a net delay. Check finite beam widths in light-beam-01 and
-optimize the pitch in light-pitch-01. No GPU launches.
+**light-01 from 068be73.** CPU light-pulse-01, light-rays-01,
+light-beam-01 and light-pitch-01 complete. The optimized ideal
+periodic subinterval gives a phase advance of about 5.9e-44 s.
+The entire period gives a delay. Check the normalization, pulse
+resolution and a causal impulse control in CPU light-check-01.
 
 ## Smooth tunnels
 

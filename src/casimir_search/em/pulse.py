@@ -79,3 +79,19 @@ def pulse(q, H, distance, carrier=6, sigma=0.6):
         "shift_fs": (peaks[1] - peaks[0]) * TIME_FS,
         "peak_ratio": envelope[1].max() / ref,
     }, np.column_stack([t * TIME_FS, envelope.T / ref])
+
+
+def guide_tail(t, a, b):
+    """Regular part of inverse Laplace transform of exp(-a sqrt(s²+b²)).
+
+    t and vacuum flight a have matching units, cutoff b has inverse time.
+    The complete impulse also has a unit delta at a.
+    """
+    from scipy.special import j1
+
+    t = np.asarray(t, dtype=float)
+    if a <= 0 or b < 0:
+        raise ValueError("Invalid guide")
+    v = b * np.sqrt(np.maximum(0, (t - a) * (t + a)))
+    ratio = np.divide(j1(v), v, out=np.full_like(v, 0.5), where=v > 0)
+    return np.where(t >= a, -a * b * b * ratio, 0.0)
