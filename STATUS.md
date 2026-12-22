@@ -17,8 +17,11 @@ CPU to GPU error 3.56e-15, 48 measurements per pilot chain.
 ym/walls-01 completed 12,800 configurations and ym/flux-01 finished
 5,632 measurements on a1414c6. Cold and hot starts both show a
 negative midpoint estimator at R=T=4. An unsmeared square must
-give zero by symmetry. ym/audit-01 is testing three source widths
-on shared configurations at 89a22da. No ground-state claim.
+give zero by symmetry. ym/audit-01 completed
+3,328 measurements across three source widths on 89a22da.
+ym/pack-01 and ym/reduce-01 passed on ad2bfcf. Portable evidence
+8a46e6c. Queue ym/checks-01 on CPU for the core and exterior split
+and the mirror mass test. All GPU launches are complete.
 
 ## Light propagation
 
