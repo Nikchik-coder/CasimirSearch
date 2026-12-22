@@ -119,5 +119,21 @@
         "versions": "['2.5.5', '1.18.1', '13.6.0']"
       }
     ]
+  },
+  "device-free-01": {
+    "cases": 140,
+    "attempts": [
+      {
+        "revision": "bdba13e98ee64ba18569114c629519b21f54449f",
+        "start": "Tue Dec 22 12:09:57 UTC 2026",
+        "end": "Tue Dec 22 12:10:54 UTC 2026",
+        "seconds": 57.0,
+        "peak_MiB": [
+          2141.0,
+          2141.0
+        ],
+        "versions": "['2.5.5', '1.18.1', '13.6.0']"
+      }
+    ]
   }
 }
