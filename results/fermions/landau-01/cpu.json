@@ -1,0 +1,10 @@
+{
+  "reference": 48,
+  "tubes": 20,
+  "physical": 192,
+  "seconds": 0.34361820900812745,
+  "backend": "numpy",
+  "version": "2.5.5",
+  "mode": "cpu",
+  "seed": 6100
+}

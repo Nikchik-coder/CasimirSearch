@@ -1,0 +1,11 @@
+{
+  "rows": 13464,
+  "sweep_seconds": 0.8132756329141557,
+  "cpu_max_error": 2.3283064365386963e-08,
+  "pool_bytes": 149430272,
+  "seconds": 3.812505752313882,
+  "backend": "cupy",
+  "version": "13.6.0",
+  "mode": "gpu",
+  "seed": 6100
+}
