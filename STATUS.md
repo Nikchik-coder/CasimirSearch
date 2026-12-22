@@ -5,11 +5,13 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Cellular structures
 
+laminates-01 completed 530 periodic records, 660 finite-gap records
+and 18 small-conductivity benchmarks. All tested 300 K normal-metal
+stack means are positive. Next check closed spherical films independently.
 cellular-01 retained 36 coarse records. All three attempts stopped at
-the first disordered Voronoi pair with a Cholesky failure. Quarantine
-those four irregular cells at both levels. The corrected 62-case plan
-excludes previously accepted data and logs rejected factorizations.
-No GPU claims yet. Prepare film stacks and device scaling on CPU.
+the first disordered pair with a Cholesky failure. Quarantine those
+four irregular cells at both levels. The corrected 62-case plan excludes
+accepted records. No GPU work running.
 
 ## Variable clearance and accessible energy
 

@@ -63,3 +63,24 @@ class Cells(unittest.TestCase):
             self.assertAlmostEqual(d["mean"], -(np.pi**2) / 720, 10)
             np.testing.assert_allclose(f, d["mean"])
         self.assertAlmostEqual(mirror(0.2, 0.8, 0.9, None), mirror(0.2, 0.8, 0.9, 100))
+
+    def test_curved_film(self):
+        from casimir_search.em.coated import coating
+        from casimir_search.em.radial_medium import medium
+
+        k = np.array([0.0, 0.01, 2.0, 10.0, 300.0])
+        for l, (p, q) in enumerate(coating(k, k, np.ones_like(k), 0.5, 0.51, 22), 1):
+            if l == 1:
+                g = 0.5 * k
+            g = l + (0.5 * k) ** 2 / (l + g)
+            np.testing.assert_allclose(p, g, atol=1.0e-11)
+            np.testing.assert_allclose(q, g, atol=1.0e-11)
+        args = (0, 0.5, [0.05, 0.15], 1e-6, "Au", 24, 80, 40)
+        for temp in (0, 300):
+            np.testing.assert_allclose(
+                medium(*args, temperature=temp),
+                medium(*args, temperature=temp, film=1.0e-4),
+                atol=1.0e-10,
+            )
+            thin = medium(*args, temperature=temp, film=50.0e-9)
+            np.testing.assert_allclose(thin[:, 1] + 2 * thin[:, 2], thin[:, 0])

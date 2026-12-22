@@ -3,6 +3,7 @@
 import numpy as np
 from scipy.constants import Boltzmann, c, hbar
 
+from .coated import coating
 from .films import dispersion
 from .interiors import unit_rule
 from .radial_stress import propagation
@@ -20,9 +21,14 @@ def medium(
     *,
     temperature=0.0,
     interface_changes=False,
+    film=None,
 ):
     """Rows are outer only, both interfaces and the opposite subtraction order."""
     r = np.atleast_1d(r)
+    if film is not None and (
+        film <= 0 or not np.isfinite(film) or model in ("PEC", "vacuum")
+    ):
+        raise ValueError("Specify a finite metal thickness in metres")
     if interface_changes:
         if not (
             0 < a < R
@@ -36,7 +42,9 @@ def medium(
         raise ValueError("Invalid temperature")
     if temperature:
         step = 2 * np.pi * Boltzmann * temperature * length / (hbar * c)
-        if cutoff / step > 5000:
+        if cutoff / step > 5000 and (
+            cutoff / step > 12000 or cutoff / step * modes * len(r) > 4e6
+        ):
             raise ValueError(
                 "Use a colder-limit quadrature or split the Matsubara rule"
             )
@@ -61,6 +69,8 @@ def medium(
             if i <= modes + 1:
                 reg.append(T)
         G = km * R
+        if film is not None:
+            layers = coating(k, km, inv, R, R + film / length, modes)
     result = np.zeros(2) if interface_changes else np.zeros((3, 3, len(r)))
     for l, h, t, b, j, v, g, alpha, beta in propagation(
         a or r.min() / 4, R, r, k, modes
@@ -72,8 +82,10 @@ def medium(
         else:
             H = reg.pop()
             G = l + (km * R) ** 2 / (l + G)
+            loads = (G, G * inv) if film is None else next(layers)
             coeff = [
-                ((H * y - h) / (H * y + j), (G * y - g) / (G * y + b)) for y in (1, inv)
+                ((H * y - h) / (H * y + j), (load - g) / (load + b))
+                for y, load in zip((1, inv), loads, strict=True)
             ]
 
         def F(y, d, l=l):
