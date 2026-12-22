@@ -3,6 +3,13 @@
 Updated 2026-12-22. [Research objective and formulation](README.md) ·
 [Repository map](MAP.md) · [3D study log](research/shapes_3d/STATUS.md)
 
+## Variable clearance and accessible energy
+
+clearance-01 prepared for two CPU refinements of spherical pressure,
+cube images and hollow layers. Original target volume and material
+ceiling retained. Independent exclusions will use unchanged cavities.
+GPU clearance checks approved for 30 minutes per card, pending calibration.
+
 ## Strong hollow shell and convexity
 
 CPU pressure-01 and family-01 certified 20.57991% on removal, 19.53359%
