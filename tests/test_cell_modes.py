@@ -68,3 +68,13 @@ class TransmissionTest(unittest.TestCase):
         s = spectrum(None, 500, 40, 3, 0, 11, 38, basis=A)
         B = spectrum(lambda p: 0.5 * np.ones(len(p)), 500, 40, 3, 7, 11, 38)
         np.testing.assert_allclose(means(500, [70], s), means(500, [70], B), atol=1e-10)
+
+    def test_coating(self):
+        from casimir_search.em.aluminum import sapphire
+        from casimir_search.em.device_geometry import sphere
+        from casimir_search.em.oxide_cell import Oxide
+
+        B = Oxide(sphere, 5, 8, 500, 2)
+        s = spectrum(sphere, 500, 35, 5, 8, 19, 45, basis=B)
+        b = 3 * at(field(500, 35, 300, 30, 62, oxide=2, surface=sapphire)[3], 0.24)
+        np.testing.assert_allclose(means(500, [60], s), b, rtol=0.0005)

@@ -171,11 +171,16 @@ class Galerkin:
         return xp.diag(coef[:m]).reshape(2, -1)
 
 
-def spectrum(shape, nm, t, L, n, N, cut, runtime=CPU, *, basis=None):
+def spectrum(shape, nm, t, L, n, N, cut, runtime=CPU, *, basis=None, material=None):
     z, w, step = thermal(nm, 300, cut, N)
     if basis is None:
         basis = Galerkin(shape, L, n, runtime)
-    km = np.sqrt(z * z + dispersion(z, nm * 1e-9, "Al")[0])
+    change = (
+        dispersion(z, nm * 1e-9, "Al")[0]
+        if material is None
+        else material(z, nm * 1e-9)
+    )
+    km = np.sqrt(z * z + change)
     S = 0.5 + t / nm
     with runtime.errors():
         static = runtime.host(basis.static())
