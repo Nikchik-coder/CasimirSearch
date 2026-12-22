@@ -21,7 +21,7 @@ def cube_octant(side, grid):
     )
 
 
-def cube_tensor(x, side, order=112):
+def cube_tensor(x, side, order=112, *, separable=False):
     """Full static tensor on a tensor grid of physical coordinates (same axis rule)."""
     x = np.asarray(x, float) / side
     gap = 0.5 - np.max(abs(x))
@@ -44,6 +44,10 @@ def cube_tensor(x, side, order=112):
     first = (v * d).sum(1)
     second = (v * (2 * t[:, None, None] * d**2 - 1)).sum(1)
     base = t0**2 / 2 - np.pi**1.5 * np.sqrt(t0) / 4 + w @ (1 - s**3)
+    if separable:
+        return ((w * ell)[:, None] * r).T @ r / (np.pi**2 * side**4) + base / (
+            3 * np.pi**2 * side**4
+        )
     T = np.zeros((len(x),) * 3 + (4, 4))
     T += np.diag([base, base / 3, base / 3, base / 3])
 

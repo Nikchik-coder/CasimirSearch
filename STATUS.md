@@ -5,10 +5,11 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Variable clearance and accessible energy
 
-thermal-01 finished 2,928 concentric cases and 12 planar checks.
-All jobs have ended. gap-01 and gap-check-01 used 412 seconds per card.
-Preserve resolution failures and the incomplete interior-01 ledger.
-Next replay paired fields and review the portable clearance-01 archive.
+Reviewed clearance-01 archive at 94d8fb3. All 288 GPU fields replayed.
+thermal-01 finished 2,928 concentric cases. All room-temperature
+Au, Ag and Al means were positive on this grid. physical-01 and
+threshold-01 will check signed stresses, interaction loads and the
+smallest threshold volumes. The GPU allocation is closed.
 
 ## Strong hollow shell and convexity
 

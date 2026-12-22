@@ -17,6 +17,8 @@ from casimir_search.em.accessible import measure, stress_scores
 RUN = Path("runs/electromagnetic")
 OUT = Path("results/electromagnetic/clearance-01")
 CPU = {
+    "physical-01": ["physical.csv"],
+    "threshold-01": ["threshold.csv"],
     "clearance-01": ["volume.csv", "layer.csv"],
     "transition-01": ["crossings.csv", "optimum.csv"],
     "interior-01": [],

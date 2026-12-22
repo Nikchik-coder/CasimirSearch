@@ -8,10 +8,29 @@ from .interiors import unit_rule
 from .radial_stress import propagation
 
 
-def medium(a, R, r, length, model, modes, order, cutoff, *, temperature=0.0):
+def medium(
+    a,
+    R,
+    r,
+    length,
+    model,
+    modes,
+    order,
+    cutoff,
+    *,
+    temperature=0.0,
+    interface_changes=False,
+):
     """Rows are outer only, both interfaces and the opposite subtraction order."""
     r = np.atleast_1d(r)
-    if not 0 <= a < r.min() <= r.max() < R or min(length, modes, order, cutoff) <= 0:
+    if interface_changes:
+        if not (
+            0 < a < R
+            and np.array_equal(r, [a, R])
+            and min(length, modes, order, cutoff) > 0
+        ):
+            raise ValueError("Surface differences require both nonzero interfaces")
+    elif not 0 <= a < r.min() <= r.max() < R or min(length, modes, order, cutoff) <= 0:
         raise ValueError("Check vacuum radii and physical unit")
     if not np.isfinite(temperature) or temperature < 0:
         raise ValueError("Invalid temperature")
@@ -42,7 +61,7 @@ def medium(a, R, r, length, model, modes, order, cutoff, *, temperature=0.0):
             if i <= modes + 1:
                 reg.append(T)
         G = km * R
-    result = np.zeros((3, 3, len(r)))
+    result = np.zeros(2) if interface_changes else np.zeros((3, 3, len(r)))
     for l, h, t, b, j, v, g, alpha, beta in propagation(
         a or r.min() / 4, R, r, k, modes
     ):
@@ -66,6 +85,18 @@ def medium(a, R, r, length, model, modes, order, cutoff, *, temperature=0.0):
             u = inner * alpha if a else 0
             z = outer * beta
             det = 1 - u * z
+            if interface_changes:
+                # Take only the opposite-wall correction to T_rr at each
+                # vacuum face. Never subtract divergent local self terms.
+                left = -z * F(1 - u, t + u * v)[1] / det
+                right = -u * F(1 - z, v + z * t)[1] / det
+                result += (
+                    weight
+                    * (2 * l + 1)
+                    / (t + v)
+                    * np.column_stack([left[:, 0], right[:, 1]])
+                ).sum(axis=0)
+                continue
             single = -z * F(1, t)
             pair = single - u * F(1 - z, v + z * t) / det
             reverse = -u * F(1, v) - z * F(1 - u, t + u * v) / det
@@ -74,5 +105,7 @@ def medium(a, R, r, length, model, modes, order, cutoff, *, temperature=0.0):
             ).sum(axis=2)
     if not np.isfinite(result).all():
         raise ArithmeticError("Nonfinite field")
+    if interface_changes:
+        return result
     np.testing.assert_allclose(result[1], result[2], rtol=2e-9, atol=2e-10)
     return result
