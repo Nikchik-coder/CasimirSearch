@@ -90,3 +90,12 @@ class MaxwellTests(unittest.TestCase):
         self.assertEqual(x["shape"], y["shape"])
         self.assertLess(x["edges"], y["edges"])
         self.assertFalse(np.allclose(a, b))
+
+    def test_selective_grading(self):
+        faces = [
+            Rectangle((-0.5, -0.5, 0.5), (0.5, 0.5, 0.5)),
+            Rectangle((0.5, -0.5, -0.49), (0.5, 0.5, 0.49)),
+        ]
+        xyz = list(grid(faces, 18, 8, edge=0.003))
+        self.assertTrue(all(np.all(np.diff(x) > 0) for x in xyz))
+        self.assertGreater(np.sum((xyz[2] > 0.49) & (xyz[2] < 0.5)), 0)

@@ -13,6 +13,7 @@ import numpy as np
 import optimize_box
 import scaling
 import yee_finalists
+import yee_focus
 import yee_orders
 import yee_study
 from enclosure_field import key_for, mesh
@@ -88,8 +89,11 @@ class Replay:
     def batch(self, keys, todo, solve):
         if solve != yee_study.solve:
             raise ValueError("Expected volume replay")
-        for key, (_, _, side, _) in todo.items():
-            self.get(key, side)
+        if todo:
+            raise ValueError("Missing volume solve")
+        # A complete cache makes the pending queue empty. Track every
+        # requested key, including hits, and check its volume after replay.
+        self.seen.update(keys)
         return [self.cache[k] for k in keys]
 
 
@@ -175,12 +179,16 @@ def export(source, out):
         raise ValueError("Incomplete run")
     with TemporaryDirectory() as tmp:
         lab = Replay(source, Path(tmp))
-        if kind == "yee_finalists":
+        if kind == "yee_focus":
+            yee_focus.experiment(lab, source)
+        elif kind == "yee_finalists":
             yee_finalists.experiment(lab, source)
         else:
             STUDIES[kind].experiment(lab)
         if read(lab.root / "study.json") != study or lab.seen != lab.cache.keys():
             raise ValueError("Replay divergence")
+    for row in study["records"]:
+        lab.get(row["key"], study["designs"][row["name"]]["side"])
     log = attempts(source)
     devices = [
         {"solves": len(tasks), "seconds": sum(r["seconds"] for r in tasks)}

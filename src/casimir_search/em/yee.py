@@ -31,7 +31,27 @@ class Rectangle:
             raise ValueError("Expected a finite nonempty coordinate rectangle")
 
 
-def grid(rectangles, density, period, grading=0.0):
+def _focused(stops, density, edge):
+    # Nonuniform spacing near the seam. Preserve a regular target core.
+    # Do not let the exterior cell count dominate the surface solve.
+    nodes = []
+    for a, b in pairwise(stops):
+        u = np.linspace(a, b, 4097)
+        near = np.minimum(u - a, b - u)
+        width = np.minimum(
+            1 / density + 0.45 * np.maximum(0, abs(u) - 0.5),
+            edge + 0.5 * near + 0.16 * np.maximum(abs(u) - 0.5, 0),
+        )
+        mass = np.r_[
+            0,
+            np.cumsum((1 / width[:-1] + 1 / width[1:]) * 0.5 * (b - a) / (len(u) - 1)),
+        ]
+        n = max(1, round(mass[-1]))
+        nodes.extend(np.interp(np.arange(n) * mass[-1] / n, mass, u))
+    return np.array(nodes)
+
+
+def grid(rectangles, density, period, grading=0.0, edge=0.0):
     """Include every PEC endpoint, coarsen only outside the conducting region."""
     if not rectangles or not 2 <= density <= 24 or not 4 <= period <= 14:
         raise ValueError("Invalid Yee mesh")
@@ -45,6 +65,11 @@ def grid(rectangles, density, period, grading=0.0):
         if np.min(np.diff(stops), initial=1.0) < 1e-5:
             raise ValueError("Ill-conditioned grid")
         stops = np.r_[-period / 2, stops, period / 2]
+        if edge:
+            if not 0.001 <= edge <= 0.1 or grading:
+                raise ValueError("Expected one type of grading")
+            yield _focused(stops, density, edge)
+            continue
         nodes = []
         for j, (a, b) in enumerate(pairwise(stops)):
             rate = density if j not in (0, len(stops) - 2) else max(4, density / 2)
@@ -208,6 +233,7 @@ def volume(
     spacing=0.32,
     grading=0.0,
     mask=None,
+    edge=0.0,
     runtime=CPU,
 ):
     """Scattered stress at cubic midpoints. Vacuum is the same empty periodic cell."""
@@ -218,7 +244,7 @@ def volume(
         or not 0 < cutoff <= 80
     ):
         raise ValueError("Invalid volume quadrature")
-    axes = list(grid(rectangles, density, period, grading))
+    axes = list(grid(rectangles, density, period, grading, edge))
     if mask is not None:
         if not 0 < mask < 1 << len(rectangles):
             raise ValueError("Invalid subset")

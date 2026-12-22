@@ -117,3 +117,19 @@ class MechanismTests(unittest.TestCase):
         boxes = nominees(data)
         self.assertEqual(len(boxes["B0-steps6"][1]), 16)
         self.assertEqual(len(list(series(boxes))), 4)
+
+    def test_volume_replay_tracks_cache_hits(self):
+        from tempfile import TemporaryDirectory
+
+        from pack_enclosures import Replay
+        from yee_study import solve
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "cache.jsonl").touch()
+            lab = Replay(root, root)
+            lab.cache["hit"] = {"mean": 1.0}
+            self.assertEqual(lab.batch(["hit"], {}, solve), [{"mean": 1.0}])
+            self.assertEqual(lab.seen, {"hit"})
+            with self.assertRaises(ValueError):
+                lab.batch(["miss"], {"miss": None}, solve)

@@ -55,6 +55,7 @@ def analyze(root):
         root / "volume",
         root / "orders",
         root / "finalists",
+        root / "focus",
     ):
         designs = groups(run)
         for name, levels in designs.items():

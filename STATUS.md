@@ -13,8 +13,12 @@ results in the close channel. The flat pair led with a common floor
 of one. Run `box-01` finished 855 distinct solves. Its density
 and null-stress winners differ. Run `yee-01` checked seven gaps
 and a welded reference using a volume grid. The two solvers agree on
-the trend but disagree at small gaps. Run `yee-orders-01` repeats
-the subset calculation. Check the finalists and narrow rims next.
+the trend but disagree at small gaps. Run `yee-orders-01` reproduced the
+positive higher-order sum with 126 volume solves. Run `edges-01`
+checks removal of the extra caps. After these controls run the
+finalists and change edge spacing independently of the bulk pitch.
+The first volume archive replay counted pending requests instead of
+cache hits. Repeat the export with the corrected completeness check.
 
 ## Phase 5
 
