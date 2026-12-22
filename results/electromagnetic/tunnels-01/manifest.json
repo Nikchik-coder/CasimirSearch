@@ -139,6 +139,15 @@
       "seconds": 9,
       "python": "Python 3.12.14",
       "versions": "2.5.5 1.18.1"
+    },
+    "tunnel-ends-01": {
+      "revision": "eddd4c5878caa0dae662db655754125eba503133",
+      "cases": 15,
+      "backend": "CPU",
+      "utc": "2026-12-22T13:32:56Z",
+      "seconds": 53,
+      "python": "Python 3.12.14",
+      "versions": "2.5.5 1.18.1"
     }
   }
 }
