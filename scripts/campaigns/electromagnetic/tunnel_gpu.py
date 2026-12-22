@@ -28,14 +28,50 @@ def tube(name, L, h):
     return np.vstack([cut(inner)] + [cut(ends[i : i + 2]) for i in range(3)]) / 100
 
 
-def run(root, key, name, scale, q, metal, T):
+def grade(name, L, q):
+    # Equal arc relative to radius, denser near both mouths.
+    t = np.linspace(0, 1, 8193)
+    r = bore(name, t)
+    z = L * (t - 0.5)
+    ds = np.hypot(np.diff(r), np.diff(z))
+    s = np.r_[0, np.cumsum(ds / ((r[1:] + r[:-1]) * 0.5))]
+    n = min(1280, int(np.ceil(s[-1] / [0.26, 0.19, 0.132, 0.093][q])))
+    u = np.interp(np.arange(n) * s[-1] / n, s, t)
+    inner = np.column_stack([bore(name, u), L * (u - 0.5)])
+
+    def side(x, y, h):
+        return np.linspace(
+            x, y, int(np.ceil(np.linalg.norm(np.subtract(y, x)) / h)), endpoint=False
+        )
+
+    A = [OUTER, L / 2]
+    B = [OUTER, -L / 2]
+    h = RULES[q][0]
+    return (
+        np.vstack(
+            [
+                inner,
+                side([r[-1], L / 2], A, h),
+                side(A, B, max(h * 2, L / 230)),
+                side(B, [r[0], -L / 2], h),
+            ]
+        )
+        / 100
+    )
+
+
+def run(root, key, name, scale, q, metal, T, graded=False):
     device = pec_trial.device
     pool = device.xp.get_default_memory_pool()
     pool.free_all_blocks()
     start = perf_counter()
     h, n, a, g = RULES[q]
     L = scale * D
-    pts = tube(name, L, max(h, L / (370 if q == 0 else 680)))
+    pts = (
+        grade(name, L, q)
+        if graded
+        else tube(name, L, max(h, L / (370 if q == 0 else 680)))
+    )
     x = np.geomspace(0.25, 80000, 132)
     z = np.r_[
         -x[::-1] - L / 2,

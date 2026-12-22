@@ -5,11 +5,11 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Smooth tunnels
 
-**tunnels-01 from 1fa99e3.** CPU tunnel-grid-01 completed
-152 finite channels and controls. In this Al sweep the negative
-intervals disappear at large aspect ratio. Prepare tunnel-search-01
-for smooth surface currents, differential evolution and comparison
-with PEC at 40 nm clearance. Require 10 nJ/m² for ratio ranking.
+**tunnels-01 from 1fa99e3.** CPU tunnel-grid-01 and GPU
+tunnel-search-01 completed. A coarse apparent negative complete
+ray at a knife edge reversed on refinement. Preserve the failures.
+Prepare tunnel-refine-01 with bounded port slopes, independent Al
+and PEC objectives and radius-graded panels for the length sweep.
 
 ## Accessible null stress
 
