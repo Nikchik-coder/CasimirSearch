@@ -124,3 +124,34 @@ class Orientation(unittest.TestCase):
         np.testing.assert_allclose(a[[0, 1, -1], 1], a[[0, 1, -1], 2], atol=2e-14)
         np.testing.assert_allclose(b[0, 1], c[0, 2], atol=2e-14)
         np.testing.assert_allclose(b[0, 2], c[0, 1], atol=2e-14)
+
+
+class Matching(unittest.TestCase):
+    def test_euclidean_signs(self):
+        from casimir_search.ym.stress import flow_tensor, stress
+
+        for direction in (1, 2, 3):
+            # Real Minkowski E along one axis gives imaginary Euclidean F_4i.
+            d = np.zeros(4)
+            d[0] = d[direction] = -2
+            s = stress(d, 1, 1e50)
+            self.assertAlmostEqual(s[0], 1)
+            self.assertAlmostEqual(s[direction], -1)
+            self.assertAlmostEqual(s[direction + 3], 0)
+            np.testing.assert_allclose(
+                s[:4], np.diag(flow_tensor(np.diag(d), 1, 1e50)) * [-1, 1, 1, 1]
+            )
+            np.testing.assert_allclose(stress(d + 0.5, 1, 1.7)[4:7], s[4:7])
+        x = np.array([1.0, 2.0, 3.0, 5.0])
+        self.assertAlmostEqual(stress(x, 0.7, 1)[-1], -x.mean())
+
+    def test_covariance(self):
+        from casimir_search.ym.stress import jackknife, matching, spacing, wilson
+
+        a = np.arange(1, 17, dtype=float)
+        b = np.array([a, a, 2 * a, 3 * a, a, np.ones_like(a)]).T
+        x, e = jackknife(b, lambda z: wilson(z, 1, 2))
+        np.testing.assert_allclose(e, 0, atol=1e-14)
+        self.assertAlmostEqual(x[4], 1)
+        self.assertAlmostEqual(spacing(6.0), 0.09315, places=4)
+        self.assertTrue(min(matching(5.8, 0.4)) > 0)

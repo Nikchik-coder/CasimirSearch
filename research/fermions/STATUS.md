@@ -7,7 +7,7 @@ of the Dirac field and a magnetic field that happens to close on itself.
 
 ## References and scope
 
-* [Maldacena, Milekhin and Popov, `5](https://arxiv.org/pdf/1807.04726#page=14)
+* [Maldacena, Milekhin and Popov, section 5](https://arxiv.org/pdf/1807.04726#page=14)
   use flux-supported modes and a choice of spin structure and Wilson line.
   We recover the flat cylinder term $-q\pi/(6L)$ for $q$ massless modes.
   Their throat energy also contains an anomaly term and depends on
@@ -17,7 +17,7 @@ of the Dirac field and a magnetic field that happens to close on itself.
   can carry current across the seam. A pair of reflecting plates
   would require a different self-adjoint extension. The infinite-volume
   magnetic effective action cancels in our subtraction.
-* [Weigel, ``4–6 and Eq. 15](https://arxiv.org/pdf/hep-th/0601195#page=5)
+* [Weigel, sections 4–6 and Eq. 15](https://arxiv.org/pdf/hep-th/0601195#page=5)
   motivates the neutral return-flux benchmark. We reproduce the
   on-shell quadratic term using Gaussian profiles and change the
   diffuse return profile. The full phase-shift determinant remains open.

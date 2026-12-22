@@ -14,11 +14,11 @@ fermions/flat-01 and ym/cpu-01 completed on 7e3707a. ym/probe-01
 stopped before compiling the CUDA module because of a non-ASCII
 comment under the cluster locale. Keep this failure. ym/probe-02 passed with the revised source on fdda808. Maximum
 CPU to GPU error 3.56e-15, 48 measurements per pilot chain.
-ym/walls-01 completed 12,800 configurations and ym/flux-01 is
-running from a1414c6. Cold and hot starts both show a negative
-midpoint estimator at R=T=4. An unsmeared square must give zero
-by symmetry. Queue ym/audit-01 with shared gauge fields at three
-source widths to test the dependence. No ground-state claim.
+ym/walls-01 completed 12,800 configurations and ym/flux-01 finished
+5,632 measurements on a1414c6. Cold and hot starts both show a
+negative midpoint estimator at R=T=4. An unsmeared square must
+give zero by symmetry. ym/audit-01 is testing three source widths
+on shared configurations at 89a22da. No ground-state claim.
 
 ## Light propagation
 
