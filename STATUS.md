@@ -5,11 +5,11 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Smooth tunnels
 
-**tunnels-01 from 1fa99e3.** Prepare CPU tunnel-grid-01 with
-eight smooth profiles and eight lengths at 40 nm axial clearance.
-Separate the negative length from the device length. Compare physical
-and background-subtracted thermal measures separately. The initial
-compensation search requires 10 nJ/m² of negative contribution.
+**tunnels-01 from 1fa99e3.** CPU tunnel-grid-01 completed
+152 finite channels and controls. In this Al sweep the negative
+intervals disappear at large aspect ratio. Prepare tunnel-search-01
+for smooth surface currents, differential evolution and comparison
+with PEC at 40 nm clearance. Require 10 nJ/m² for ratio ranking.
 
 ## Accessible null stress
 
