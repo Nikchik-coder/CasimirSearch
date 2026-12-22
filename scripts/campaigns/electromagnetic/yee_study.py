@@ -25,6 +25,7 @@ class Settings:
     cutoff: float = 32.0
     spacing: float = 0.32
     grading: float = 0.0
+    mask: int | None = None
 
 
 def cuboid(gap):
@@ -101,11 +102,9 @@ def calibration(lab):
     print("Pointwise volume errors", checks, flush=True)
 
 
-def experiment(lab, boxes=None):
+def schedule(lab, boxes, series):
     rows = []
     settings = {}
-    if boxes is None:
-        boxes = inputs()
     cases = {
         k: {"side": side, "walls": [asdict(f) for f in faces]}
         for k, (side, faces) in boxes.items()
@@ -142,18 +141,28 @@ def experiment(lab, boxes=None):
             flush=True,
         )
 
+    for args in series:
+        run(*args)
+    save("complete")
+
+
+def sweep(boxes):
     for density in (10, 14, 18):
-        run(f"uniform{density}", Settings(density), boxes)
+        yield (f"uniform{density}", Settings(density), boxes)
     chosen = [
         k for k in boxes if k in ("closed", "gap-0.1", "gap-0.01", "gap-0.025")
     ] or list(boxes)
     fine = Settings(18, grading=0.55)
-    run("graded14", replace(fine, density=14), boxes)
-    run("graded18", fine, boxes)
-    run("period", replace(fine, period=10.0), chosen)
-    run("frequency", replace(fine, order=40, cutoff=40.0, spacing=0.26), chosen)
-    run("probes", replace(fine, count=8), chosen)
-    save("complete")
+    yield ("graded14", replace(fine, density=14), boxes)
+    yield ("graded18", fine, boxes)
+    yield ("period", replace(fine, period=10.0), chosen)
+    yield ("frequency", replace(fine, order=40, cutoff=40.0, spacing=0.26), chosen)
+    yield ("probes", replace(fine, count=8), chosen)
+
+
+def experiment(lab):
+    boxes = inputs()
+    schedule(lab, boxes, sweep(boxes))
 
 
 if __name__ == "__main__":

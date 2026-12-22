@@ -77,3 +77,16 @@ class MaxwellTests(unittest.TestCase):
         np.testing.assert_allclose(
             s * (np.exp(-s[:, None] * t) @ w), 1, atol=5e-12, rtol=0
         )
+
+    def test_removal_keeps_identical_grid(self):
+        from casimir_search.em.yee import volume
+
+        faces = [
+            Rectangle((-0.5, -0.5, 0.5), (0.5, 0.5, 0.5)),
+            Rectangle((-0.4, -0.4, -0.5), (0.4, 0.4, -0.5)),
+        ]
+        a, x = volume(faces, 0.3, 2, 4, 6, 6, 20, mask=1)
+        b, y = volume(faces, 0.3, 2, 4, 6, 6, 20, mask=3)
+        self.assertEqual(x["shape"], y["shape"])
+        self.assertLess(x["edges"], y["edges"])
+        self.assertFalse(np.allclose(a, b))

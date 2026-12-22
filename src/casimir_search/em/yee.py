@@ -207,6 +207,7 @@ def volume(
     *,
     spacing=0.32,
     grading=0.0,
+    mask=None,
     runtime=CPU,
 ):
     """Scattered stress at cubic midpoints. Vacuum is the same empty periodic cell."""
@@ -218,6 +219,10 @@ def volume(
     ):
         raise ValueError("Invalid volume quadrature")
     axes = list(grid(rectangles, density, period, grading))
+    if mask is not None:
+        if not 0 < mask < 1 << len(rectangles):
+            raise ValueError("Invalid subset")
+        rectangles = [r for i, r in enumerate(rectangles) if mask & (1 << i)]
     blocks = list(wall_blocks(rectangles, axes))
     dim = sum(b.size for b in blocks)
     if dim > 18500 or max(map(len, axes)) > 220:

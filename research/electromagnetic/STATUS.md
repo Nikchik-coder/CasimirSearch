@@ -7,8 +7,12 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 `mechanism-01` finished 221 distinct solves. The pair term ranges
 from −0.16872 to −0.16765. Higher orders together oppose it on all
 three meshes. `closed-01` finished the CPU reference. `scaling-01`
-is running 78 designs on two grids. Next run the target-size
-searches, the independent volume solver and matched edge controls.
+finished 78 designs on two grids. Six to twenty faces gave similar
+results in the close channel. The flat pair led with a common floor
+of one. Run `box-01` completed screening 784 proposals and is refining
+the leading designs. Next compare the independent volume inverse
+against the gap experiment and repeat the subset study on fixed
+volume grids.
 
 ## Phase 5
 
