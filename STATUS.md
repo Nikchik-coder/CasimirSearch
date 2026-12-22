@@ -8,8 +8,9 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 **tunnels-01 from 1fa99e3.** CPU tunnel-grid-01 and GPU
 tunnel-search-01 completed. A coarse apparent negative complete
 ray at a knife edge reversed on refinement. Preserve the failures.
-Prepare tunnel-refine-01 with bounded port slopes, independent Al
-and PEC objectives and radius-graded panels for the length sweep.
+GPU tunnel-refine-01 running with bounded port slopes. Start CPU
+tunnel-modes-01 for an independent periodic Maxwell solve,
+cylinder shape derivative and clamped bound.
 
 ## Accessible null stress
 
