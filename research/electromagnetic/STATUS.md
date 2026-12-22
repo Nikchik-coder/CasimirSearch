@@ -4,10 +4,11 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 ## Variable clearance and accessible energy
 
-clearance-01 and transition-01 complete. The numerical optimum at
-h=0.20 is near a=0.49023. interior-01 failed the complex quadrature
-at mode 45. interior-02 increases precision and moves the split with
-the bounded tail. gap-01 running on two GPUs, 106/204 saved.
+interior-02 succeeded after interior-01 failed at mode 45. At h=0.20,
+a=0.490 improves on both removal and offset by more than 5%. The
+numerical optimum of transition-01 is near 0.49023. clearance-01
+completed. gap-01 is running, both GPUs passed calibration.
+plates-01 and an interval replay are ready for cluster CPUs.
 
 ## Strong hollow shell and convexity
 
