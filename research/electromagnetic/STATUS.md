@@ -2,6 +2,13 @@
 
 Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../scripts/campaigns/electromagnetic/README.md) · [Equations](METHOD.md) · [Map viewer](../../results/electromagnetic/compare.html)
 
+## Cellular structures
+
+Preparing cellular-01. Both levels of the 106 closed and coupled-cell
+cases pass mesh preflight. Compare homologous polyhedral cores and a
+common central ball separately. Follow with dispersive film controls,
+material budgets and finite-device projections.
+
 ## Variable clearance and accessible energy
 
 [Results](../../results/electromagnetic/clearance-01/README.md) · [Interactive explorer](../../results/electromagnetic/clearance-01/report.html) · [Artifact checks](../../results/electromagnetic/clearance-01/floor.csv)
