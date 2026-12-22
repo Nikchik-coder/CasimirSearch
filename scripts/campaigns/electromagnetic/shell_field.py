@@ -42,6 +42,30 @@ def probes(side, grid):
 def evaluate(s, level, rt):
     bodies, info = build(s, level.n, level.flip, level.grade)
     points, w = probes(s.side, level.grid)
+    if level.solver in ("dipole", "dual"):
+        from casimir_search.em.rounded_family import area
+        from casimir_search.em.sources import interior
+
+        # The analytic surface, not the visualization mesh, is collocated.
+        info.update(
+            area=area(s.k, s.side),
+            clearance=0.35,
+            chord_clearance=0.35,
+            scale=1.0,
+            faces=0,
+        )
+        field = interior(
+            s,
+            points,
+            level.n,
+            level.order,
+            level.cutoff,
+            depth=level.grade or 0.35,
+            dual=level.solver == "dual",
+            runtime=rt,
+        )
+        rt.sync()
+        return field, info, points, w, []
     if level.solver != "rwg":
         raise ValueError(level.solver)
     field = integrate(
@@ -105,7 +129,9 @@ def compute(root, key, s, level):
             t=f.tensor,
             e=f.electric,
             m=f.magnetic,
-            triangles=np.concatenate([b.triangles for b in bodies]),
+            triangles=np.concatenate([b.triangles for b in bodies])
+            if bodies
+            else np.empty((0, 3, 3)),
         )
     temp.replace(root / (key + ".npz"))
     return dict(

@@ -60,3 +60,20 @@ class ShellTests(unittest.TestCase):
                 info["diameter"],
                 places=9,
             )
+
+    def test_external_dipoles(self):
+        from casimir_search.em.sources import interior, traces
+
+        a = np.array([[0.2, 0.1, 0.4]])
+        b = np.array([[-0.1, 0.5, 0]])
+        for t in (False, True):
+            x = traces(a, b, 1.3, np, curl=t)
+            np.testing.assert_allclose(x, traces(b, a, 1.3, np, curl=t).swapaxes(2, 3))
+        for t in (False, True):
+            f = interior(Shell(0.0), np.zeros((1, 3)), 4, 12, 25.0, depth=0.65, dual=t)
+            u = f.tensor[0, 0, 0]
+            if t:
+                self.assertAlmostEqual(u, -0.275576435, delta=0.003)
+            np.testing.assert_allclose(
+                f.tensor[0, 1:, 1:], np.eye(3) * u / 3, atol=1.0e-10
+            )

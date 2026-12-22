@@ -4,8 +4,9 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 ## Clearance-matched shells
 
-Run `controls-01` reproduced the references and crossing at 0.32898343. First field test in `shells-01`
-is the uniformly offset shell followed by both endpoints. Area ≤ 18 L².
+Run `controls-01` reproduced the references and crossing at 0.32898343. The best rounded design in `shells-01`
+is the uniform offset at each target size. At 0.30 L it scored −0.46750.
+Next test the analytic surfaces by exterior-source collocation in `sources-01`.
 
 ## Phase 6
 
