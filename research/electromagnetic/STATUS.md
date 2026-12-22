@@ -2,6 +2,14 @@
 
 Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../scripts/campaigns/electromagnetic/README.md) · [Equations](METHOD.md) · [Map viewer](../../results/electromagnetic/compare.html)
 
+## Accessible null stress
+
+**passages-01 from abba4d6.** CPU passage-scan-01 prepared for open
+335 nm chambers, a 34 nm web, annular plates, toroids and channels.
+Screen the axial stress at zero temperature with infinite vacuum leads.
+Check the plate limit before interpreting any ranking. Retain the
+positive part and the exterior on each side.
+
 ## Whole-device optimization
 
 **devices-01 complete from 5445656.** [Report](../../results/electromagnetic/devices-01/README.md) · [Interactive comparison](../../results/electromagnetic/devices-01/report.html) · [Leaderboards](../../results/electromagnetic/devices-01/leaders.csv) · [Run record](../../results/electromagnetic/devices-01/manifest.json)
