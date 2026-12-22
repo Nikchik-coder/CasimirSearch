@@ -20,8 +20,10 @@ The corrected run finished 792 thermal and 235 engineering cases.
 device-cells-01 tests periodic refinements and non-spherical finite films.
 Both cards are idle after 138 s per card in two successful launches.
 All 172 periodic and 231 individual shape cases finished. device-audit-01 finished. The first freeform screen suggested a packing gain.
-Next use the third and final attempt device-free-01 with exact cubic-symmetry
-support planes, a fixed external 50 nm gap and a second transmission solve.
+device-free-01 completed 140 trials. All three GPU attempts are closed.
+Both cards returned to idle after 195 s per card. The refined Galerkin
+and collocation results agree near 2.903 mJ/m³ for an isolated-cell
+projection at fixed gap. Next audit the full comparisons and render them.
 
 ## Cellular structures
 
