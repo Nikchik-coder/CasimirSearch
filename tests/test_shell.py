@@ -89,3 +89,10 @@ class ShellTests(unittest.TestCase):
                 info["diameter"] + info["gap"], s.gap + s.port, places=8
             )
             self.assertAlmostEqual(info["clearance"], 0.35, places=9)
+
+    def test_local_bore(self):
+        for size in (8, 12, 16, 18):
+            bodies, info = build(Shell(0.15, port=0.20, local=True, refit=True), size)
+            self.assertLessEqual(info["faces"], 4096)
+            self.assertAlmostEqual(info["diameter"], 0.2, places=8)
+            self.assertEqual(topology(bodies[0].triangles)[2], 0)

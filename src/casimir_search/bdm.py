@@ -57,7 +57,9 @@ def linear_flux(bodies):
     return Currents(np.asarray(points), tuple(matrices[:3]), matrices[3], tuple(blocks))
 
 
-def direct_linear_flux(bodies, points, *, order, cutoff, runtime, panels, batch=96):
+def direct_linear_flux(
+    bodies, points, *, order, cutoff, runtime, panels, batch=96, split=False
+):
     """Assemble a single coupled system with no pair decomposition."""
     from .em.basis import assemble
     from .em.green import VacuumKernel, probe_fields
@@ -81,6 +83,7 @@ def direct_linear_flux(bodies, points, *, order, cutoff, runtime, panels, batch=
     )
     probes = xp.asarray(points)
     accum = xp.zeros((len(points), 3, 3), dtype=xp.float64)
+    parts = xp.zeros((2, len(points))) if split else None
     with runtime.errors():
         for k, w in zip(*rule(order, 0, cutoff), strict=True):
             factor = runtime.factor(assemble(kernel.evaluate(k), basis, k))
@@ -94,8 +97,17 @@ def direct_linear_flux(bodies, points, *, order, cutoff, runtime, panels, batch=
                     y = runtime.whiten(factor, source.reshape(-1, len(factor)).T)
                     y = y.T.reshape(-1, 3, len(factor))
                     accum[sl] += sign * (w / np.pi) * (y @ y.swapaxes(1, 2))
+                    if split:
+                        parts[int(sign < 0), sl] += (
+                            sign * (w / (2 * np.pi)) * xp.sum(y * y, axis=(1, 2))
+                        )
                     del y
                 del f, source
             del factor
     runtime.sync()
-    return stress_tensor(runtime.host(accum))
+    tensor = stress_tensor(runtime.host(accum))
+    if split:
+        from .em.integrate import Field
+
+        return Field(tensor, *runtime.host(parts), basis.divergence.shape[1])
+    return tensor

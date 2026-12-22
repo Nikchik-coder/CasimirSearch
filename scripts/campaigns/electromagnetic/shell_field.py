@@ -66,6 +66,20 @@ def evaluate(s, level, rt):
         )
         rt.sync()
         return field, info, points, w, []
+    if level.solver == "bdm":
+        from casimir_search.bdm import direct_linear_flux
+
+        f = direct_linear_flux(
+            bodies,
+            points,
+            order=level.order,
+            cutoff=level.cutoff,
+            runtime=rt,
+            panels=PanelRule(level.panel, near=1.5),
+            split=True,
+        )
+        rt.sync()
+        return f, info, points, w, bodies
     if level.solver != "rwg":
         raise ValueError(level.solver)
     field = integrate(

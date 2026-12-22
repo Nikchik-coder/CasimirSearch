@@ -22,6 +22,7 @@ class Shell:
     gap: float = 0.0
     modes: tuple = ()
     refit: bool = False
+    local: bool = False
 
     @property
     def kind(self):
@@ -147,7 +148,7 @@ def assemble(s, n, flip, grade):
     for axis, sign in product(range(3), (-1, 1)):
         tri = base.copy()
         if axis == 2 and s.port:
-            tri = bored(nodes, s, n, flip)
+            tri = (local_bore if s.local else bored)(nodes, s, n, flip)
         tri[:, :, 0] *= sign
         if sign == -1:
             tri = tri[:, ::-1]
@@ -256,3 +257,16 @@ def bored(nodes, s, n, flip):
     return grid_faces(
         np.concatenate([nodes, nodes[:, :1]], axis=1).transpose(1, 0, 2), flip
     )
+
+
+def local_bore(nodes, s, n, flip):
+    """Keep curved walls on the welded grid. Remesh just the central square."""
+    m = min(3, max(2, n // 5))
+    a = n // 2
+    i, j = np.indices((n, n))
+    mask = (i < a - m) | (i >= a + m) | (j < a - m) | (j >= a + m)
+    keep = grid_faces(nodes, flip).reshape(n, n, 2, 3, 3)[mask].reshape(-1, 3, 3)
+    patch = nodes[a - m : a + m + 1, a - m : a + m + 1]
+    if patch[-1, -1, 1] <= s.port / (2 * np.cos(np.pi / (8 * m))):
+        raise ValueError("Too few port layers")
+    return np.concatenate([keep, bored(patch, s, 2 * m, flip)])
