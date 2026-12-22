@@ -7,7 +7,9 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 Run `controls-01` reproduced the references and crossing at 0.32898343. The best rounded design in `shells-01`
 is the uniform offset at each target size. At 0.30 L it scored −0.46750.
-Next test the analytic surfaces by exterior-source collocation in `sources-01`.
+Run `sources-01` finished. The dual solution gives −0.47075. The electric
+dipole representation fails the cube control. Next compare ports and seams
+on fixed and refitted parents in `cuts-01`.
 
 ## Phase 6
 

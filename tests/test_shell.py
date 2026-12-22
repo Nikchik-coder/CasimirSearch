@@ -77,3 +77,15 @@ class ShellTests(unittest.TestCase):
             np.testing.assert_allclose(
                 f.tensor[0, 1:, 1:], np.eye(3) * u / 3, atol=1.0e-10
             )
+
+    def test_refit(self):
+        for s in (
+            Shell(0.15, port=0.05, refit=True),
+            Shell(0.0, gap=0.10, refit=True),
+            Shell(0.15, gap=0.02, refit=True),
+        ):
+            _, info = build(s, 8)
+            self.assertAlmostEqual(
+                info["diameter"] + info["gap"], s.gap + s.port, places=8
+            )
+            self.assertAlmostEqual(info["clearance"], 0.35, places=9)

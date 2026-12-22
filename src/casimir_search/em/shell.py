@@ -1,6 +1,6 @@
 """Conforming cubed-sphere charts and geometric certificates for the PEC shells."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import product
 
 import numpy as np
@@ -29,7 +29,7 @@ class Shell:
 
     def __post_init__(self):
         radius(self.k, self.side)
-        if not (0 <= self.port <= 0.20 and 0 <= self.gap <= 0.10) or (
+        if not (0 <= self.port <= 0.23 and 0 <= self.gap <= 0.12) or (
             self.port and self.gap
         ):
             raise ValueError("Choose ports or segmentation")
@@ -165,22 +165,27 @@ def assemble(s, n, flip, grade):
 
 
 def build(s, n, flip=False, grade=0.0):
-    pieces = assemble(s, n, flip, grade)
-    mesh = np.concatenate(pieces)
     t = s.side / 2
-    raw = clearance(mesh, t)
-    scale = 1.0
-    if raw < H - 1e-11 or (s.refit and raw > H + 1e-11):
-        # A shrink is only allowed where the seam or bore permits it.
-        lower = max(0.85, H / raw) if raw > H else 1.0
-        scale = brentq(
-            lambda f: clearance(mesh * f, t) - H,
-            lower,
-            max(1.0, H / raw) + 1e-10,
-            xtol=1.0e-12,
-        )
-    if scale < 1.0 - 1e-9 and (s.gap or s.port):
-        raise ValueError("Refit requires oversizing the cut")
+    cut = s
+    # Match the physical cut after the mesh chord correction. The
+    # fixed-parent series instead preserves the unscaled analytic cut.
+    for _ in range(10):
+        pieces = assemble(cut, n, flip, grade)
+        mesh = np.concatenate(pieces)
+        raw = clearance(mesh, t)
+        scale = 1.0
+        if raw < H - 1e-11 or (s.refit and raw > H + 1e-11):
+            scale = brentq(
+                lambda f, mesh=mesh: clearance(mesh * f, t) - H,
+                min(1.0, H / raw) - 1.0e-10,
+                max(1.0, H / raw) + 1.0e-10,
+                xtol=1.0e-12,
+            )
+        if not s.refit or abs(scale * (cut.gap + cut.port) - s.gap - s.port) < 1.0e-9:
+            break
+        cut = replace(s, gap=s.gap / scale, port=s.port / scale)
+    else:
+        raise ValueError("Cut refit did not converge")
     pieces = [v * scale for v in pieces]
     mesh = np.concatenate(pieces)
     count, rim, chi = topology(mesh)
@@ -202,9 +207,33 @@ def build(s, n, flip=False, grade=0.0):
         "components": count,
         "rim": rim,
         "faces": len(mesh),
-        "gap": s.gap * scale,
-        "diameter": s.port * scale,
+        "gap": cut.gap * scale,
+        "diameter": cut.port * scale,
     }
+    if s.port:
+        # Minimum axial distance lies on an edge unless a projected
+        # triangle contains the axis. Signed areas detect that case.
+        v = mesh[:, :, :2]
+        q = np.roll(v, 1, axis=1)
+        z = v[:, :, 0] * q[:, :, 1] - v[:, :, 1] * q[:, :, 0]
+        if np.any((z.min(1) > 1.0e-14) | (z.max(1) < -1.0e-14)):
+            raise ValueError("Bore blocked")
+        d = q - v
+        f = np.clip(-dot(v, d) / np.maximum(dot(d, d), 1.0e-30), 0.0, 1.0)
+        achieved = 2 * np.linalg.norm(v + f[:, :, None] * d, axis=2).min()
+        if achieved < s.port - 1.0e-8:
+            raise ValueError("Insufficient port")
+        info["diameter"] = float(achieved)
+    if s.gap:
+        # Separation follows on whole triangles by convexity. A
+        # mirrored witness reaches the bound for symmetric charts.
+        for i, piece in enumerate(pieces):
+            axis = i // 2
+            signed = (1 if i % 2 else -1) * piece[:, :, axis]
+            if (
+                signed - abs(np.delete(piece, axis, axis=2)).max(2)
+            ).min() < s.gap / np.sqrt(2) - 1.0e-8:
+                raise ValueError("Gap violation")
     return [Surface(v) for v in (pieces if s.gap else [mesh])], info
 
 
@@ -216,6 +245,7 @@ def bored(nodes, s, n, flip):
     inner = radius0 * np.stack([np.cos(angle), np.sin(angle)], axis=1)
     rings = [ring]
     for f in np.linspace(0, 1, n // 2 + 1)[1:]:
+        f = 1 - (1 - f) ** (1.7 if s.port < 0.08 else 1.4)
         yz = (1 - f) * ring[:, 1:] + f * inner
         rem = radius(s.k, s.side) ** 2 - np.sum(
             np.maximum(abs(yz) - s.k, 0.0) ** 2, axis=1
