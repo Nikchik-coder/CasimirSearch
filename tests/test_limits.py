@@ -58,3 +58,25 @@ class IntegratedTest(unittest.TestCase):
                 ref["N_segment_J_m2"] / ref["E_negative_J"] * r**2, -2 if f else -4
             )
         self.assertGreater(ref["E_field_J"], ref["E_negative_J"])
+
+
+class PortableTest(unittest.TestCase):
+    def test_report_contains_both_data_and_generator(self):
+        import runpy
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        script = (
+            Path(__file__).resolve().parents[1] / "scripts/campaigns/limits/report.py"
+        )
+        with TemporaryDirectory() as temp:
+            path = Path(temp)
+            for name in ("string", "matched", "bounds", "modes"):
+                (path / f"{name}.csv").write_text(
+                    "value\n</script>\n", encoding="utf-8"
+                )
+            runpy.run_path(str(script))["build"](path)
+            html = (path / "report.html").read_text(encoding="utf-8")
+            self.assertNotIn("__DATA__", html)
+            self.assertEqual(html.count("</script>"), 1)
+            self.assertIn("function draw()", html)
