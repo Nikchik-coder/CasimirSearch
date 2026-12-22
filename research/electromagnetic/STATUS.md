@@ -4,12 +4,12 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 ## Strong hollow shell and convexity
 
-CPU `pressure-01` certified a 20.57991% improvement for removal and
-19.53359% for halving the inner radius. CPU `strong-01` agreed at 40
-modes but overflowed at 60. Keep the failed FP64 rows. Next run
-`strong-02` with ratios, and `green-01` for the two shell limits,
-planar stress and the cubic coefficient. Plan two-device deterministic
-FP64 shape checks with durable pair checkpoints and a 30-minute cap.
+CPU `pressure-01` certified +20.57991% on removal and +19.53359% for
+halving the inner radius. `strong-01` overflowed at 60 modes. Scaled
+`strong-02` agreed to 13 decimal places. `green-01` found a cubic sign
+transition at R/r near 1.356897 and recovered the negative plate limit.
+Next check the continuous family with `family-01` and compare convex
+and nonconvex targets with both devices, pair checkpoints and a 30-minute cap.
 
 ## Uniform-offset principle
 
