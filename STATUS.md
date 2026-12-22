@@ -5,14 +5,14 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Cellular structures
 
-voids-01 completed 452 radial evaluations including thin spherical walls.
-Some submicron chamber cores stay negative at 300 K. Check the load via
-a separate radial calculation. laminates-01 completed 530 periodic records,
-660 finite-gap records and 18 small-conductivity benchmarks. All tested
-300 K normal-metal stack means are positive. cellular-01 retained 36 coarse
-records. All three attempts stopped at the first disordered pair with a
-Cholesky failure. Quarantine those four cells. Prepare 60 CPU comparisons
-in cell-cpu-01. No GPU work running.
+cell-cpu-01 running the 60-case fallback after cellular-01 retained
+36 coarse records and stopped at a disordered pair on all three
+factorization attempts. Quarantine the four irregular shapes. Both
+GPUs idle. voids-01 completed 452 radial evaluations including thin
+spherical walls. Some submicron chamber cores stay negative at 300 K.
+Prepare direct matching in void-check-01. laminates-01 completed 530 periodic
+records, 660 finite-gap records and 18 small-conductivity benchmarks.
+All tested 300 K normal-metal stack means are positive.
 
 ## Variable clearance and accessible energy
 
