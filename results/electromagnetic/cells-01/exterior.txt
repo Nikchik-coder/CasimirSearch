@@ -1,0 +1,6 @@
+42f829a66b9449085eb9656eb83d3cc6e53b0bf1
+Tue Dec 22 11:26:52 UTC 2026
+.venv/bin/python -u scripts/campaigns/electromagnetic/controls/exterior.py runs/electromagnetic/exterior-01
+Python 3.12.14
+2.5.5 1.18.1
+Tue Dec 22 11:26:57 UTC 2026
