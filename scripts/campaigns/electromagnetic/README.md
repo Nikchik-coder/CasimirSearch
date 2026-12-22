@@ -601,3 +601,67 @@ mkdir "$out" && (ulimit -v 6291456 && CUDA_VISIBLE_DEVICES='' timeout -k 5s 900s
 * `pack_cells.py` takes a new output directory. It expects the historical private run names on the cluster. It audits both GPU archives and the CPU solve count, exports all FP64 probes, and applies the comparison protocols. The exterior evidence arrived separately after the pack. To review a different run, map the private run names explicitly. Keep failed attempts. The original exporter stopped on a duplicate volume keyword. Its partial outputs were preserved, then `dd00b1f` separated `void_volume` from the mask `volume`.
 
 In `fields.npz` the key is `<run>_<key>_<mask>` with columns x, y, z, weight, then row-major static 4×4 stress. The `features` arrays hold separate diagnostics with placeholder unit weights. In `fields.csv` the ray weights measure length. Mesh arrays in `mesh.npz` are indexed by GPU case key. `cube_map.npz` contains a 19³ image grid. `profiles.npz` and `spheres.npz` follow the q=1 order of their respective CSVs. The sphere fields store r, density, radial and tangential stress including the bath. `radial_map.npz` uses fractional radius and SI fields for 50 nm films at 300 K. All paths in the portable evidence are repository-relative.
+## Whole-device optimization
+
+[Results](../../../results/electromagnetic/devices-01/README.md) · [Manifest](../../../results/electromagnetic/devices-01/manifest.json) · [Methods](../../../research/electromagnetic/DEVICE.md)
+
+Rebuild the dashboard and objective tables from the portable archive without running the cluster jobs.
+
+```bash
+em=scripts/campaigns/electromagnetic
+.venv/bin/python "$em/device_report.py" results/electromagnetic/devices-01
+.venv/bin/python -m unittest discover -s tests -p 'test_device_archive.py'
+```
+
+Open `results/electromagnetic/devices-01/report.html` in a browser. The page embeds the fields and uses no web libraries.
+
+### CPU replay
+
+Use the cluster checkout and its local environment. For a replay choose a fresh parent below `runs/electromagnetic`. The following commands record the manifest fields that `pack_devices.py` expects. Keep a single thread per worker. The CPU jobs use up to 12 concurrent processes. High orders of the mode-converting problem are the most expensive. Preserve any nonzero exit and use a new directory for corrections.
+
+```bash
+em=scripts/campaigns/electromagnetic
+py=.venv/bin/python
+base=runs/electromagnetic/device-replay
+mkdir "$base" || exit 1
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+device_cpu_case() (
+    dir="$base/$1"
+    entry="$em/controls/$2.py"
+    shift 2
+    mkdir "$dir" || exit 1
+    export CUDA_VISIBLE_DEVICES='' LC_ALL=C
+    ulimit -v 6291456
+    {
+        git rev-parse HEAD
+        date -u
+        echo "$py -u $entry $dir $*"
+        "$py" -V
+        "$py" -c 'import numpy,scipy;print(numpy.__version__,scipy.__version__)'
+        rc=0
+        timeout -k 5s 900s "$py" -u "$entry" "$dir" "$@" > "$dir/log" 2>&1 || rc=$?
+        echo "$rc" > "$dir/exit"
+        date -u
+    } > "$dir/manifest" 2>&1
+    exit "$rc"
+)
+device_cpu_case device-check-01 device_check &&
+device_cpu_case device-search-01 device_search &&
+device_cpu_case device-final-02 device_check "$base/device-search-01" &&
+device_cpu_case device-material-02 device_material &&
+device_cpu_case device-audit-01 device_audit &&
+device_cpu_case device-array-01 device_array &&
+device_cpu_case device-coating-01 device_coating
+```
+
+The historical `device-final-01` invocation missed the second argument. `device-material-01` rejected overlapping longitudinal layers. Both appear in the archive and can be omitted from a replay. The radial grid uses 15 angular orders and cutoff 40, followed by 30/70 and 48/98. Independent four-wave matching uses 27/82. The extended 10 nm sign scan uses 125/260 and 215/420. Thermal film comparisons use 17/46 and 38/86. The four recorded optical thicknesses come from one evaporation series. Keep the 300 K film fit fixed when replaying the other bath temperatures.
+
+### GPU replay and export
+
+The recorded GPU allocation is closed. For a separately authorized replay, the launcher takes a fresh ID, selector and time ceiling in seconds. Use `CUDA_VISIBLE_DEVICES=0,1 bash "$em/topology.sh" "$id" "$selector" "$seconds"` on the designated idle node. The three historical selector and ID pairs were `device_lattice` / `device-lattice-01`, `device_cells` / `device-cells-01` and `device_free` / `device-free-01`. Their nominal timeout arguments were 1100, 1700 and 1400 seconds, each set within the **remaining aggregate time** at its launch. Do not add these ceilings or reset the allocation between jobs. The total measured time was 195 s per GPU, one attempt per selector, one CPU thread per process, 24 GiB CuPy pool, 16 GiB process data, with paired durable checkpoints. Inspect the revision and the full plan before resuming. No transfer of private logs is needed.
+
+* `device_lattice.py` evaluates 68 vector-wave comparisons with periodic phases. `device_cells.py` repeats selected cases with normalized rotations, tunes the spherical pair and surveys 47 shape definitions, including scrambled Sobol seed 550. For the historical first sweep use `5460c8a`. Current code uses the corrected rotations. Its matched mean changes relative to the earlier archive are below 2 × 10⁻¹⁴ J/m³.
+* `device_free.py` uses deterministic stages. Select the shape by a grid, refine the 12 best, search a neighborhood, vary scale and wall and verify finalists by two independent matching implementations. Angular levels are 7/10/13 for Galerkin and 8/11/14 for QR. Retain all coarse failures to agree, even when the finest values coincide.
+* `pack_devices.py INPUT OUTPUT` accepts the common private parent and a fresh destination. For a replay, map the three new GPU directories to the historical names using local symbolic links under the new parent. The two late CPU tables are included automatically. Then run `pack_free.py INPUT OUTPUT` and `device_report.py OUTPUT`. Both exporters use only reviewed fields. The manifest contains revisions and times. Historical times and device counters vary on replay.
+
+All new calculations use FP64, with pairs of doubles for Bloch phases. `q` in the lattice table counts the reciprocal samples per axis. In the other files it indexes the resolution within that experiment. `T` is kelvin. Sizes and gaps are nm. In `verified.csv` the unprefixed metrics refer to the listed core diameter, and `all_` entries refer to the full scoring cut. In `shapes.csv` each `u_D` is the signed mean in J/m³ of a centered ball of diameter D nm. `mJ_m3` in that file negates the best signed sum. `signed` in `free.csv` and `coating.csv` keeps its physical sign. In `array.csv` the measurement shift is in J/m³ of core and `mJ_change` includes the packing factor. The leaderboards use positive magnitudes, mJ/m³ or µJ/kg. Numerical values within roundoff of zero can have either sign.

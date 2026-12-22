@@ -135,5 +135,29 @@
         "versions": "['2.5.5', '1.18.1', '13.6.0']"
       }
     ]
+  },
+  "device-array-01": {
+    "revision": "76c4d818294ae646cbaa84bff125b39bbe2d10aa",
+    "exit": 0,
+    "start": "Tue Dec 22 12:12:50 UTC 2026",
+    "end": "Tue Dec 22 12:14:36 UTC 2026",
+    "seconds": 106,
+    "python": "Python 3.12.14",
+    "numpy_scipy": "2.5.5 1.18.1",
+    "exports": [
+      "array"
+    ]
+  },
+  "device-coating-01": {
+    "revision": "9c860b00e015b1a07cc0a3dad445a85d804c9c82",
+    "exit": 0,
+    "start": "Tue Dec 22 12:17:04 UTC 2026",
+    "end": "Tue Dec 22 12:17:22 UTC 2026",
+    "seconds": 18,
+    "python": "Python 3.12.14",
+    "numpy_scipy": "2.5.5 1.18.1",
+    "exports": [
+      "coating"
+    ]
   }
 }

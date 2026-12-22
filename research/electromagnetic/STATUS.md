@@ -4,26 +4,25 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 ## Whole-device optimization
 
-**devices-01 in progress from 5445656.** device-check-01 reproduced
-2.05855, 2.14582 and 2.82287 mJ/m³. device-search-01 ran 2,652 grid
-points plus 36 local searches. device-final-01 repeated only the controls
-due to a missing argument. device-final-02 checked all 18 finalists by
-direct spherical waves. The 300 K volume leader is near 366.3/34.33 nm.
-device-lattice-01 completed 68 periodic cases in 33 s per card.
-The 366/35 nm FCC signed-core correction is about −0.00090 J/m³.
-Next test full-precision directions, film response and cell shapes.
-device-material-01 stopped after the tolerance and roughness tests.
-The static longitudinal layers overlapped beyond the approximation's
-cutoff. device-material-02 retains both longitudinal waves.
-The corrected run finished 792 thermal and 235 engineering cases.
-device-cells-01 tests periodic refinements and non-spherical finite films.
-Both cards are idle after 138 s per card in two successful launches.
-All 172 periodic and 231 individual shape cases finished. device-audit-01 finished. The first freeform screen suggested a packing gain.
-device-free-01 completed 140 trials. All three GPU attempts are closed.
-Both cards returned to idle after 195 s per card. The refined Galerkin
-and collocation results agree near 2.903 mJ/m³ for an isolated-cell
-projection at fixed gap. device-array-01 completed 14 checks on CPUs, including a projected
-−2.9270 mJ/m³ signed sum. Next compare coatings on the same shape.
+**devices-01 completed from 5445656.** [Report](../../results/electromagnetic/devices-01/README.md) · [Interactive comparison](../../results/electromagnetic/devices-01/report.html) · [Three leaderboards](../../results/electromagnetic/devices-01/leaders.csv) · [Run record](../../results/electromagnetic/devices-01/manifest.json)
+
+The 300 K independent sphere results reproduce 2.05855, 2.14582
+and 2.82287 mJ/m³ in magnitude. At fixed 50 nm gap the strongest
+bare freeform FCC prediction is −2.9270 mJ/m³ in selected 140 nm
+cores. It gains about 3% over the best tested periodic sphere by
+packing more cells. Retain the 34 and 35 nm nominal walls together.
+Material assumptions dominate the shape gain. A planar film fit
+with a modeled 2 nm oxide gives −1.6705 versus −1.6251 mJ/m³ for
+paired independent cells. No negative total energy is inferred.
+
+CPU device-check-01, device-search-01, device-final-02, device-audit-01,
+device-material-02, device-array-01 and device-coating-01 completed.
+The earlier control-only rerun and rejected longitudinal approximation
+remain recorded. GPU device-lattice-01, device-cells-01 and device-free-01
+finished 543 cases in 195 seconds per card. Both cards returned to idle.
+The GPU allocation is closed. The separate device-web-01 CPU check
+will test shared metal. Next compare coupled coated cells using measured
+process data and a matched physical wall or mass constraint.
 
 ## Cellular structures
 

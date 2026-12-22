@@ -4,6 +4,21 @@
 theory. [Project status](STATUS.md) · [Repository map](MAP.md) · [Architecture](ARCHITECTURE.md) ·
 [Electromagnetic study](research/electromagnetic/STATUS.md) · [Scalar study](research/shapes_3d/STATUS.md)
 
+[Whole-device study](results/electromagnetic/devices-01/README.md) · [Interactive dashboard](results/electromagnetic/devices-01/report.html) · [Leaderboards](results/electromagnetic/devices-01/leaders.csv) · [Mathematical notes](research/electromagnetic/DEVICE.md)
+
+**A small change in shape lets more chambers fit.** At 300 K and
+50 nm minimum gap the leading bare aluminum model predicts a signed
+sum of −2.927 mJ in selected cores per cubic metre of device. It uses
+gently deformed FCC cells with a 366 nm reference diameter and 34 nm
+nominal wall. That is about 3% more negative than the best periodic
+sphere tested. A modeled oxide layer and film data affect the result
+more than the geometry. The device's total energy is unknown.
+
+Open the new dashboard in a browser with
+`xdg-open results/electromagnetic/devices-01/report.html` on Linux.
+Choose **FCC layer** to see how the cells fit together, or **Radial fields**
+to inspect the sign changes in spherical chambers.
+
 [Cellular structures](results/electromagnetic/cells-01/README.md) · [Offline 3D dashboard](results/electromagnetic/cells-01/report.html) · [Scaling and coupling](research/electromagnetic/CELLULAR.md) · [Literature](research/electromagnetic/CELL_REVIEW.md)
 
 **Can microscopic chambers sustain negative energy on a macroscopic scale?**

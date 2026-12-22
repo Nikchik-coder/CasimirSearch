@@ -57,6 +57,8 @@ def main(src, dst):
         ("device-final-01", []),
         ("device-final-02", ["verified", "zeros", "profiles"]),
         ("device-material-01", []),
+        ("device-array-01", ["array"]),
+        ("device-coating-01", ["coating"]),
         ("device-material-02", ["films", "roughness", "thermal_films", "tolerance"]),
         (
             "device-audit-01",
@@ -64,6 +66,8 @@ def main(src, dst):
         ),
     ]:
         path = src / run
+        if not names and not path.exists():
+            continue
         meta = (path / "manifest").read_text().splitlines()
         status = int((path / "exit").read_text())
         if status and names:

@@ -1,0 +1,1063 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cell geometry · CasimirSearch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #0b141c;
+        color: #edf4f6;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        --line: #30404a;
+        --sub: #adc0ca;
+        --mint: #74ecce;
+        --orange: #ffbd75;
+      }
+      main {
+        max-width: 1280px;
+        margin: auto;
+        padding: 20px 34px 50px;
+      }
+      header,
+      .flex,
+      .bar,
+      nav,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 16px;
+      }
+      a {
+        color: var(--mint);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .brand {
+        font-size: 17px;
+        font-weight: 650;
+        letter-spacing: -0.3px;
+      }
+      .mark {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid var(--mint);
+        border-radius: 50%;
+        box-shadow:
+          inset 0 0 0 3px #0b141c,
+          inset 0 0 0 4px var(--mint);
+        margin-right: 9px;
+        vertical-align: -2px;
+      }
+      .sub,
+      small,
+      footer,
+      p {
+        color: var(--sub);
+      }
+      p {
+        margin: 6px 0 14px;
+        max-width: 82ch;
+      }
+      small,
+      footer {
+        font-size: 13px;
+      }
+      .eyebrow {
+        font: 600 11px/1.4 system-ui;
+        letter-spacing: 1.55px;
+        text-transform: uppercase;
+        color: var(--mint);
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.16;
+        letter-spacing: -0.035em;
+        margin: 8px 0;
+      }
+      h1 {
+        font-size: clamp(29px, 3vw, 42px);
+        font-weight: 620;
+      }
+      h2 {
+        font-size: 23px;
+      }
+      h3 {
+        font-size: 18px;
+      }
+      select,
+      button {
+        background: #192b38;
+        border: 1px solid #405463;
+        color: #e3f2f7;
+        font: inherit;
+        font-size: 14px;
+        border-radius: 7px;
+        padding: 8px 11px;
+        cursor: pointer;
+        max-width: 100%;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--mint);
+      }
+      button.on {
+        color: #09241e;
+        background: var(--mint);
+        border-color: var(--mint);
+      }
+      nav {
+        justify-content: flex-start;
+        gap: 6px;
+        border-bottom: 1px solid var(--line);
+        margin: 14px 0 20px;
+        overflow: auto;
+        flex-wrap: nowrap;
+      }
+      nav button {
+        white-space: nowrap;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        padding: 11px 16px;
+        background: none;
+        border-radius: 0;
+        color: var(--sub);
+      }
+      nav button.on {
+        background: none;
+        color: var(--mint);
+      }
+      section {
+        display: none;
+      }
+      section.show {
+        display: block;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1.03fr 1fr;
+        gap: 20px;
+        align-items: stretch;
+      }
+      .card {
+        background: #111f2a;
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        padding: 20px;
+        min-width: 0;
+        margin-bottom: 16px;
+      }
+      #scene {
+        display: block;
+        cursor: grab;
+        height: 395px;
+        width: 100%;
+        touch-action: none;
+      }
+      #scene:active {
+        cursor: grabbing;
+      }
+      .legend,
+      .bar {
+        font-size: 13px;
+        color: var(--sub);
+      }
+      .dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin: 0 6px 0 12px;
+      }
+      .mint,
+      .num {
+        color: var(--mint);
+      }
+      .warm {
+        color: var(--orange);
+      }
+      .num {
+        font-size: clamp(34px, 4.2vw, 55px);
+        font-weight: 560;
+        letter-spacing: -0.05em;
+        line-height: 1.4;
+        font-variant-numeric: tabular-nums;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+        color: #eaf1f6;
+      }
+      td,
+      th {
+        text-align: right;
+        font-size: 14px;
+        padding: 9px 5px;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        font-weight: 500;
+        color: var(--sub);
+        font-size: 13px;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      tr.selected td {
+        color: var(--mint);
+      }
+      .call {
+        border-left: 2px solid var(--mint);
+        padding: 4px 0 4px 14px;
+        margin: 16px 0 0;
+        color: #d6e5ed;
+        font-size: 14px;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        margin: 16px auto;
+      }
+      input[type="range"] {
+        accent-color: var(--mint);
+        width: 100%;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      footer {
+        margin-top: 22px;
+        border-top: 1px solid var(--line);
+        padding-top: 17px;
+      }
+      label {
+        font-size: 13px;
+        color: var(--sub);
+      }
+      @media (max-width: 850px) {
+        .grid {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+        main {
+          padding: 16px;
+        }
+        .card {
+          padding: 14px;
+        }
+        #scene {
+          height: 320px;
+        }
+        nav button {
+          padding: 10px;
+        }
+        .bar {
+          gap: 7px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <i class="mark"></i>CasimirSearch <span class="sub"> / Devices</span>
+        </div>
+        <div class="flex">
+          <a href="README.md">Study notes ↗</a
+          ><a href="manifest.json">Run records ↗</a>
+        </div>
+      </header>
+      <div style="margin-top: 25px" class="eyebrow">
+        Electromagnetic vacuum · 01
+      </div>
+      <h1>How much fits in a cubic metre?</h1>
+      <p>
+        Explore the field inside selected vacuum cores. A negative core sum
+        leaves the energy of the rest of the device unaccounted for.
+      </p>
+      <nav id="tabs"></nav>
+      <section id="compare" class="show">
+        <div class="grid">
+          <div class="card">
+            <div class="flex">
+              <div>
+                <div class="eyebrow">01 / Geometry</div>
+                <h2 id="shapeTitle"></h2>
+              </div>
+              <button id="reset">Reset view</button>
+            </div>
+            <div class="flex">
+              <select id="example" aria-label="Device geometry"></select
+              ><select id="mode" aria-label="View">
+                <option>Cutaway</option>
+                <option>FCC layer</option>
+              </select>
+            </div>
+            <canvas
+              id="scene"
+              aria-label="Rotatable aluminum chamber or aligned FCC layer"
+            ></canvas>
+            <div class="bar">
+              <span
+                ><i class="dot" style="background: #afc5de; margin-left: 0"></i
+                >Aluminum<i class="dot" style="background: #74ecce"></i>Scored
+                core</span
+              ><span id="hint"></span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="flex">
+              <span class="eyebrow">02 / Signed core sum</span
+              ><select id="context" aria-label="Interaction">
+                <option>Periodic FCC</option>
+                <option>Independent</option>
+              </select>
+            </div>
+            <div>
+              <span class="num" id="primary"></span>
+              <span class="sub">mJ / m³</span>
+            </div>
+            <div class="sub" id="detail"></div>
+            <table id="facts"></table>
+            <div class="call" id="mechanism"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="flex">
+            <h2>One cubic metre, five designs</h2>
+            <span class="sub">300 K · Bare Al · 50 nm gap</span>
+          </div>
+          <div id="bench" class="scroll"></div>
+          <small
+            >Each sum uses its listed core diameter. Nominal wall thickness
+            scales with direction for both freeforms. The core is a measurement
+            volume inside the void.</small
+          >
+        </div>
+        <div class="card">
+          <div class="flex">
+            <h2>How much survives a change of material?</h2>
+            <select id="core" aria-label="Comparison mask">
+              <option>Best core per design</option>
+              <option>Fixed 140 nm core</option>
+            </select>
+          </div>
+          <p>
+            Signed mJ/m³ in independent FCC cells. Each pair uses the same
+            nominal gap, diameter, wall and optical model. The evaporated fit
+            comes from a planar film. The oxide is an inner layer modeled using
+            sapphire.
+          </p>
+          <div id="coatings" class="scroll"></div>
+          <small
+            >The freeform shape improves packing in this comparison. Oxidation
+            changes the prediction by much more than the gain from shape.</small
+          >
+        </div>
+      </section>
+      <section id="fields">
+        <div class="flex">
+          <h2>From the center toward the wall</h2>
+          <select id="profile" aria-label="Spherical design"></select>
+        </div>
+        <p>
+          Independent spheres at 300 K. Move the probe to read the field without
+          changing the boundary.
+        </p>
+        <div class="grid">
+          <div class="card">
+            <div class="flex">
+              <h3>Local density · J/m³</h3>
+              <select id="metric" aria-label="Field">
+                <option>Energy</option>
+                <option>Null stress</option>
+                <option>Electric + magnetic</option>
+              </select>
+            </div>
+            <svg
+              id="plot"
+              viewBox="0 0 520 315"
+              role="img"
+              aria-label="Radial profile"
+            ></svg>
+            <div class="bar">
+              <span id="series"></span><span>Dashed line at core edge</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="165"
+              value="65"
+              id="probe"
+              aria-label="Probe radius"
+            />
+          </div>
+          <div class="card">
+            <div class="eyebrow">At the probe</div>
+            <h2 id="radius"></h2>
+            <table id="read"></table>
+            <p id="necNote" class="call"></p>
+          </div>
+        </div>
+        <p>
+          No zero was found for the electric or magnetic contribution down to a
+          wall distance of 10 nm. Null stress is local. These data do not
+          determine the integral along a complete ray.
+        </p>
+      </section>
+      <section id="rank">
+        <div class="flex">
+          <h2>Independent spherical leaders</h2>
+          <select id="goal" aria-label="Objective">
+            <option value="energy">Energy per m³</option>
+            <option value="nec">Null stress per m³</option>
+            <option value="specific">Energy per kg</option>
+          </select>
+        </div>
+        <p>
+          Magnitudes of the negative parts in the scoring region. Each row
+          optimizes its own objective with fixed optical inputs. Temperatures
+          change the field and the bath.
+        </p>
+        <div class="card">
+          <div class="flex">
+            <h3>Effect of temperature</h3>
+            <select id="material" aria-label="Material model">
+              <option>Rakić · bare</option>
+              <option>Rakić + 2 nm oxide</option>
+              <option>Evaporated fit</option>
+              <option>Evaporated fit + 2 nm oxide</option>
+              <option>Hydrodynamic</option>
+            </select>
+          </div>
+          <div class="scroll" id="board"></div>
+          <p class="call">
+            The optical data come from planar films or bulk fits. Oxide and
+            nonlocal response are sensitivity tests. The mass objective counts
+            only chamber material. Supports and cooling hardware are excluded.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Positive contributions in the same region</h3>
+          <div id="balance" class="scroll"></div>
+          <small
+            >The score counts the negative part in the central 68% of void
+            diameter. The positive part outside the negative core can dominate
+            this region.</small
+          >
+        </div>
+      </section>
+      <section id="validation">
+        <div class="grid">
+          <div class="card">
+            <h2>Closed shapes · 366 nm scale</h2>
+            <p>
+              Independent films, 35 nm nominal wall. Each family uses its best
+              sampled spherical mask. Packing is approximate for the shape
+              screen.
+            </p>
+            <div id="shapelist" class="scroll"></div>
+            <small
+              >WP denotes a bowed A15 approximation. Both site types belong to
+              one structure. Sharp corners remain sensitive to angular
+              truncation.</small
+            >
+          </div>
+          <div class="card">
+            <h2>Freeform cross-check</h2>
+            <p>
+              The same 366 nm cell with a nominal 35 nm wall, a 140 nm scoring
+              ball and 50 nm minimum gap.
+            </p>
+            <table id="refine"></table>
+            <p class="call">
+              The coarsest methods disagree. Higher angular cutoffs bring their
+              signed core sums together. Both share the material model and
+              spherical-wave basis.
+            </p>
+            <h3 style="margin-top: 25px">Neighbor coupling</h3>
+            <p>
+              366 / 35 nm sphere, 140.8 nm core. FCC and HCP are too close to
+              rank reliably.
+            </p>
+            <table id="coupling"></table>
+          </div>
+        </div>
+      </section>
+      <footer>
+        FP64 · Model predictions · Selected regions only
+        <div class="flex">
+          <a href="verified.csv">Radial data</a
+          ><a href="free.csv">Freeform search</a
+          ><a href="array.csv">Periodic checks</a>
+        </div>
+      </footer>
+    </main>
+    <script>
+      const data = DEVICE_DATA;
+      const $ = (id) => document.getElementById(id),
+        fmt = (x, n = 3) => Number(x).toFixed(n).replace("-", "−"),
+        tab = (head, rows, sel = -1) =>
+          "<thead><tr>" +
+          head.map((v) => "<th>" + v + "</th>").join("") +
+          "</tr></thead><tbody>" +
+          rows
+            .map(
+              (r, i) =>
+                '<tr class="' +
+                (i === sel ? "selected" : "") +
+                '">' +
+                r.map((v) => "<td>" + v + "</td>").join("") +
+                "</tr>",
+            )
+            .join("") +
+          "</tbody>",
+        box = (id, h, r, k) =>
+          ($(id).innerHTML = "<table>" + tab(h, r, k) + "</table>");
+      let panels = ["compare", "fields", "rank", "validation"];
+      function openPanel(i) {
+        panels.forEach((v, j) => {
+          $(v).classList.toggle("show", i === j);
+          $("tabs").children[j].classList.toggle("on", i === j);
+        });
+        if (i === 0) draw();
+      }
+      ["Device", "Radial fields", "Leaderboards", "Validation"].forEach(
+        (v, i) => {
+          let b = document.createElement("button");
+          b.innerText = v;
+          b.onclick = () => openPanel(i);
+          $("tabs").append(b);
+        },
+      );
+      const fcc = (i) =>
+        data.lattice
+          .filter((r) => r.key.startsWith("high-FCC-" + i + "-"))
+          .at(-1);
+      const examples = [34, 35].map((t) => {
+        let v = data.free.find(
+            (r) => r.q === 2 && r.a === 0.09 && r.nm === 366 && r.t === t,
+          ),
+          a = data.array.filter((r) => r.t === t && r.a > 0).at(-1);
+        return {
+          ...v,
+          label: "Freeform · 366 / " + t,
+          isolated: v.signed,
+          paired: v.signed + a.mJ_change,
+        };
+      });
+      for (let i of [0, 2, 1]) {
+        let r = fcc(i),
+          v = data.designs.find((x) => x.nm === r.nm);
+        examples.push({
+          ...r,
+          a: 0,
+          b: 0,
+          pitch: v.nm + 2 * v.t + 50,
+          mean: v.mean,
+          kg_m3: v.kg_m3,
+          label: "Sphere · " + r.nm + " / " + v.t,
+        });
+      }
+      examples.forEach((v) => $("example").add(new Option(v.label + " nm")));
+      let selected = () => examples[$("example").selectedIndex],
+        ang = 0.24,
+        tilt = -0.32;
+      function update() {
+        let r = selected(),
+          ind = $("context").selectedIndex === 1;
+        $("shapeTitle").innerText = r.a
+          ? "Cubic-symmetric cell"
+          : "Spherical shell";
+        $("primary").innerText = fmt(ind ? r.isolated : r.paired, 4);
+        $("detail").innerText = ind
+          ? "Independent chamber projection"
+          : "Includes " +
+            fmt(r.paired - r.isolated, 5) +
+            " mJ/m³ from neighbors";
+        $("facts").innerHTML = tab(
+          ["Geometry", "300 K · FCC"],
+          [
+            ["Reference diameter", r.nm + " nm"],
+            ["Nominal wall", r.t + " nm"],
+            ["Scored diameter", r.target + " nm"],
+            ["Nearest centers", fmt(r.pitch, 2) + " nm"],
+            [
+              "Chambers per m³",
+              fmt((Math.SQRT2 * 1e8) / r.pitch ** 3, 3) + " × 10¹⁹",
+            ],
+            ["Isolated core mean", fmt(r.mean, 6) + " J/m³"],
+            ["Aluminum per m³", fmt(r.kg_m3, 1) + " kg"],
+          ],
+        );
+        $("mechanism").innerText = r.a
+          ? "The walls flatten toward 12 neighbors. More chambers fit at the same gap. The 34 and 35 nm wall results are too close to pick a practical winner."
+          : "The chamber is hollow. Only the mint-colored observation ball enters the sum. The Radial fields tab shows where the sign reverses.";
+        box(
+          "bench",
+          [
+            "Reference / wall · nm",
+            "Core · nm",
+            "Isolated · mJ/m³",
+            "Periodic · mJ/m³",
+            "Shift · %",
+          ],
+          examples.map((v) => [
+            v.label,
+            v.target,
+            fmt(v.isolated, 5),
+            fmt(v.paired, 5),
+            fmt(100 * (v.paired / v.isolated - 1), 2),
+          ]),
+          $("example").selectedIndex,
+        );
+        draw();
+      }
+      const canvas = $("scene"),
+        ctx = canvas.getContext("2d"),
+        pi = Math.PI;
+      function draw() {
+        if (!canvas.clientWidth) return;
+        const W = canvas.clientWidth,
+          H = canvas.clientHeight,
+          scale = Math.min(devicePixelRatio, 2);
+        canvas.width = W * scale;
+        canvas.height = H * scale;
+        ctx.scale(scale, scale);
+        ctx.translate(W / 2, H / 2);
+        let r = selected(),
+          size = Math.min(W, H) * 0.414,
+          outer = r.nm + 2 * r.t;
+        const radius = (x, y, z) =>
+          1 +
+          r.a * (x ** 4 + y ** 4 + z ** 4 - 0.6) +
+          r.b * (27 * (x * y * z) ** 2 - 0.25);
+        function disk(x, y, R, c) {
+          let g = ctx.createRadialGradient(
+            x - 0.32 * R,
+            y - 0.4 * R,
+            0.03 * R,
+            x,
+            y,
+            R,
+          );
+          c.forEach((v, i) => g.addColorStop(i / (c.length - 1), v));
+          ctx.beginPath();
+          ctx.arc(x, y, R, 0, 2 * pi);
+          ctx.fillStyle = g;
+          ctx.fill();
+        }
+        if ($("mode").selectedIndex) {
+          $("hint").innerText = "One (001) layer · plan view";
+          let P = Math.min(W, H) / 3.35,
+            R = (P * outer) / (2 * r.pitch);
+          ctx.strokeStyle = "#345062";
+          ctx.setLineDash([4, 5]);
+          ctx.strokeRect(-P, -P, 2 * P, 2 * P);
+          ctx.setLineDash([]);
+          for (let i = -1; i <= 1; i++)
+            for (let j = -1; j <= 1; j++) {
+              ctx.save();
+              ctx.translate(i * P, j * P);
+              for (let [rad, color] of [
+                [R, "#92a9c5"],
+                [(R * r.nm) / outer, "#172a3a"],
+              ]) {
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                for (let l = 0; l <= 96; l++) {
+                  let u = (l * pi) / 48,
+                    v = u + pi / 4,
+                    h = rad * radius(Math.cos(v), Math.sin(v), 0);
+                  ctx.lineTo(h * Math.cos(u), h * Math.sin(u));
+                }
+                ctx.closePath();
+                ctx.fill();
+              }
+              disk(0, 0, (R * r.target) / outer, [
+                "#a0ffe9",
+                "#3bd5b2",
+                "#09746b",
+              ]);
+              ctx.restore();
+            }
+          ctx.fillStyle = "#b6cbda";
+          ctx.textAlign = "center";
+          ctx.font = "12px system-ui";
+          ctx.fillText("50 nm minimum gap · aligned section", 0, H / 2 - 3);
+          return;
+        }
+        $("hint").innerText = "Drag to rotate · half shell removed";
+        const project = ([x, y, z]) => {
+          let X = Math.cos(ang) * x + Math.sin(ang) * z,
+            Z = Math.cos(ang) * z - Math.sin(ang) * x;
+          return [
+            X,
+            y * Math.cos(tilt) - Z * Math.sin(tilt),
+            Z * Math.cos(tilt) + y * Math.sin(tilt),
+          ];
+        };
+        function point(a, b, h) {
+          let x = Math.sin(b) * Math.cos(a),
+            y = Math.sin(b) * Math.sin(a),
+            z = -Math.cos(b),
+            v = h * radius(x, y, z);
+          return project([x * v, y * v, z * v]);
+        }
+        let faces = [],
+          n = 88,
+          m = 26;
+        function add(p, col) {
+          let x = p[1].map((v, i) => v - p[0][i]),
+            y = p[3].map((v, i) => v - p[0][i]),
+            a = x[1] * y[2] - x[2] * y[1],
+            b = x[2] * y[0] - x[0] * y[2],
+            c = x[0] * y[1] - x[1] * y[0];
+          let nrm = Math.hypot(a, b, c) || 1;
+          let l =
+            0.46 + 0.53 * Math.abs((-0.33 * a - 0.62 * b + 0.7 * c) / nrm);
+          faces.push([
+            p.reduce((t, v) => t + v[2], 0) / 4,
+            p,
+            "rgb(" + col.map((v) => Math.round(v * l)).join(",") + ")",
+          ]);
+        }
+        for (let i = 0; i < n; i++) {
+          let a = (i * 2 * pi) / n,
+            b = ((i + 1) * 2 * pi) / n,
+            h = r.nm / outer;
+          for (let j = 0; j < m; j++) {
+            let v = (j * pi) / (2 * m),
+              u = ((j + 1) * pi) / (2 * m);
+            for (let k of [1, h])
+              add(
+                [
+                  point(a, u, k),
+                  point(b, u, k),
+                  point(b, v, k),
+                  point(a, v, k),
+                ],
+                k === 1 ? [160, 191, 215] : [76, 113, 139],
+              );
+          }
+          add(
+            [
+              point(a, pi / 2, 1),
+              point(b, pi / 2, 1),
+              point(b, pi / 2, h),
+              point(a, pi / 2, h),
+            ],
+            [212, 233, 251],
+          );
+        }
+        faces.push([0, null]);
+        faces.sort((a, b) => a[0] - b[0]);
+        ctx.lineWidth = 0.85;
+        for (let [, p, color] of faces) {
+          if (!p) {
+            disk(0, 0, (size * r.target) / outer, [
+              "#c0ffec",
+              "#55eac9",
+              "#16ad99",
+              "#075450",
+            ]);
+            continue;
+          }
+          ctx.beginPath();
+          for (let [x, y] of p) ctx.lineTo(x * size, y * size);
+          ctx.closePath();
+          ctx.strokeStyle = ctx.fillStyle = color;
+          ctx.stroke();
+          ctx.fill();
+        }
+        let bar = (size * 200) / outer;
+        ctx.strokeStyle = "#c8d8df";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-bar / 2, H / 2 - 8);
+        ctx.lineTo(bar / 2, H / 2 - 8);
+        ctx.stroke();
+        ctx.fillStyle = "#b9c9d6";
+        ctx.font = "12px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText("100 nm", 0, H / 2 - 16);
+      }
+      let drag;
+      canvas.onpointerdown = (e) => {
+        drag = [e.clientX, e.clientY, ang, tilt];
+        canvas.setPointerCapture(e.pointerId);
+      };
+      canvas.onpointermove = (e) => {
+        if (!drag) return;
+        ang = drag[2] + (e.clientX - drag[0]) * 0.009;
+        tilt = drag[3] - (e.clientY - drag[1]) * 0.009;
+        draw();
+      };
+      canvas.onlostpointercapture = () => (drag = null);
+      $("reset").onclick = () => {
+        ang = 0.24;
+        tilt = -0.32;
+        $("mode").selectedIndex = 0;
+        draw();
+      };
+      $("example").onchange = $("context").onchange = update;
+      $("mode").onchange = draw;
+      window.addEventListener("resize", draw);
+      const radial = data.designs
+          .filter((r) => r.T === 300 && r.tag === "reference")
+          .reverse(),
+        colors = ["#70edcd", "#fcb265"];
+      radial.forEach((r) =>
+        $("profile").add(new Option(r.nm + " nm void · " + r.t + " nm wall")),
+      );
+      function profile() {
+        const r = radial[$("profile").selectedIndex],
+          m = $("metric").selectedIndex,
+          ix = [[1], [2, 3], [4, 5]][m],
+          labels = [
+            "Radius",
+            "Energy",
+            "Radial null",
+            "Tangential null",
+            "Electric",
+            "Magnetic",
+          ],
+          fields = ["", "energy", "null_r", "null_t", "electric", "magnetic"];
+        const p = r.points,
+          xmax = r.target * 0.61,
+          subset = p.filter((v) => v[0] <= xmax);
+        let vlist = subset.flatMap((v) => ix.map((j) => v[j])),
+          lo = Math.min(...vlist, 0) * 1.13,
+          hi = Math.max(...vlist, 0) * 1.12;
+        const X = (x) => 65 + (437 * x) / xmax,
+          Y = (y) => 261 - (235 * (y - lo)) / (hi - lo);
+        $("probe").max = subset.length - 1;
+        const idx = +$("probe").value,
+          row = p[idx];
+        let svg =
+          '<rect x="65" y="26" width="' +
+          (X(r.target / 2) - 65) +
+          '" height="235" fill="#16383e"/>';
+        const line = (x, y, u, v, col, dash = "") =>
+            '<line x1="' +
+            x +
+            '" y1="' +
+            y +
+            '" x2="' +
+            u +
+            '" y2="' +
+            v +
+            '" stroke="' +
+            col +
+            '" stroke-dasharray="' +
+            dash +
+            '"/>',
+          txt = (x, y, v, anchor = "middle") =>
+            '<text fill="#bbcfda" x="' +
+            x +
+            '" y="' +
+            y +
+            '" text-anchor="' +
+            anchor +
+            '" font-size="12">' +
+            v +
+            "</text>";
+        for (let i = 0; i < 5; i++) {
+          let u = lo + ((hi - lo) * i) / 4;
+          svg +=
+            line(65, Y(u), 502, Y(u), "#30444f") +
+            txt(56, Y(u) + 4, fmt(u, 2), "end") +
+            txt(X((xmax * i) / 4), 281, fmt((xmax * i) / 4, 1));
+        }
+        svg +=
+          txt(282, 308, "Radius from center · nm") +
+          line(65, Y(0), 502, Y(0), "#9bb2c1") +
+          line(X(r.target / 2), 26, X(r.target / 2), 261, "#c0d3d4", "5 4") +
+          line(X(row[0]), 26, X(row[0]), 261, "#e1f4ff");
+        ix.forEach((j, i) => {
+          svg +=
+            '<polyline fill="none" stroke="' +
+            colors[i] +
+            '" stroke-width="2.8" points="' +
+            subset.map((v) => X(v[0]) + "," + Y(v[j])).join(" ") +
+            '"/><circle cx="' +
+            X(row[0]) +
+            '" cy="' +
+            Y(row[j]) +
+            '" r="4.8" fill="' +
+            colors[i] +
+            '"/>';
+        });
+        $("plot").innerHTML = svg;
+        $("series").innerHTML = ix
+          .map(
+            (j, i) =>
+              '<span style="color:' + colors[i] + '">' + labels[j] + "</span>",
+          )
+          .join(" · ");
+        $("radius").innerText = fmt(row[0], 2) + " nm";
+        $("read").innerHTML = tab(
+          ["Field", "J/m³", "First zero · nm"],
+          [1, 2, 3, 4, 5].map((j) => [
+            labels[j],
+            fmt(row[j], 5),
+            r.zeros[fields[j]] ? fmt(r.zeros[fields[j]], 3) : "None found",
+          ]),
+        );
+        $("necNote").innerText =
+          "Core edge at " +
+          fmt(r.target / 2, 1) +
+          " nm. " +
+          (r.zeros.null_t > r.target / 2
+            ? "Both principal null stresses stay negative throughout this core."
+            : "Tangential null stress turns positive before the edge of this core.");
+      }
+      $("profile").onchange =
+        $("metric").onchange =
+        $("probe").oninput =
+          profile;
+      function rank() {
+        let g = $("goal").value,
+          m = $("material").selectedIndex,
+          kind = ["", "Al", "evap", "evap", "hydro"][m],
+          ox = [0, 2, 0, 2, 0][m];
+        let rows = (m ? data.films : data.designs).filter((v) =>
+          m ? v.kind === kind && v.oxide === ox && v.goal === g : v.tag === g,
+        );
+        let k = m ? "" : "all_",
+          head = [
+            "Temp.",
+            "Void / wall · nm",
+            "Energy · mJ/m³",
+            "Null · mJ/m³",
+            "Energy · µJ/kg",
+          ];
+        head[2 + ["energy", "nec", "specific"].indexOf(g)] += " ★";
+        box(
+          "board",
+          head,
+          rows.map((r) => [
+            r.T + " K",
+            fmt(r.nm, 1) + " / " + fmt(r.t, 2),
+            ...["energy", "nec", "specific"].map((j) =>
+              j === g
+                ? '<strong class="mint">' + fmt(r[k + j], 5) + "</strong>"
+                : fmt(r[k + j], 5),
+            ),
+          ]),
+        );
+        box(
+          "balance",
+          [
+            "Temp.",
+            "Positive energy · mJ/m³",
+            "Signed · mJ/m³",
+            "Positive null · mJ/m³",
+            "Material · kg/m³",
+          ],
+          rows.map((r) => [
+            r.T + " K",
+            fmt(r[k + "positive"]),
+            fmt(r[k + "net"]),
+            fmt(r[k + "positive_nec"]),
+            fmt(r[k + "kg_m3"], 1),
+          ]),
+        );
+      }
+      $("goal").onchange = $("material").onchange = rank;
+      const set = data.shapes.filter((v) => v.name !== "free"),
+        unique = [...new Set(set.map((v) => v.name))];
+      box(
+        "shapelist",
+        ["Family", "Power", "Core · nm", "Signed · mJ/m³"],
+        unique.map((n) => {
+          let r = set
+            .filter((v) => v.name === n)
+            .sort((a, b) => b.mJ_m3 - a.mJ_m3)[0];
+          return [
+            n.replace("wp0", "WP · A").replace("wp2", "WP · B"),
+            r.params || "—",
+            r.target,
+            fmt(-r.mJ_m3),
+          ];
+        }),
+      );
+      $("refine").innerHTML = tab(
+        ["Method", "Order", "Signed · mJ/m³"],
+        data.free
+          .filter(
+            (r) => r.t === 35 && r.nm === 366 && r.a === 0.09 && r.b === 0.0525,
+          )
+          .sort((a, b) => a.q - b.q)
+          .map((r) => [r.method, [7, 10, 13, 8, 11, 14][r.q], fmt(r.at140, 6)]),
+      );
+      $("coupling").innerHTML = tab(
+        ["Packing", "Isolated", "Periodic · mJ/m³"],
+        ["FCC", "HCP", "BCC"].map((k) => {
+          let v = data.lattice
+            .filter((r) => r.key.startsWith("high-" + k + "-0-"))
+            .at(-1);
+          return [k, fmt(v.isolated, 5), fmt(v.paired, 5)];
+        }),
+      );
+      function compareFilms() {
+        const metric = $("core").selectedIndex ? "at140" : "signed";
+        const rows = data.coatings
+          .filter((v) => v.a === 0)
+          .map((v) => {
+            const f = data.coatings.find(
+              (r) =>
+                r.a > 0 &&
+                r.nm === v.nm &&
+                r.t === v.t &&
+                r.kind === v.kind &&
+                r.oxide === v.oxide,
+            );
+            return [
+              (v.kind === "Al" ? "Rakić" : "Evaporated") +
+                " · " +
+                v.oxide +
+                " nm oxide",
+              v.nm + " / " + v.t,
+              fmt(v[metric], 4),
+              fmt(f[metric], 4),
+              fmt(100 * (f[metric] / v[metric] - 1), 2) + "%",
+            ];
+          });
+        box(
+          "coatings",
+          ["Optics", "Void / wall · nm", "Sphere", "Freeform", "Gain"],
+          rows,
+        );
+      }
+      $("core").onchange = compareFilms;
+      compareFilms();
+      update();
+      openPanel(0);
+      profile();
+      rank();
+    </script>
+  </body>
+</html>

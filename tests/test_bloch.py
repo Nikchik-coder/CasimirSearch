@@ -32,3 +32,15 @@ class LatticeTests(unittest.TestCase):
         np.testing.assert_allclose(
             delta.sum(1), [res["pair"], res["change"]], rtol=1e-9
         )
+
+    def test_connected_host(self):
+        from casimir_search.em.shared import void_ports, web_shift
+
+        z = np.array([0.3, 1.0, 2.0])
+        km, T, W = void_ports(3, 400, 150, z, z * 0 + 1, material=None)
+        np.testing.assert_array_equal(km, z)
+        np.testing.assert_allclose(T, 0.0, atol=1e-13)
+        self.assertTrue(np.all(W[:, :15] > 0))
+        v = web_shift(400, 150, 50, 2, 3, 1.01, 9, 6)
+        self.assertGreater(v["TE"], 0)
+        self.assertLess(v["TM"], 0)
