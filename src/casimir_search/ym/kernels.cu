@@ -43,7 +43,7 @@ D M algebra(M a){
     for(int i=0;i<3;i++)b.m[i][i].y-=t;
     return add(M{},b,0.5);
 }
-// Periodic table indexed by site, then ± direction.
+// Periodic table indexed by site, then plus or minus direction.
 D int shift(const int *nb,int s,int d){return nb[s*8+d];}
 D M transport(const M* u,const int* nb,int &s,int d){
     int old=s;
@@ -122,7 +122,7 @@ K sweep(int n,M* u,const int* nb,const int* sites,const int* fixed,
         }
     }
 }
-// Algebra recurrence supports Lüscher RK3 flow and purely spatial stout steps.
+// Algebra recurrence supports Luscher RK3 flow and purely spatial stout steps.
 K evolve(int n,const M* u,M* out,M* z,const int* nb,const int* fixed,
               int omit,double c,double d){
     EACH(n){

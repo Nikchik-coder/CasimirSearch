@@ -39,7 +39,7 @@ class Backend:
         self.module = (
             cpu_module()
             if xp is np
-            else xp.RawModule(code=SOURCE.read_text(), options=("--std=c++17",))
+            else xp.RawModule(code=SOURCE.read_text(encoding="ascii"), options=("--std=c++17",))
         )
 
     def host(self, a):

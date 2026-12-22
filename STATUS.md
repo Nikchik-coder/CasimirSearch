@@ -10,8 +10,10 @@ fermions/landau-cpu-01, fermions/landau-gpu-01 and limits/force-01
 finished on e2c1cfc. All 48 independent zero-temperature comparisons
 passed. 13,464 FP64 cases on one H100. No inference about unbounded
 space from the compact spectrum.
-Queued fermions/flat-01, ym/cpu-01 and ym/probe-01 to test the
-open-space response and check Yang–Mills throughput before scaling.
+fermions/flat-01 and ym/cpu-01 completed on 7e3707a. ym/probe-01
+stopped before compiling the CUDA module because of a non-ASCII
+comment under the cluster locale. Keep this failure. Queue
+ym/probe-02 with portable source encoding.
 
 ## Light propagation
 
