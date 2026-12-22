@@ -4,12 +4,11 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 ## Clearance-matched shells
 
-Run `controls-01` reproduced the references and crossing at 0.32898343. The best rounded design in `shells-01`
-is the uniform offset at each target size. At 0.30 L it scored −0.46750.
-Run `sources-01` finished. The dual solution gives −0.47075. The electric
-dipole representation fails the cube control. Run `cuts-01` finished testing ports and seams
-on fixed and refitted parents. The port grid changes chord error. Check a
-local hole mesh, linear flux basis and independent closed references in `verify-01`.
+Runs `controls-01`, `shells-01`, `sources-01` and `cuts-01` identified a closed
+uniform offset at −0.47075. The electric dipole control failed. Run
+`verify-01` tested a local port mesh and two current spaces. With identical
+curved walls the 0.05 port costs 0.00018 in the n=18 mesh. Proceed to
+`check-01` for one-sided sensitivities, superellipsoids and spectral checks.
 
 ## Phase 6
 

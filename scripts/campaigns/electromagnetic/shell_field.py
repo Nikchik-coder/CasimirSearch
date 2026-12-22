@@ -26,6 +26,7 @@ class Level:
     flip: bool = False
     grade: float = 0.0
     solver: str = "rwg"
+    spectral: bool = False
 
 
 def probes(side, grid):
@@ -39,21 +40,24 @@ def probes(side, grid):
     ]
 
 
-def evaluate(s, level, rt):
+def evaluate(s, level, rt, spectrum=None):
     bodies, info = build(s, level.n, level.flip, level.grade)
     points, w = probes(s.side, level.grid)
     if level.solver in ("dipole", "dual"):
+        from casimir_search.em.radial import surface_area
         from casimir_search.em.rounded_family import area
         from casimir_search.em.sources import interior
 
         # The analytic surface, not the visualization mesh, is collocated.
         info.update(
-            area=area(s.k, s.side),
+            area=surface_area(s) if s.modes else area(s.k, s.side),
             clearance=0.35,
             chord_clearance=0.35,
             scale=1.0,
             faces=0,
         )
+        if info["area"] > 18:
+            raise ValueError("Area budget exceeded")
         field = interior(
             s,
             points,
@@ -63,6 +67,7 @@ def evaluate(s, level, rt):
             depth=level.grade or 0.35,
             dual=level.solver == "dual",
             runtime=rt,
+            spectrum=spectrum,
         )
         rt.sync()
         return field, info, points, w, []
@@ -132,13 +137,22 @@ def compute(root, key, s, level):
     pool = rt.xp.get_default_memory_pool()
     pool.free_all_blocks()
     start = perf_counter()
-    f, info, p, w, bodies = evaluate(s, level, rt)
+    samples = [] if level.spectral else None
+    f, info, p, w, bodies = evaluate(s, level, rt, samples)
+    spectrum = np.array(
+        [[k, weight, float(w @ e), float(w @ m)] for k, weight, e, m in samples or []]
+    )
+    if level.spectral:
+        np.testing.assert_allclose(
+            spectrum[:, 2:].sum(0), [w @ f.electric, w @ f.magnetic], atol=1e-12
+        )
     values = summarize(f.tensor, f.electric, f.magnetic, w)
     temp = root / (key + ".tmp")
     with temp.open("wb") as stream:
         np.savez(
             stream,
             p=p,
+            spectrum=spectrum,
             w=w,
             t=f.tensor,
             e=f.electric,

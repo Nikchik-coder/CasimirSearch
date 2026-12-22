@@ -17,7 +17,7 @@ from .runtime import CPU
 
 
 def collocation(s, n, depth):
-    if s.kind != "A" or s.modes or not 0 < depth < 1 or n < 2 or n > 22:
+    if s.kind != "A" or not 0 < depth < 1 or n < 2 or n > 22:
         raise ValueError("Require one analytic closed surface")
     u = np.tan(np.pi / 4 * ((np.arange(n) + 0.5) * 2 / n - 1))
     v, w = np.meshgrid(u, u)
@@ -31,13 +31,18 @@ def collocation(s, n, depth):
             for axis, sign in product(range(3), (-1, 1))
         ]
     )
-    xyz = radial_points(directions, s.k, s.side)
-    normal = (
-        xyz - np.clip(xyz, -s.k, s.k)
-        if radius(s.k, s.side) > 1e-12
-        else np.sign(directions) * (abs(directions) == 1.0)
-    )
-    normal /= np.linalg.norm(normal, axis=1)[:, None]
+    if s.modes:
+        from .radial import position_normal
+
+        xyz, normal = position_normal(directions, s)
+    else:
+        xyz = radial_points(directions, s.k, s.side)
+        normal = (
+            xyz - np.clip(xyz, -s.k, s.k)
+            if radius(s.k, s.side) > 1e-12
+            else np.sign(directions) * (abs(directions) == 1.0)
+        )
+        normal /= np.linalg.norm(normal, axis=1)[:, None]
     basis = np.eye(3)[np.argmin(abs(normal), axis=1)]
     a = np.cross(normal, basis)
     a /= np.linalg.norm(a, axis=1)[:, None]
@@ -63,7 +68,9 @@ def traces(x, y, k, xp, *, curl=False):
     )[..., None, None] * u[:, :, :, None] * u[:, :, None, :]
 
 
-def interior(s, points, n, order, cutoff, depth=0.35, *, dual=False, runtime=CPU):
+def interior(
+    s, points, n, order, cutoff, depth=0.35, *, dual=False, runtime=CPU, spectrum=None
+):
     xp = runtime.xp
     xyz, a, src = map(xp.asarray, collocation(s, n, depth))
     p = xp.asarray(points)
@@ -96,7 +103,14 @@ def interior(s, points, n, order, cutoff, depth=0.35, *, dual=False, runtime=CPU
                 values = block.transpose(0, 2, 1, 3).reshape(len(p), 3, m) @ coeff[
                     :, :, i
                 ].transpose(1, 0, 2)
-                moments[:, i] += weight / (2 * np.pi) * (values + values.swapaxes(1, 2))
+                term = weight / (2 * np.pi) * (values + values.swapaxes(1, 2))
+                moments[:, i] += term
+                if spectrum is not None:
+                    if i == 0:
+                        spectrum.append([float(k), float(w)])
+                    spectrum[-1].append(
+                        runtime.host(xp.trace(term, axis1=1, axis2=2)) * (0.5 - i)
+                    )
                 del block
             del matrix, rhs, coeff
     return field_from_moments(runtime.host(moments), m)
