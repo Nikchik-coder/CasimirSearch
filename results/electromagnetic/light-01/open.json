@@ -1,0 +1,10 @@
+{
+  "start_utc": "2026-12-22T14:56:35.591821+00:00",
+  "revision": "56ab168d02b803f2ca5b7f085fd041cd44f0ace0",
+  "pitch_nm": 121.5898494849553,
+  "eps": 0.08,
+  "cases": 16,
+  "workers": 10,
+  "precision": "FP64",
+  "seconds": 34.714052
+}
