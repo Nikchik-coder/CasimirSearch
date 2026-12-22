@@ -8,7 +8,8 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 light-beam-01, light-pitch-01 and corrected light-check-02 complete.
 The light-check-01 cancellation failure is retained. The corrected
 Laplace residual is below 3e-15 and three plate controls match.
-Audit the phase integrals and compare four frequency discretizations.
+Evidence a8fbb1e. Launching CPU light-open-01 to test the optimized
+121.59 nm pitch with finite openings, two materials and two formulations.
 
 ## Smooth tunnels
 
