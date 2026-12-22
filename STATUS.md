@@ -6,8 +6,9 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 ## Uniform-offset principle
 
 Completed CPU control `annulus-01` for the spherical derivative and nested
-PEC boundary test. The inner sign reversed. Check a single hollow volume
-in `hollow-01` with integer intervals and an independent field solve.
+PEC boundary test. CPU `hollow-01` passed interval checks for the inner
+wall sign. Launching `gradient-01` for dual sources, independent panels,
+and full gradient maps. Compare with the 98 paired deformations.
 
 ## Clearance-matched shells
 

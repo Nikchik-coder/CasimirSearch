@@ -40,7 +40,7 @@ class Shell:
             from .targets import ASPECTS
 
             if (
-                self.target not in ASPECTS
+                self.target not in (*ASPECTS, "needle")
                 or self.kind != "A"
                 or self.k != self.side / 2
                 or (self.modes and self.modes[0] == "power")

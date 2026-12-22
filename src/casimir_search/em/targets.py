@@ -14,7 +14,7 @@ ASPECTS = {
 
 
 def axes(s):
-    v = np.array(ASPECTS[s.target])
+    v = np.array((10.0, 1.0, 1.0) if s.target == "needle" else ASPECTS[s.target])
     c = {"rod": 8, "slab": 8, "cylinder": 2 * np.pi}.get(s.target, 4 * np.pi / 3)
     return v * s.side / np.cbrt(c * np.prod(v))
 
@@ -22,7 +22,7 @@ def axes(s):
 def offset(u, s, h=0.35):
     """Point and supporting unit normal of target + h ball, along unit rays."""
     a = axes(s)
-    if s.target in ("ball", "ellipsoid"):
+    if s.target in ("ball", "ellipsoid", "needle"):
         # Projection q_i=a_i² x_i/(a_i²+lambda). Enforce ||x-q||=h and q on ellipsoid.
         lo, hi = np.full(len(u), h * a.min()), np.full(len(u), h * a.max())
         for _ in range(45 if lo[0] != hi[0] else 0):
