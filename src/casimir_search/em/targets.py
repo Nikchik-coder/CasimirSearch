@@ -63,9 +63,9 @@ def support(s, n):
     return np.linalg.norm(a * n, axis=1)
 
 
-def certificate(mesh, s):
+def certificate(mesh, s, reference=None):
     """A fixed supporting plane for each whole triangle. Conservative for curved targets."""
-    _, n = offset(unit(mesh.mean(1)), s)
+    _, n = offset(unit((mesh if reference is None else reference).mean(1)), s)
     span = np.einsum("ni,nji->nj", n, mesh).min(1)
     d = support(s, n)
     if np.any(span <= d):

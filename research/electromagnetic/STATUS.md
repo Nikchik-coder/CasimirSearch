@@ -4,14 +4,12 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 ## Clearance-matched shells
 
-Run `check-01` confirmed positive bump costs in both formulations.
-In `free-01` (seeds 72001–72007) the two best coarse zone deformations
-benefit from smaller mesh dilation. The exact-surface solver reverses
-their ranking. Keep all candidates and recheck both methods. Next
-`targets-01` varies the target size and shape with seeds 72008–72015.
-`limits-01` checks the center magnetic coefficient and a spherical target.
-Earlier runs `controls-01` through `verify-01` include the failed electric
-dipole check and the original port discretization.
+Runs `controls-01` through `verify-01` establish the controls. Keep the
+failed electric dipole control. Run `check-01` found 98 positive bump costs.
+Run `free-01` finished. A mesh gain reversed with analytic geometry.
+Run `limits-01` found −0.56334146 for a spherical target at equal volume.
+Run `targets-01` is checking eight targets. Next use `bridges-01` for
+a common scale, topology probes and a Maxwell operator relaxation.
 
 ## Phase 6
 

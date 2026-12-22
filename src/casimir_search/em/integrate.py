@@ -37,6 +37,7 @@ def integrate(
     panels=None,
     probe_degree=2,
     composite_level=0,
+    envelope=None,
 ):
     """Return full static T and separate signed electric/magnetic energy densities."""
     probes = np.asarray(probes, dtype=np.float64)
@@ -88,6 +89,7 @@ def integrate(
             m = assemble(kernel.evaluate(k), currents, k)
             lower = runtime.factor(m)
             del m
+            blocks = []
             for start in range(0, len(points), batch):
                 sl = slice(start, start + batch)
                 fields = probe_fields(
@@ -98,7 +100,13 @@ def integrate(
                     -1, 2, 3, n
                 )
                 accum[sl] += w * (y @ y.swapaxes(-1, -2))
+                if envelope is not None:
+                    blocks.append(y.reshape(-1, n))
                 del fields, y
+            if envelope is not None:
+                rows = xp.concatenate(blocks)
+                envelope.add(k, w * np.pi, (w / 2) * (rows @ rows.T))
+                del rows, blocks
             del lower
     return field_from_moments(runtime.host(accum), n)
 

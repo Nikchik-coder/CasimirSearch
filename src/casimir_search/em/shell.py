@@ -24,12 +24,17 @@ class Shell:
     refit: bool = False
     local: bool = False
     target: str = "cube"
+    matched: bool = False
+    feature: str = ""
 
     @property
     def kind(self):
+        if self.feature:
+            return {"handle": "H", "overlap": "O"}[self.feature]
         return "C" if self.gap else "B" if self.port else "A"
 
     def __post_init__(self):
+        object.__setattr__(self, "modes", tuple(self.modes))
         radius(self.k, self.side)
         if self.target != "cube":
             from .targets import ASPECTS
@@ -169,6 +174,23 @@ def assemble(s, n, flip, grade):
         if not s.port
         else [np.round(v, 12) for v in bodies]
     )
+    if s.feature:
+        from .handles import handle, overlap
+
+        if (
+            s.gap
+            or s.modes
+            or s.k != 0.15
+            or s.side != 0.30
+            or n < 12
+            or grade
+            or bool(s.port) != (s.feature == "overlap")
+        ):
+            raise ValueError("Invalid topology pilot")
+        if s.feature == "handle":
+            mesh = [*mesh[:-1], handle(mesh[-1], n)]
+        elif s.feature == "overlap":
+            mesh.extend(overlap())
     if s.modes or s.target != "cube":
         from .radial import deform
 
@@ -179,6 +201,11 @@ def assemble(s, n, flip, grade):
 def build(s, n, flip=False, grade=0.0):
     t = s.side / 2
     cut = s
+    if s.matched:
+        if not s.modes or s.feature or s.modes[0] == "power":
+            raise ValueError("Expected deformed walls")
+        lock = build(replace(s, modes=(), matched=False), n, flip, grade)[1]["scale"]
+        cut = replace(s, port=s.port / lock, gap=s.gap / lock)
     # Match the physical cut after the mesh chord correction. The
     # fixed-parent series instead preserves the unscaled analytic cut.
     for _ in range(10):
@@ -187,13 +214,21 @@ def build(s, n, flip=False, grade=0.0):
         if s.target != "cube":
             from .targets import certificate
 
-            lower = certificate(mesh, s)
+            reference = (
+                np.concatenate(assemble(replace(s, modes=()), n, flip, grade))
+                if s.matched
+                else None
+            )
+            lower = certificate(mesh, s, reference)
         else:
 
             def lower(f, mesh=mesh):
                 return clearance(mesh * f, t)
 
         raw = lower(1.0)
+        if s.matched:
+            scale = lock
+            break
         scale = 1.0
         if raw < H - 1e-11 or (s.refit and raw > H + 1e-11):
             scale = brentq(
@@ -210,9 +245,13 @@ def build(s, n, flip=False, grade=0.0):
     pieces = [v * scale for v in pieces]
     mesh = np.concatenate(pieces)
     count, rim, chi = topology(mesh)
-    if (count, chi) != {"A": (1, 2), "B": (1, 0), "C": (6, 6)}[s.kind] or bool(rim) != (
-        s.kind != "A"
-    ):
+    if (count, chi) != {
+        "A": (1, 2),
+        "B": (1, 0),
+        "C": (6, 6),
+        "H": (1, 0),
+        "O": (3, 2),
+    }[s.kind] or bool(rim) != (s.kind not in ("A", "H")):
         raise ValueError("Unexpected topology")
     a, b, c = mesh.transpose(1, 0, 2)
     size = float(np.linalg.norm(np.cross(b - a, c - a), axis=1).sum() / 2)
@@ -231,6 +270,15 @@ def build(s, n, flip=False, grade=0.0):
         "gap": cut.gap * scale,
         "diameter": cut.port * scale,
     }
+    if s.feature == "overlap":
+        if np.max(abs(mesh[:-64, :, 2])) > 0.5 * scale + 1e-10:
+            raise ValueError("Staggered cover separation")
+        info.update(diameter=0.0, gap=0.06 * scale)
+        return [
+            Surface(np.concatenate(pieces[:-2])),
+            Surface(pieces[-2]),
+            Surface(pieces[-1]),
+        ], info
     if s.port:
         # Minimum axial distance lies on an edge unless a projected
         # triangle contains the axis. Signed areas detect that case.

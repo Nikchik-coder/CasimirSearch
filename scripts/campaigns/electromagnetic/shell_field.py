@@ -27,6 +27,7 @@ class Level:
     grade: float = 0.0
     solver: str = "rwg"
     spectral: bool = False
+    bound: bool = False
 
 
 def probes(side, grid):
@@ -49,6 +50,9 @@ def evaluate(s, level, rt, spectrum=None):
 
         points, w = sample(s, level.grid)
         info["parent_area"] = None
+    from casimir_search.em.envelope import Envelope
+
+    bound = Envelope(w, rt) if level.bound else None
     if level.solver in ("dipole", "dual"):
         from casimir_search.em.radial import surface_area
         from casimir_search.em.rounded_family import area
@@ -76,7 +80,10 @@ def evaluate(s, level, rt, spectrum=None):
             dual=level.solver == "dual",
             runtime=rt,
             spectrum=spectrum,
+            envelope=bound,
         )
+        if bound is not None:
+            info.update(bound.summary())
         rt.sync()
         return field, info, points, w, []
     if level.solver == "bdm":
@@ -104,7 +111,10 @@ def evaluate(s, level, rt, spectrum=None):
         runtime=rt,
         panels=PanelRule(level.panel, near=1.5),
         probe_degree=5,
+        envelope=bound,
     )
+    if bound is not None:
+        info.update(bound.summary())
     rt.sync()
     return field, info, points, w, bodies
 
@@ -155,6 +165,8 @@ def compute(root, key, s, level):
             spectrum[:, 2:].sum(0), [w @ f.electric, w @ f.magnetic], atol=1e-12
         )
     values = summarize(f.tensor, f.electric, f.magnetic, w)
+    if level.bound:
+        np.testing.assert_allclose(values["mean"], info["envelope_trace"], atol=2e-10)
     temp = root / (key + ".tmp")
     with temp.open("wb") as stream:
         np.savez(

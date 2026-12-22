@@ -69,7 +69,17 @@ def traces(x, y, k, xp, *, curl=False):
 
 
 def interior(
-    s, points, n, order, cutoff, depth=0.35, *, dual=False, runtime=CPU, spectrum=None
+    s,
+    points,
+    n,
+    order,
+    cutoff,
+    depth=0.35,
+    *,
+    dual=False,
+    runtime=CPU,
+    spectrum=None,
+    envelope=None,
 ):
     xp = runtime.xp
     xyz, a, src = map(xp.asarray, collocation(s, n, depth))
@@ -93,6 +103,7 @@ def interior(
                 .reshape(m, -1)
             )
             coeff = xp.linalg.solve(matrix, rhs).reshape(m, len(p), 2, 3)
+            blocks = []
             for i in range(2):
                 block = (
                     traces(p, src, k, xp, curl=bool(i) ^ dual)
@@ -111,6 +122,14 @@ def interior(
                     spectrum[-1].append(
                         runtime.host(xp.trace(term, axis1=1, axis2=2)) * (0.5 - i)
                     )
+                if envelope is not None:
+                    blocks.append(
+                        weight * block.transpose(0, 2, 1, 3).reshape(len(p), 3, m)
+                    )
                 del block
+            if envelope is not None:
+                r = xp.stack(blocks, axis=1).reshape(-1, m) @ coeff.reshape(m, -1)
+                envelope.add(k, w, r / (2 * np.pi))
+                del blocks, r
             del matrix, rhs, coeff
     return field_from_moments(runtime.host(moments), m)

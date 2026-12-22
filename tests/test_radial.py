@@ -145,3 +145,48 @@ class RadialTests(unittest.TestCase):
             self.assertTrue(
                 np.all(np.linalg.norm(y, axis=1) > np.linalg.norm(p, axis=1))
             )
+
+    def test_operator(self):
+        from casimir_search.em.envelope import Envelope
+        from casimir_search.em.integrate import integrate
+        from casimir_search.em.runtime import CPU
+
+        s = Shell(0.15)
+        p = np.array([[0.15, 0.0, 0.0], [0.0, -0.1, 0.0]])
+        w = np.array([0.3, 0.7])
+        for method in ("dual", "surface"):
+            env = Envelope(w, CPU)
+            if method == "dual":
+                f = interior(s, p, 4, 8, 24.0, dual=True, envelope=env)
+            else:
+                f = integrate(
+                    build(s, 4)[0], p, order=8, cutoff=24.0, batch=1, envelope=env
+                )
+            v = env.summary()
+            self.assertAlmostEqual(v["envelope_trace"], w @ f.density)
+            self.assertLessEqual(v["relaxation"], w @ f.density)
+            self.assertGreater(v["relaxation"], w @ f.magnetic - 1e-8)
+            self.assertLess(v["clipped"], 1e-7)
+
+    def test_features(self):
+        for f, d in (("handle", 0.0), ("overlap", 0.1)):
+            for n in (12, 14, 16, 18):
+                bodies, info = build(Shell(0.15, port=d, local=True, feature=f), n)
+                self.assertEqual(len(bodies), 1 if f == "handle" else 3)
+                self.assertLessEqual(info["faces"], 4096)
+                self.assertAlmostEqual(info["clearance"], 0.35)
+
+    def test_matching(self):
+        for d in (0.0, 0.05, 0.2):
+            s = Shell(0.15, port=d, refit=True, local=True)
+            test = Shell(
+                0.15,
+                port=d,
+                refit=True,
+                local=True,
+                modes=("zones", 0.01, 0.003, 0.001),
+                matched=True,
+            )
+            x = build(test, 12)[1]
+            self.assertAlmostEqual(build(s, 12)[1]["scale"], x["scale"])
+            self.assertAlmostEqual(x["diameter"], d)
