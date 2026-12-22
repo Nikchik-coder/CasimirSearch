@@ -17,7 +17,8 @@ from casimir_search.em.targets import sample
 
 def evaluate(job):
     name, n, angle = job
-    eq = planes(vertices(name))
+    v = vertices(name)
+    eq = planes(v)
     i = np.arange(n) + 0.5
     az = angle + np.pi * (3 - np.sqrt(5)) * i
     z = 1 - 2 * i / n
@@ -25,7 +26,13 @@ def evaluate(job):
     u = np.stack([r * np.cos(az), r * np.sin(az), z], axis=1)
     span = (u @ eq[:, :3].T) / (-eq[:, 3])
     xyz = u / span.max(1, keepdims=True)
-    normals = eq[span.argmax(1), :3]
+    idx = span.argmax(1)
+    absent = np.setdiff1d(np.arange(len(eq)), idx)
+    # Force an interior witness on each previously missed facet.
+    for j in absent:
+        face = v[np.abs(v @ eq[j, :3] + eq[j, 3]) < 1.0e-8]
+        xyz = np.vstack([xyz, face.mean(0)])
+    normals = eq[np.r_[idx, absent], :3]
     b = unit(np.cross(normals, np.eye(3)[np.argmin(abs(normals), axis=1)]))
     tangent = np.stack([b, np.cross(normals, b)], axis=1)
     depth = 0.32 if n < 550 else 0.25
@@ -50,7 +57,8 @@ def evaluate(job):
         "angle": angle,
         "depth": depth,
         "faces": len(eq),
-        "hit": len(np.unique(span.argmax(1))),
+        "hit": len(np.unique(np.r_[idx, absent])),
+        "extra": len(absent),
         "mean": stats["mean"],
         "peak": stats["peak"],
         "least": stats["mean"] + stats["pressure0"],
@@ -60,7 +68,7 @@ def evaluate(job):
 if __name__ == "__main__":
     root = Path(sys.argv[1])
     jobs = product(
-        ["cube", "rhombic-dodecahedron", *(f"disorder{i}" for i in range(4))],
+        [f"disorder{i}" for i in range(1, 4)],
         (320, 680),
         (0.0, 0.71),
     )

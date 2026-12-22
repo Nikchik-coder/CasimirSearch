@@ -9,7 +9,8 @@ cells-01 archived 158 CPU and GPU solves and the material and scaling
 runs. All nine aperture networks weakened the mean. cellular-01 retained
 three failed attempts at the disordered pair. The two-card budget is
 closed. exterior-01 finished 216 comparisons and 108 connectivity rows.
-Prepare irregular-01 on CPU for the four disordered shapes and controls.
+irregular-01 finished 24 source checks, missing some tiny faces.
+Add face witnesses for the affected three cells in irregular-02.
 
 ## Variable clearance and accessible energy
 
