@@ -71,7 +71,7 @@ def gpu_kernel(xp):
 def moments(xp, d, r, k, theta, weight, cm, sm):
     if xp is not np:
         return gpu_kernel(xp)(d, r, k, theta, weight, cm, sm, len(theta))
-    output = np.zeros((6, *d.shape))
+    output = np.zeros((6, *d.shape), dtype=np.result_type(k, np.float64))
     for b, w, cc, ss in zip(theta, weight, cm, sm, strict=True):
         co = 1 - b
         rr = np.where(d > 0, d + r * b, 1)

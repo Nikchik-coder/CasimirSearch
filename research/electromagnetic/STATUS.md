@@ -2,6 +2,14 @@
 
 Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../scripts/campaigns/electromagnetic/README.md) · [Equations](METHOD.md) · [Map viewer](../../results/electromagnetic/compare.html)
 
+## Light propagation
+
+**light-01 from 068be73.** Starting CPU light-pulse-01 on the
+existing 40 nm clear bore. Compare transverse dipole transmission
+through open PEC tunnels with free vacuum. Separately compute the
+leading low-energy QED phase and signed travel-time corrections.
+The prior GPU allocation remains closed.
+
 ## Smooth tunnels
 
 **tunnels-01 completed from 1fa99e3.** [Measurements](../../results/electromagnetic/tunnels-01/README.md) · [Interactive trajectory map](../../results/electromagnetic/tunnels-01/report.html) · [Fits](../../results/electromagnetic/tunnels-01/fits.csv) · [Run record](../../results/electromagnetic/tunnels-01/manifest.json)
