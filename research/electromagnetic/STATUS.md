@@ -9,10 +9,10 @@ halving the inner radius. `strong-01` overflowed at 60 modes. Scaled
 `strong-02` agreed to 13 decimal places. `green-01` found a cubic sign
 transition at R/r near 1.356897 and recovered the negative plate limit.
 `family-01` completed all 55 bins with a positive lower bound.
-`convex-01` finished all 64 cases in 99 seconds on two GPUs. Positive
-samples on 11 convex targets. Open bowls showed negative slopes.
-Launching `bowl-01` for independent paired checks, 26 cases, 1,500 s
-from the same allocation. Both idle cards, FP64 and pair checkpoints.
+`convex-01` and `bowl-01` finished all 90 cases in 220 seconds on two GPUs.
+Positive sampled derivatives on 11 convex targets. Both formulations
+favor a recess for the nonconvex open layer with one conducting wall.
+No GPU jobs remain. Next audit and publish the comparison in this repository.
 
 ## Uniform-offset principle
 
