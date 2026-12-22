@@ -46,12 +46,8 @@ METALS = {
 }
 
 
-def reflect(q, z, gap, model, thickness=0.0, beta=0.0):
-    """Dimensionless vacuum decay q and Matsubara frequency z. Zero thickness denotes bulk."""
-    if model == "PEC":
-        return -np.ones_like(q), np.ones_like(q)
-    if beta and (model != "Drude" or thickness):
-        raise ValueError("Hard-wall longitudinal model is for bulk Drude only")
+def dispersion(z, gap, model):
+    """Return (epsilon-1)*z², Drude strength and damping in normalized units."""
     plasma, f, g, poles = METALS[model if model in METALS else "Au"]
     if model not in METALS and model not in ("plasma", "Drude"):
         raise ValueError(model)
@@ -67,13 +63,23 @@ def reflect(q, z, gap, model, thickness=0.0, beta=0.0):
                 change = change + z * z * strength * plasma**2 / (
                     resonance**2 + xi * (xi + width)
                 )
+    return change, omega2, g / unit
+
+
+def reflect(q, z, gap, model, thickness=0.0, beta=0.0):
+    """Dimensionless vacuum decay q and Matsubara frequency z. Zero thickness denotes bulk."""
+    if model == "PEC":
+        return -np.ones_like(q), np.ones_like(q)
+    if beta and (model != "Drude" or thickness):
+        raise ValueError("Hard-wall longitudinal model is for bulk Drude only")
+    change, omega2, damping = dispersion(z, gap, model)
     qt = np.sqrt(q * q + change)
     rs = -change / (q + qt) ** 2
     inv = np.divide(z * z, z * z + change, out=np.zeros_like(z), where=z > 0)
     p = qt * inv
     if beta:
         longitudinal = np.sqrt(
-            q * q - z * z + (z * (z + g / unit) + omega2) * (c / beta) ** 2
+            q * q - z * z + (z * (z + damping) + omega2) * (c / beta) ** 2
         )
         p = p + (1 - inv) * (q * q - z * z) / longitudinal
     rp = (q - p) / (q + p)

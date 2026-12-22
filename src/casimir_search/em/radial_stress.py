@@ -16,31 +16,10 @@ def response(a, R, r, modes, order, cutoff):
     z, w = roots_legendre(order)
     k = (z + 1)[:, None] * (cutoff / 2)
     x = k * r
-    p, q = a / r, R / r
-    points = np.stack([k * a * np.ones_like(x), x, k * R * np.ones_like(x)])
-    square = points**2
-    # Regular and decaying logarithmic derivatives. Do not form large powers.
-    top = modes + int(np.ceil(cutoff * R)) + 40
-    t = top + 1 + points
-    regular = []
-    for j in range(top, 1, -1):
-        t = j + square / (j + t)
-        if j <= modes + 1:
-            regular.append(t)
-    u = points
-    ra = np.exp(-k * (r - a))
-    rb = np.exp(-k * (R - r))
     total = np.zeros((6, 3, len(r)))
     weights = w[:, None] * cutoff / (16 * np.pi**2 * r**3)
-    for l in range(1, modes + 1):
-        ra *= p * (l + u[1]) / (l + u[0])
-        rb *= (l + u[2]) / (q * (l + u[1]))
-        u = l + square / (l + u)
-        h, t, b = regular.pop()
-        j, v, g = u
+    for l, h, t, b, j, v, g, alpha, beta in propagation(a, R, r, k, modes):
         m = l * (l + 1)
-        alpha = p * ra**2 * (t + v) / (h + j)
-        beta = rb**2 * (b + g) / (q * (t + v))
         A = 1 - alpha * beta
         B = 1 - alpha * beta * h * g / (j * b)
         weight = (2 * l + 1) * weights / (t + v)
@@ -60,8 +39,36 @@ def response(a, R, r, modes, order, cutoff):
             g / b * field(1 + alpha * h / j, t - alpha * h / j * v) / B
             - field(1 - alpha, t + alpha * v) / A
         )
-        slope = alpha * (h + j) / a * ((m + square[0]) / j**2 * N / B**2 - D / A**2)
+        slope = alpha * (h + j) / a * ((m + (k * a) ** 2) / j**2 * N / B**2 - D / A**2)
         total += (weight * np.stack([outer, te, tm, inside, other, slope])).sum(axis=2)
     if not np.isfinite(total).all():
         raise ArithmeticError("Nonfinite stress")
     return total
+
+
+def propagation(a, R, r, k, modes):
+    """Normalized propagation to both interfaces in the vacuum gap."""
+    x = k * r
+    p, q = a / r, R / r
+    points = np.stack([k * a * np.ones_like(x), x, k * R * np.ones_like(x)])
+    square = points**2
+    # Regular and decaying logarithmic derivatives. Do not form large powers.
+    top = modes + int(np.ceil(np.max(k) * R)) + 40
+    t = top + 1 + points
+    regular = []
+    for j in range(top, 1, -1):
+        t = j + square / (j + t)
+        if j <= modes + 1:
+            regular.append(t)
+    u = points
+    ra = np.exp(-k * (r - a))
+    rb = np.exp(-k * (R - r))
+    for l in range(1, modes + 1):
+        ra *= p * (l + u[1]) / (l + u[0])
+        rb *= (l + u[2]) / (q * (l + u[1]))
+        u = l + square / (l + u)
+        h, t, b = regular.pop()
+        j, v, g = u
+        alpha = p * ra**2 * (t + v) / (h + j)
+        beta = rb**2 * (b + g) / (q * (t + v))
+        yield l, h, t, b, j, v, g, alpha, beta

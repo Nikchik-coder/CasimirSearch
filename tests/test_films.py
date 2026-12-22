@@ -43,3 +43,19 @@ class Plates(unittest.TestCase):
                 abs(stress(1e-6, m)["net_load"]),
             )
             self.assertAlmostEqual(r["total_mean"], 2 * r["px"] + r["pz"])
+
+
+class SphericalTransfer(unittest.TestCase):
+    def test_reflection_limits(self):
+        from casimir_search.em.radial_medium import medium
+        from casimir_search.em.radial_stress import response
+
+        r = [0.57, 0.62]
+        self.assertFalse(medium(0.2, 1, r, 1e-6, "vacuum", 20, 32, 40).any())
+        u = medium(0.2, 1, r, 1e-6, "PEC", 40, 100, 60)
+        z = response(0.2, 1, r, 40, 100, 60)
+        np.testing.assert_allclose(u[1], z[:3].sum(0), atol=2e-11)
+        np.testing.assert_allclose(u[0], z[0], atol=2e-11)
+        np.testing.assert_allclose(
+            u[0], medium(0, 1, r, 1e-6, "PEC", 40, 100, 60)[1], atol=2e-11
+        )
