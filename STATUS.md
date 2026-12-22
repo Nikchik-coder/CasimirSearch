@@ -5,13 +5,13 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Accessible null stress
 
-**passages-01 from abba4d6.** CPU passage-scan-01 completed 84
-zero-temperature profiles. Tiny far-lead residuals contaminate the raw
-length column. Restrict length to the device and preserve the signed
-infinite-lead integral. CPU passage-chains-01 and passage-evolve-01
-completed 56 finite chains and 438 profiles through DE and refinement.
-Prepare passage-surface-01 to test the axial finalists with independent
-body-of-revolution surface currents on both GPUs.
+**passages-01 from abba4d6.** CPU passage-scan-01 (84 profiles),
+passage-chains-01 (56) and passage-evolve-01 (438) completed. Exclude
+exterior residuals from length scoring. GPU passage-surface-01 ran
+124 independent surface solves. For an 80 nm aperture both methods
+give a negative center and positive complete integral but the radial
+staircase underestimates the local magnitude. Start passage-de-01 with
+surface currents and refine the discrepancy before reporting.
 
 ## Whole-device optimization
 
