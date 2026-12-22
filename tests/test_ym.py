@@ -47,6 +47,12 @@ def direct(u, L):
 
 
 class YangMills(unittest.TestCase):
+    def test_field_layout(self):
+        sim = Lattice(Backend(), 4, 5.8, 6116)
+        for v in (sim.links[:-1], sim.links[::-1], sim.links.real):
+            with self.assertRaises(ValueError):
+                sim.observe(v)
+
     def test_links(self):
         sim = Lattice(Backend(), 4, 5.8, 6111)
         p, h = sim.observe(sim.links)
@@ -87,10 +93,6 @@ class YangMills(unittest.TestCase):
             hot.links[hot.fixed > 0], sim.xp.tile(np.eye(3), (384, 1, 1))
         )
         self.assertGreater(hot.observe(hot.links, False).mean(), 0.4)
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class Orientation(unittest.TestCase):

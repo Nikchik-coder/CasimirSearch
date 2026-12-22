@@ -45,17 +45,17 @@ def strings():
         r = fm / GEV_FM
         for model in ("leading", "square root"):
             energy, force, n = string_state(r, 0.44**2, root=model != "leading")
-            yield dict(
-                model=model,
-                R_fm=fm,
-                E_GeV=energy,
-                force_GeV2=force,
-                N_line_GeV2=n,
-                N_line_J_m=n * GEV / (FM * GEV_FM),
-                M_GeV=r * n,
-                M_J=r * n * GEV,
-                relative_to_tension=n / 0.44**2,
-            )
+            yield {
+                "model": model,
+                "R_fm": fm,
+                "E_GeV": energy,
+                "force_GeV2": force,
+                "N_line_GeV2": n,
+                "N_line_J_m": n * GEV / (FM * GEV_FM),
+                "M_GeV": r * n,
+                "M_J": r * n * GEV,
+                "relative_to_tension": n / 0.44**2,
+            }
 
 
 def main(out):
@@ -75,12 +75,12 @@ def main(out):
         out,
         "modes",
         [
-            dict(
-                epsilon=eps,
-                regulated=(val := regulated_modes(eps)),
-                exact=-pi / 12,
-                residual=val + pi / 12,
-            )
+            {
+                "epsilon": eps,
+                "regulated": (val := regulated_modes(eps)),
+                "exact": -pi / 12,
+                "residual": val + pi / 12,
+            }
             for eps in (0.4, 0.2, 0.1, 0.05, 0.025, 0.0125, 0.00625)
         ],
     )

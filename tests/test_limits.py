@@ -29,7 +29,7 @@ class IntegratedTest(unittest.TestCase):
         r = 10.0
         for root in (False, True):
 
-            def state(x):
+            def state(x, root=root):
                 return string_state(x, 0.19, root=root)
 
             e, f, n = state(r)

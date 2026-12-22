@@ -22,9 +22,10 @@ give zero by symmetry. ym/audit-01 completed
 ym/pack-01 and ym/reduce-01 passed on ad2bfcf. Portable evidence
 8a46e6c. ym/checks-01 on 2228c62 completed. The exterior sign is
 unresolved in the reference measurement. The mirror series cannot
-identify a mass. Evidence aa55a5e. Queued ym/ward-01 for an independent
-NumPy conditional-action test and a stress versus force diagnostic.
-All GPU launches are complete.
+identify a mass. Evidence aa55a5e. ym/ward-01 completed on 9477def.
+[Link checks](results/ym/flux-01/identity.csv) and [force comparison](results/ym/flux-01/force.csv)
+are archived in a4c58af. Research stopped at the user's request. No
+jobs remain queued or running. The static limit is unresolved.
 
 ## Light propagation
 

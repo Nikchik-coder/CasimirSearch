@@ -78,7 +78,8 @@ def geometry(L, walls=(), strength=None):
     if (
         L < 4
         or L % 2
-        or any(not 0 <= z < L for z in walls)
+        or len(set(walls)) != len(walls)
+        or any(not isinstance(z, int) or not 0 <= z < L for z in walls)
         or (strength is not None and strength < 1)
     ):
         raise ValueError("use an even periodic lattice with distinct physical sites")
@@ -112,7 +113,17 @@ class Lattice:
             self.xp.eye(3, dtype=self.xp.complex128), (self.V, 4, 1, 1)
         )
 
+    def _check_links(self, u):
+        if not (
+            isinstance(u, self.xp.ndarray)
+            and u.dtype == self.xp.complex128
+            and u.shape == (self.V, 4, 3, 3)
+            and u.flags.c_contiguous
+        ):
+            raise ValueError("need a contiguous FP64 link field on this backend")
+
     def sweep(self, count=1):
+        self._check_links(self.links)
         for _ in range(count):
             for m in range(4):
                 for h in range(2):
@@ -133,6 +144,7 @@ class Lattice:
                     self.step += 1
 
     def smooth(self, u, iterations, dt=0.05, omit=-1):
+        self._check_links(u)
         if not 0 < dt <= 0.15 or omit not in range(-1, 4):
             raise ValueError("invalid smoothing step")
         stages = (
@@ -151,6 +163,7 @@ class Lattice:
         return u
 
     def observe(self, u, full=True):
+        self._check_links(u)
         p = self.xp.empty((self.V, 6))
         f = self.xp.empty((self.V * 6 if full else 1, 3, 3), dtype=self.xp.complex128)
         self.backend.launch("squares", self.V * 6, u, self.nb, p, f, int(full))
@@ -161,7 +174,14 @@ class Lattice:
         return p, h
 
     def loops(self, u, time, R, T):
-        if time not in range(4) or min(R, T) < 2 or R % 2 or T % 2:
+        self._check_links(u)
+        if (
+            not all(isinstance(j, int) for j in (time, R, T))
+            or time not in range(4)
+            or min(R, T) < 2
+            or R % 2
+            or T % 2
+        ):
             raise ValueError("centred loops need even positive sides")
         w = self.xp.empty((self.V, 3))
         self.backend.launch("loops", 3 * self.V, u, self.nb, time, R, T, w)

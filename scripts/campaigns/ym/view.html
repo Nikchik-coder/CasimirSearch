@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inside a confining string · SU(3) pilot</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #e8f3f6;
+        background: #091622;
+        font:
+          16px/1.53 system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(1150px, 94%);
+        margin: 32px auto 80px;
+      }
+      header,
+      nav,
+      .line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      header {
+        margin-bottom: 40px;
+      }
+      a {
+        color: #8adeda;
+        font-size: 14px;
+      }
+      small,
+      .k {
+        color: #6fdcca;
+        text-transform: uppercase;
+        letter-spacing: 1.75px;
+        font:
+          12px/1.6 ui-monospace,
+          monospace;
+      }
+      h1,
+      h2,
+      h3 {
+        letter-spacing: -0.035em;
+        margin: 4px 0 10px;
+        line-height: 1.17;
+      }
+      h1 {
+        font-size: clamp(34px, 5vw, 56px);
+      }
+      h2 {
+        font-size: 23px;
+      }
+      h3 {
+        font-size: 19px;
+      }
+      p {
+        margin: 6px 0;
+        color: #b9cdda;
+        max-width: 85ch;
+      }
+      .intro {
+        font-size: 18px;
+        margin: 14px 0 25px;
+      }
+      .panel {
+        padding: 21px;
+        border-radius: 16px;
+        border: 1px solid #264254;
+        background: #102435;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+        margin: 20px 0;
+      }
+      label {
+        color: #a7c7d7;
+        font-size: 13px;
+        flex: auto;
+      }
+      select {
+        display: block;
+        color: white;
+        background: #091925;
+        border: 1px solid #36576c;
+        border-radius: 7px;
+        width: 100%;
+        margin: 5px 0 0;
+        padding: 10px;
+        font: 15px system-ui;
+      }
+      .stat {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin: 16px 0;
+      }
+      .stat article {
+        background: #193149;
+        border-radius: 12px;
+        padding: 15px;
+      }
+      b {
+        font-variant-numeric: tabular-nums;
+      }
+      article b {
+        display: block;
+        font-size: clamp(18px, 2.1vw, 25px);
+        letter-spacing: -0.03em;
+      }
+      article span,
+      aside,
+      .hint {
+        font-size: 14px;
+        color: #afd0de;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 14px;
+        margin-bottom: 16px;
+      }
+      .grid > * {
+        min-width: 0;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        margin: 10px 0;
+        color: #bbd1de;
+        font-size: 13.5px;
+        font-variant-numeric: tabular-nums;
+      }
+      .amber {
+        color: #ffcb86;
+      }
+      .mint {
+        color: #6de3cf;
+      }
+      aside {
+        padding: 12px 15px;
+        border-left: 3px solid #ffbd69;
+        background: #292d34;
+        border-radius: 0 10px 10px 0;
+        margin-top: 12px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+      }
+      td,
+      th {
+        padding: 10px 4px;
+        border-bottom: 1px solid #264254;
+        text-align: right;
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      [hidden] {
+        display: none;
+      }
+      section {
+        margin-top: 16px;
+      }
+      footer {
+        margin-top: 24px;
+      }
+      button {
+        color: #102435;
+        background: #74dece;
+        font-weight: 650;
+        border: 0;
+        border-radius: 9px;
+        padding: 11px 15px;
+        cursor: pointer;
+      }
+      @media (max-width: 770px) {
+        .grid,
+        .stat {
+          grid-template-columns: 1fr;
+        }
+        .stat {
+          gap: 5px;
+        }
+        .stat article {
+          padding: 8px 13px;
+        }
+        .panel {
+          padding: 14px;
+        }
+        .controls {
+          gap: 7px;
+        }
+        article b {
+          float: right;
+        }
+        article span {
+          display: inline-block;
+        }
+        article:after {
+          content: "";
+          clear: both;
+          display: block;
+        }
+        header {
+          margin-bottom: 28px;
+        }
+        svg {
+          font-size: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="k">
+          CasimirSearch &nbsp;/&nbsp; Pure SU(3) &nbsp;·&nbsp; Pilot 01
+        </div>
+        <nav>
+          <a href="#mirrors">Mirror controls</a
+          ><a href="../../limits/force-01/report.html">Effective string</a
+          ><a href="../../fermions/landau-01/report.html">Magnetic fields</a>
+        </nav>
+      </header>
+      <h1>Inside a confining string</h1>
+      <p class="intro">
+        Can the longitudinal tension density between a quark and an antiquark
+        exceed the energy density along their axis? The two nearly cancel. The
+        small remainder depends on the preparation and Euclidean duration of the
+        pair.
+      </p>
+      <div class="panel">
+        <div class="line">
+          <h2>Flux tube measurements</h2>
+          <button id="reset">Reset to reference</button>
+        </div>
+        <div class="controls">
+          <label>Ensemble and source<select id="ensemble"></select></label>
+          <label>Separation × time in sites<select id="loop"></select></label>
+          <label
+            >Flow time t / a²<select id="flow">
+              <option>0.2</option>
+              <option selected>0.4</option>
+              <option>0.6</option>
+            </select></label
+          >
+          <label
+            >Show on profile<select id="field">
+              <option value="Nz">Longitudinal null stress</option>
+              <option value="rho">Energy density</option>
+              <option value="pz">Axial pressure</option>
+              <option value="Nr">Radial null stress</option>
+            </select></label
+          >
+        </div>
+        <p class="hint" id="params"></p>
+        <div id="valid">
+          <div id="headline" class="stat"></div>
+          <div class="hint">
+            Midpoint in GeV/fm³. Errors are one blocked statistical standard
+            error. All values use one-loop matching at finite smoothing and
+            lattice spacing.
+          </div>
+        </div>
+        <aside>
+          <strong>Static limit unresolved.</strong> In the reference case the
+          tension from integrated stress is 0.249 ± 0.005 GeV². A coarse force
+          estimate gives 0.345 ± 0.002 GeV². The discrepancy exceeds statistical
+          errors. <a href="force.csv">Inspect comparison</a>
+          <div id="warning"></div>
+        </aside>
+      </div>
+      <section class="grid" id="graphs">
+        <div class="panel">
+          <div class="line">
+            <h2 id="profileTitle">Mid-plane profile</h2>
+            <label style="flex: none"
+              >Direction<select id="direction">
+                <option value="r">Across the tube</option>
+                <option value="z">Toward a source</option>
+              </select></label
+            >
+          </div>
+          <div id="profile"></div>
+          <p class="hint" id="caption"></p>
+        </div>
+        <div class="panel">
+          <h2>Does the outside compensate?</h2>
+          <p class="hint">
+            Longitudinal null stress integrated across the plane halfway between
+            the sources, in GeV².
+          </p>
+          <div id="section"></div>
+          <p class="hint">
+            The core is the central site and its four nearest transverse
+            neighbors. The exterior includes every other site. Their
+            uncertainties are correlated.
+          </p>
+          <aside>
+            This plane is transverse to the string. Compensation along a
+            complete light ray remains unknown.
+          </aside>
+        </div>
+      </section>
+      <section class="grid">
+        <div class="panel">
+          <h2>How much does the source matter?</h2>
+          <p class="hint">
+            Only the three audit points at 0, 2 and 10 smoothing steps share the
+            same configurations. The five-step point uses an independent chain.
+          </p>
+          <div id="operators"></div>
+          <p class="hint" id="controlNote"></p>
+        </div>
+        <div class="panel">
+          <h2>Test the time dependence</h2>
+          <div id="duration"></div>
+          <p class="hint">
+            Longer Euclidean times suppress excited states but weaken the
+            signal. Look for agreement across times and source choices. A
+            negative point alone cannot establish the static limit.
+          </p>
+        </div>
+      </section>
+      <section class="panel" id="mirrors">
+        <small>Independent boundary experiment</small>
+        <h2>Two mirrors and the cost of each wall</h2>
+        <p>
+          The vacuum reference retains the effect of both walls. The interaction
+          also removes the two separate wall contributions. This changes which
+          physical question the number answers.
+        </p>
+        <div class="controls">
+          <label>Mirror separation<select id="pair"></select></label
+          ><label
+            >Reference<select id="sector">
+              <option value="subtracted">Vacuum only</option>
+              <option value="interaction">Isolated walls removed</option>
+            </select></label
+          >
+          <label
+            >Observable<select id="wallfield">
+              <option value="rho">Energy density</option>
+              <option value="Nz">Normal null stress</option>
+            </select></label
+          >
+        </div>
+        <div class="grid">
+          <div>
+            <h3>Local profile · GeV/fm³</h3>
+            <div id="local"></div>
+            <p class="hint" id="wallnote"></p>
+          </div>
+          <div>
+            <h3>Interaction per area · lattice units</h3>
+            <div id="mass"></div>
+            <p class="hint">
+              The interaction uses independent empty and single-wall runs. Both
+              gaps in the periodic box contribute. The curve at long range is
+              unresolved.
+            </p>
+          </div>
+        </div>
+      </section>
+      <footer>
+        <nav>
+          <a href="flux.csv">Flux samples</a
+          ><a href="transverse.csv">Transverse split</a
+          ><a href="operator.csv">Paired controls</a
+          ><a href="mirrors.csv">Mirror interaction</a
+          ><a href="mass.csv">Mass scan</a
+          ><a href="manifest.json">Run manifest</a>
+        </nav>
+      </footer>
+    </main>
+    <script>
+      const data = __PILOT__,
+        el = (k) => document.getElementById(k),
+        val = (k) => el(k).value,
+        fmt = (x) => (Math.abs(x) < 1e-10 ? "0" : +x.toPrecision(4)),
+        opt = (v, t) => new Option(t, v);
+      const chains = {
+        coarse: "12⁴ · cold",
+        hot: "12⁴ · hot",
+        wide: "16⁴ · coarse",
+        fine: "16⁴ · fine",
+        operator: "12⁴ · audit",
+        operator_fine: "16⁴ · fine audit",
+      };
+      function label(x, s) {
+        return chains[x] + " · " + s + " steps";
+      }
+      const rows = data.flux.filter((d) => d.tag === "center");
+      for (const key of new Set(rows.map((r) => r.name + ":" + r.stout))) {
+        const [x, s] = key.split(":");
+        el("ensemble").add(opt(key, label(x, s)));
+      }
+      for (const loop of new Set(rows.map((r) => r.R + " × " + r.T)))
+        el("loop").add(opt(loop, loop));
+      const pairs = data.mirrors.filter((x) => x.sector === "interaction");
+      for (const d of pairs)
+        el("pair").add(
+          opt(
+            d.name,
+            d.D_fm.toFixed(3) +
+              " fm · " +
+              (d.multiplier === "8" ? "finite ×8" : "frozen"),
+          ),
+        );
+      function card(text, x, e) {
+        return (
+          "<article><span>" +
+          text +
+          '</span><b class="' +
+          (x < 0 ? "mint" : "amber") +
+          '">' +
+          fmt(x) +
+          " ± " +
+          fmt(e) +
+          "</b></article>"
+        );
+      }
+      function plot(id, points, unit) {
+        const usable = points.filter((p) => !p.weak);
+        if (!usable.length) {
+          el(id).innerText = "Wilson signal too weak";
+          return;
+        }
+        const width = 510,
+          height = 228,
+          low = Math.min(0, ...usable.map((p) => p.x - p.e)),
+          hi = Math.max(0, ...usable.map((p) => p.x + p.e)),
+          gap = (hi - low || 1) * 0.14,
+          y = (x) => 10 + (168 * (hi + gap - x)) / (hi - low + 2 * gap),
+          X = (i) => 80 + (i * (width - 115)) / Math.max(1, points.length - 1);
+        let html =
+          '<svg role="img" aria-label="' + unit + '" viewBox="0 0 510 228">';
+        const line = (x, y, a, b, color, w = 1) =>
+          '<line x1="' +
+          x +
+          '" x2="' +
+          a +
+          '" y1="' +
+          y +
+          '" y2="' +
+          b +
+          '" stroke="' +
+          color +
+          '" stroke-width="' +
+          w +
+          '"/>';
+        const txt = (x, y, v, anc = "middle", c = "#bcd0df") =>
+          '<text x="' +
+          x +
+          '" y="' +
+          y +
+          '" text-anchor="' +
+          anc +
+          '" fill="' +
+          c +
+          '">' +
+          v +
+          "</text>";
+        for (let v of new Set([0, hi, low]))
+          if (v === 0 || Math.abs(v) > 0.13 * (hi - low)) {
+            html +=
+              line(67, y(v), 493, y(v), v ? "#2a455b" : "#819eaf") +
+              txt(62, y(v) + 4, Number(v.toPrecision(2)), "end");
+          }
+        points.forEach((p, i) => {
+          const a = X(i),
+            c = p.contact ? "#b4b1c8" : p.x < 0 ? "#64e1cb" : "#ffc477";
+          html += txt(
+            a,
+            198,
+            p.label,
+            "middle",
+            p.contact ? "#c3b9df" : "#bcd0df",
+          );
+          if (p.weak) {
+            html += txt(a, 87, "?");
+            return;
+          }
+          html +=
+            "<g><title>" +
+            p.label +
+            " · " +
+            fmt(p.x) +
+            " ± " +
+            fmt(p.e) +
+            "</title>" +
+            line(a, y(p.x - p.e), a, y(p.x + p.e), c, 2);
+          for (let sign of [-1, 1])
+            html += line(
+              a - 5,
+              y(p.x + sign * p.e),
+              a + 5,
+              y(p.x + sign * p.e),
+              c,
+              2,
+            );
+          html +=
+            '<circle cx="' +
+            a +
+            '" cy="' +
+            y(p.x) +
+            '" r="5" fill="' +
+            (p.contact ? "#102435" : c) +
+            '" stroke="' +
+            c +
+            '" stroke-width="2"/></g>';
+        });
+        el(id).innerHTML = html + txt(280, 222, unit) + "</svg>";
+      }
+      const point = (d, k, label) => ({
+        label,
+        x: d[k],
+        e: d[k + "_se"],
+        contact: d.clear === 0,
+        weak: d.denominator === 0,
+      });
+      function update() {
+        const [name, n] = val("ensemble").split(":"),
+          s = +n,
+          [R, T] = val("loop").split(" × ").map(Number),
+          t = +val("flow"),
+          k = val("field"),
+          dir = val("direction");
+        const pick = (d) =>
+          d.name === name && d.stout === s && d.R === R && d.t === t;
+        const batch = data.flux.filter((d) => pick(d) && d.T === T),
+          m = batch[0];
+        el("params").textContent =
+          m.n +
+          " samples · spacing " +
+          m.a_fm.toFixed(4) +
+          " fm · separation " +
+          (R * m.a_fm).toFixed(3) +
+          " fm · Euclidean duration " +
+          (T * m.a_fm).toFixed(3) +
+          " fm/c · W / SE " +
+          (m.W / m.W_se).toFixed(1);
+        el("valid").hidden = el("graphs").hidden = !m.denominator;
+        el("warning").textContent = !m.denominator
+          ? "Wilson loop below five standard errors. The ratio is withheld."
+          : !m.clear
+            ? "Smoothing reaches a source or time edge at the midpoint. This is an overlap control."
+            : R === T
+              ? "Square loop. Exchanging space and time forces the unsmoothed source result to zero. Spatial smoothing breaks that symmetry."
+              : "Finite Euclidean duration. Compare different preparations and smoothing radii before interpreting the sign.";
+        if (m.denominator) {
+          el("headline").innerHTML =
+            card("Energy density ρ", m.rho, m.rho_se) +
+            card("Axial pressure pz", m.pz, m.pz_se) +
+            card("Null stress ρ + pz", m.Nz, m.Nz_se);
+          const p = batch.filter(
+            (d) => d.tag === "center" || d.tag.startsWith(dir),
+          );
+          plot(
+            "profile",
+            p.map((d, i) => point(d, k, (i * m.a_fm).toFixed(3))),
+            "Distance from center (fm)",
+          );
+          el("profileTitle").textContent =
+            dir === "r" ? "Across the mid-plane" : "Along the axis";
+          el("caption").textContent =
+            el("field").selectedOptions[0].text +
+            " in GeV/fm³. Hollow markers fall within one smoothing radius of the loop. Samples are reflected about the center. Hover for values.";
+          const a = data.sections.find((d) => pick(d) && d.T === T);
+          el("section").innerHTML =
+            "<table><tr><th>Region</th><th>Estimate</th><th>± SE</th></tr>" +
+            ["core", "outer", "total"]
+              .map(
+                (k) =>
+                  "<tr><td>" +
+                  k +
+                  '</td><td class="' +
+                  (a[k] < 0 ? "mint" : "amber") +
+                  '">' +
+                  fmt(a[k]) +
+                  "</td><td>" +
+                  fmt(a[k + "_se"]) +
+                  "</td></tr>",
+              )
+              .join("") +
+            "</table>";
+        }
+        const fine = name.includes("fine"),
+          ref = fine ? "fine" : "coarse",
+          audit = fine ? "operator_fine" : "operator";
+        const comparison = rows
+          .filter(
+            (d) =>
+              [audit, ref].includes(d.name) &&
+              d.t === t &&
+              d.R === R &&
+              d.T === T,
+          )
+          .sort((a, b) => a.stout - b.stout);
+        plot(
+          "operators",
+          comparison.map((d) => point(d, "Nz", d.stout + " steps")),
+          "Center null stress (GeV/fm³)",
+        );
+        el("controlNote").textContent =
+          "Source comparison at " +
+          (fine ? "16⁴, β = 6.0" : "12⁴, β = 5.8") +
+          ". A question mark flags an unresolved loop denominator.";
+        plot(
+          "duration",
+          rows.filter(pick).map((d) => point(d, "Nz", "T = " + d.T)),
+          "Center null stress (GeV/fm³)",
+        );
+        const pair = pairs.find((d) => d.name === val("pair")),
+          sect = val("sector");
+        let w = data.walls.filter(
+          (d) =>
+            d.name === pair.name &&
+            d.t === t &&
+            d.sector === sect &&
+            d.z <= pair.D,
+        );
+        plot(
+          "local",
+          w.map((d) => ({
+            ...point(d, val("wallfield"), d.z),
+            contact: Math.min(d.z, d.D - d.z) <= Math.sqrt(8 * t),
+          })),
+          "Site from left wall",
+        );
+        el("wallnote").textContent =
+          "Walls at sites 0 and " +
+          pair.D +
+          ". Hollow markers indicate smoothing overlap. Flow time follows the selector above.";
+        plot(
+          "mass",
+          pairs
+            .filter((d) => d.multiplier === pair.multiplier)
+            .map((d) => point(d, "a3", d.D_fm.toFixed(3))),
+          "Gap (fm)",
+        );
+      }
+      function reset() {
+        for (let [id, v] of Object.entries({
+          ensemble: "fine:5",
+          loop: "4 × 6",
+          flow: "0.4",
+          field: "Nz",
+          direction: "r",
+          pair: "w4",
+          sector: "subtracted",
+          wallfield: "rho",
+        }))
+          el(id).value = v;
+        update();
+      }
+      document.querySelectorAll("select").forEach((e) => (e.onchange = update));
+      el("reset").onclick = reset;
+      reset();
+    </script>
+  </body>
+</html>

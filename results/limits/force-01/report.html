@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How much tension survives?</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 3rem 5%;
+      max-width: 1070px;
+      background: #0e2026;
+      color: #edf6f1;
+      font:
+        17px/1.5 system-ui,
+        sans-serif;
+    }
+    header {
+      max-width: 780px;
+    }
+    h1,
+    h2 {
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+    }
+    h1 {
+      font-size: clamp(2rem, 6vw, 4rem);
+      margin: 0.3em 0;
+    }
+    h2 {
+      font-size: 1.6rem;
+      margin-top: 0;
+    }
+    small,
+    b {
+      color: #7ee6d7;
+    }
+    small {
+      font-size: 0.77rem;
+      letter-spacing: 0.13em;
+    }
+    p {
+      color: #c3d6d5;
+    }
+    section {
+      padding: 1.5rem;
+      background: #16323a;
+      border: 1px solid #335961;
+      border-radius: 1rem;
+      margin-top: 1.3rem;
+    }
+    button,
+    select {
+      background: #0d2228;
+      border: 1px solid #5b828a;
+      border-radius: 5px;
+      padding: 0.4rem;
+      color: white;
+      font: inherit;
+    }
+    input {
+      width: 100%;
+      accent-color: #7ee6d7;
+    }
+    strong {
+      color: #ffcb81;
+    }
+    output {
+      display: block;
+      min-height: 3em;
+      font-variant-numeric: tabular-nums;
+    }
+    .flex {
+      display: flex;
+      align-items: center;
+      gap: 1em;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    #bars {
+      margin: 1em 0;
+    }
+    #bars div {
+      height: 1.2em;
+      margin: 0.4em 0;
+      border-radius: 3px;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      margin: 1em auto;
+      background: #0e242b;
+      border-radius: 5px;
+    }
+    table {
+      width: 100%;
+      text-align: right;
+      font-size: 0.95rem;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    .scroll {
+      overflow-x: auto;
+    }
+    th,
+    td {
+      padding: 0.5em;
+      white-space: nowrap;
+    }
+    th {
+      font-weight: 500;
+      color: #a8c6ce;
+    }
+    td {
+      border-top: 1px solid #43616b;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+  <header>
+    <small>CASIMIR SEARCH &nbsp; / &nbsp; ANALYTICAL CONTROLS</small>
+    <h1>Can tension outweigh<br />the string energy?</h1>
+    <p>
+      For a static quark pair, stretching the string costs energy. Quantum
+      fluctuations can lower its energy and raise the force at the same time.
+      Compare the long-string prediction with a test based on published force
+      measurements.
+    </p>
+  </header>
+  <section>
+    <h2>1 &nbsp; Energy per length versus tension</h2>
+    <div class="flex">
+      <label for="length">Separation &nbsp; <b id="rvalue"></b></label>
+      <select id="theory" aria-label="Effective model">
+        <option>leading</option>
+        <option>square root</option>
+      </select>
+    </div>
+    <input type="range" min="0" max="11" value="4" id="length" />
+    <div id="bars">
+      <span>Energy / length &nbsp; <b id="energy"></b></span>
+      <div style="background: #7ee6d7" id="barE"></div>
+      <span>Tension &nbsp; <strong id="force"></strong></span>
+      <div style="background: #ffcb81" id="barF"></div>
+    </div>
+    <output id="deficit"></output>
+    <p>
+      Both bars begin at zero. The difference is a <b>one-dimensional</b> stress
+      in the effective model after subtracting the constant endpoint energy. The
+      microscopic distribution across the tube is unknown.
+    </p>
+    <details>
+      <summary>Independent mode sum</summary>
+      <p id="modes"></p>
+    </details>
+  </section>
+  <section>
+    <h2>2 &nbsp; Force evidence in pure SU(3)</h2>
+    <div class="flex">
+      <label
+        >Lattice coupling β &nbsp;
+        <select id="beta">
+          <option>5.70</option>
+          <option>5.85</option>
+          <option selected>6.00</option>
+        </select></label
+      ><span>End separation 2 r₀</span>
+    </div>
+    <p>
+      Select a starting separation. Each <b>teal bar</b> bounds the increase in
+      M = V − R V′ assuming monotone force and the measured central values.
+      <strong>Orange dots</strong> show the leading long-string prediction
+      extrapolated to these distances.
+    </p>
+    <svg
+      id="plot"
+      viewBox="0 0 640 245"
+      role="img"
+      aria-label="Bounds on the increase in M for five initial separations"
+    ></svg>
+    <label for="start">Start at <b id="xvalue"></b></label>
+    <input id="start" type="range" min="0" max="4" value="0" />
+    <output id="change"></output>
+    <p>
+      Units ħc/r₀. The illustrative conversion assumes r₀ = 0.5 fm. The bracket
+      measures interpolation uncertainty. Statistical errors and finite lattice
+      spacing are separate. A positive change cannot fix the absolute energy or
+      the sign at a point.
+    </p>
+    <p>
+      Data from
+      <a
+        style="color: #7ee6d7"
+        href="https://arxiv.org/pdf/hep-lat/0207003#page=18"
+        >Lüscher &amp; Weisz, Table 4</a
+      >. See the study notes for the assumptions.
+    </p>
+  </section>
+  <section>
+    <h2>3 &nbsp; Same length, different systems</h2>
+    <label
+      >Reference size &nbsp;
+      <select id="scale">
+        <option>1 fm</option>
+        <option selected>2 fm</option>
+        <option>3 fm</option>
+        <option>386.159 fm</option>
+        <option>40 nm</option>
+        <option>1 µm</option>
+      </select></label
+    >
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>B / T</th>
+            <th>ρ / J m⁻³</th>
+            <th>N / J m⁻³</th>
+            <th>Field cost / |E⁻|</th>
+          </tr>
+        </thead>
+        <tbody id="comparison"></tbody>
+      </table>
+    </div>
+    <p>
+      Ideal plates along the normal and a massless antiperiodic fermion on a
+      compact circle along the field. The latter counts only the lowest Landau
+      level, with q flux quanta through L². Values apply to the selected sector
+      only. Neither construction gives a free, complete vacuum trajectory.
+    </p>
+  </section>
+  <script>
+    const data = {"string": [{"model": "leading", "R_fm": "1", "E_GeV": "0.9294525839673778", "force_GeV2": "0.203793928125621", "N_line_GeV2": "-0.020387856251241995", "N_line_J_m": "-16553.715476241072", "M_GeV": "-0.10332016536100022", "M_J": "-1.6553715476241072e-11", "relative_to_tension": "-0.10530917485145659"}, {"model": "square root", "R_fm": "1", "E_GeV": "0.928015808971528", "force_GeV2": "0.2046769143658594", "N_line_GeV2": "-0.021554356963010893", "N_line_J_m": "-17500.844033922494", "M_GeV": "-0.10923167684844977", "M_J": "-1.7500844033922496e-11", "relative_to_tension": "-0.1113344884453042"}, {"model": "leading", "R_fm": "1.25", "E_GeV": "1.1850627671654477", "force_GeV2": "0.20012411400039742", "N_line_GeV2": "-0.013048228000794875", "N_line_J_m": "-10594.377904794283", "M_GeV": "-0.08265613228880017", "M_J": "-1.3242972380992856e-11", "relative_to_tension": "-0.06739787190493221"}, {"model": "square root", "R_fm": "1.25", "E_GeV": "1.1843419071664196", "force_GeV2": "0.20047358274845187", "N_line_GeV2": "-0.013511492850402986", "N_line_J_m": "-10970.521154778651", "M_GeV": "-0.08559075917389342", "M_J": "-1.3713151443473316e-11", "relative_to_tension": "-0.06979076885538732"}, {"model": "leading", "R_fm": "1.5", "E_GeV": "1.4372289448514837", "force_GeV2": "0.19813063472249823", "N_line_GeV2": "-0.009061269444996441", "N_line_J_m": "-7357.2068783293635", "M_GeV": "-0.06888011024066681", "M_J": "-1.1035810317494047e-11", "relative_to_tension": "-0.04680407771175848"}, {"model": "square root", "R_fm": "1.5", "E_GeV": "1.4368162452179534", "force_GeV2": "0.19829614214260535", "N_line_GeV2": "-0.009281068046784408", "N_line_J_m": "-7535.670149368561", "M_GeV": "-0.07055093042914047", "M_J": "-1.1303505224052843e-11", "relative_to_tension": "-0.04793940106810128"}, {"model": "leading", "R_fm": "1.75", "E_GeV": "1.6874271193877868", "force_GeV2": "0.1969286295920395", "N_line_GeV2": "-0.006657259184079018", "N_line_J_m": "-5405.294849384838", "M_GeV": "-0.05904009449200013", "M_J": "-9.45926598642347e-12", "relative_to_tension": "-0.03438666933925113"}, {"model": "square root", "R_fm": "1.75", "E_GeV": "1.6871688860502252", "force_GeV2": "0.197017011283603", "N_line_GeV2": "-0.006774758821216764", "N_line_J_m": "-5500.697501717221", "M_GeV": "-0.060082143402455455", "M_J": "-9.626220628005138e-12", "relative_to_tension": "-0.034993588952565935"}, {"model": "leading", "R_fm": "2", "E_GeV": "1.9363952919555059", "force_GeV2": "0.19614848203140525", "N_line_GeV2": "-0.005096964062810499", "N_line_J_m": "-4138.428869060268", "M_GeV": "-0.05166008268050011", "M_J": "-8.276857738120536e-12", "relative_to_tension": "-0.026327293712864148"}, {"model": "square root", "R_fm": "2", "E_GeV": "1.936223007732273", "force_GeV2": "0.19619993307020261", "N_line_GeV2": "-0.005165413264383511", "N_line_J_m": "-4194.00551201146", "M_GeV": "-0.05235384692311598", "M_J": "-8.388011024022921e-12", "relative_to_tension": "-0.026680853638344583"}, {"model": "leading", "R_fm": "2.25", "E_GeV": "2.1845434632108365", "force_GeV2": "0.19561361543222142", "N_line_GeV2": "-0.004027230864442863", "N_line_J_m": "-3269.8697237019396", "M_GeV": "-0.04592007349377788", "M_J": "-7.357206878329365e-12", "relative_to_tension": "-0.020801812316337105"}, {"model": "square root", "R_fm": "2.25", "E_GeV": "2.1844228023369876", "force_GeV2": "0.19564558524778003", "N_line_GeV2": "-0.0040697827448442515", "N_line_J_m": "-3304.4192963722253", "M_GeV": "-0.04640526680429362", "M_J": "-7.434943416837508e-12", "relative_to_tension": "-0.021021605087005433"}, {"model": "leading", "R_fm": "2.5", "E_GeV": "2.432117633547495", "force_GeV2": "0.19523102850009935", "N_line_GeV2": "-0.0032620570001987187", "N_line_J_m": "-2648.5944761985706", "M_GeV": "-0.041328066144400086", "M_J": "-6.621486190496428e-12", "relative_to_tension": "-0.016849467976233053"}, {"model": "square root", "R_fm": "2.5", "E_GeV": "2.4320298479150826", "force_GeV2": "0.19525193371481736", "N_line_GeV2": "-0.003289891204425394", "N_line_J_m": "-2671.1941792569983", "M_GeV": "-0.04168070677369832", "M_J": "-6.6779854481424966e-12", "relative_to_tension": "-0.016993239692279928"}, {"model": "leading", "R_fm": "2.75", "E_GeV": "2.6792743486705732", "force_GeV2": "0.19494795743809865", "N_line_GeV2": "-0.0026959148761972885", "N_line_J_m": "-2188.921054709563", "M_GeV": "-0.0375709692221819", "M_J": "-6.019532900451299e-12", "relative_to_tension": "-0.013925180145647151"}, {"model": "square root", "R_fm": "2.75", "E_GeV": "2.679208491516114", "force_GeV2": "0.1949622007310619", "N_line_GeV2": "-0.002714883766771858", "N_line_J_m": "-2204.322655231062", "M_GeV": "-0.03783532460307633", "M_J": "-6.061887301885421e-12", "relative_to_tension": "-0.01402315995233398"}, {"model": "leading", "R_fm": "3", "E_GeV": "2.9261179723834676", "force_GeV2": "0.19473265868062456", "N_line_GeV2": "-0.0022653173612491103", "N_line_J_m": "-1839.3017195823409", "M_GeV": "-0.03444005512033341", "M_J": "-5.517905158747024e-12", "relative_to_tension": "-0.01170101942793962"}, {"model": "square root", "R_fm": "3", "E_GeV": "2.926067302533618", "force_GeV2": "0.19474269655236023", "N_line_GeV2": "-0.002278688075808517", "N_line_J_m": "-1850.1579372151768", "M_GeV": "-0.0346433326629424", "M_J": "-5.550473811645531e-12", "relative_to_tension": "-0.011770083036201019"}, {"model": "leading", "R_fm": "4", "E_GeV": "3.911535645921387", "force_GeV2": "0.1942371205078513", "N_line_GeV2": "-0.0012742410157026247", "N_line_J_m": "-1034.607217265067", "M_GeV": "-0.025830041340250055", "M_J": "-4.138428869060268e-12", "relative_to_tension": "-0.006581823428216037"}, {"model": "square root", "R_fm": "4", "E_GeV": "3.911514324600478", "force_GeV2": "0.19424028291899964", "N_line_GeV2": "-0.0012784552448195832", "N_line_J_m": "-1038.02891834507", "M_GeV": "-0.025915467653613782", "M_J": "-4.15211567338028e-12", "relative_to_tension": "-0.006603591140597021"}, {"model": "leading", "R_fm": "5", "E_GeV": "4.895231316703291", "force_GeV2": "0.19400775712502483", "N_line_GeV2": "-0.0008155142500496797", "N_line_J_m": "-662.1486190496427", "M_GeV": "-0.020664033072200043", "M_J": "-3.310743095248214e-12", "relative_to_tension": "-0.004212366994058263"}, {"model": "square root", "R_fm": "5", "E_GeV": "4.895220413164961", "force_GeV2": "0.19400904988078257", "N_line_GeV2": "-0.0008172373182664118", "N_line_J_m": "-663.5476470128795", "M_GeV": "-0.020707693300839873", "M_J": "-3.317738235064397e-12", "relative_to_tension": "-0.004221267139805846"}, {"model": "leading", "R_fm": "6", "E_GeV": "5.878065986107185", "force_GeV2": "0.19388316467015612", "N_line_GeV2": "-0.0005663293403122776", "N_line_J_m": "-459.8254298955852", "M_GeV": "-0.017220027560166704", "M_J": "-2.758952579373512e-12", "relative_to_tension": "-0.002925254856984905"}, {"model": "square root", "R_fm": "6", "E_GeV": "5.878059680259544", "force_GeV2": "0.19388378743508328", "N_line_GeV2": "-0.0005671594908851062", "N_line_J_m": "-460.4994623301727", "M_GeV": "-0.017245269437508454", "M_J": "-2.7629967739810363e-12", "relative_to_tension": "-0.0029295428248197635"}], "bounds": [{"beta": "5.70", "start_r0": "1.0", "end_r0": "2", "lower": "0.29627800000000004", "upper": "0.3440340000000002", "lower_sd_ceiling": "0.001056", "upper_sd_ceiling": "0.00115", "leading": "0.2617993877991494", "lower_GeV": "0.11692728623304247", "upper_GeV": "0.13577438079067142"}, {"beta": "5.70", "start_r0": "1.2", "end_r0": "2", "lower": "0.19968800000000006", "upper": "0.22812600000000005", "lower_sd_ceiling": "0.001176", "upper_sd_ceiling": "0.001294", "leading": "0.17453292519943295", "lower_GeV": "0.07880766014791442", "upper_GeV": "0.0900308294885177"}, {"beta": "5.70", "start_r0": "1.4", "end_r0": "2", "lower": "0.12806000000000003", "upper": "0.14456000000000024", "lower_sd_ceiling": "0.001308", "upper_sd_ceiling": "0.001448", "leading": "0.1121997376282069", "lower_GeV": "0.05053938623523657", "upper_GeV": "0.05705117659039363"}, {"beta": "5.70", "start_r0": "1.6", "end_r0": "2", "lower": "0.07470600000000037", "upper": "0.0835840000000001", "lower_sd_ceiling": "0.00142", "upper_sd_ceiling": "0.001576", "leading": "0.06544984694978735", "lower_GeV": "0.02948301880438545", "upper_GeV": "0.03298675666942072"}, {"beta": "5.70", "start_r0": "1.8", "end_r0": "2", "lower": "0.03313800000000009", "upper": "0.036820000000000075", "lower_sd_ceiling": "0.0015480000000000001", "upper_sd_ceiling": "0.00172", "leading": "0.02908882086657217", "lower_GeV": "0.013078042956920768", "upper_GeV": "0.014531158841023066"}, {"beta": "5.85", "start_r0": "1.0", "end_r0": "2", "lower": "0.28268799999999994", "upper": "0.3283480000000001", "lower_sd_ceiling": "0.002238", "upper_sd_ceiling": "0.002438", "leading": "0.2617993877991494", "lower_GeV": "0.11156393890415858", "upper_GeV": "0.12958383875970214"}, {"beta": "5.85", "start_r0": "1.2", "end_r0": "2", "lower": "0.1887080000000002", "upper": "0.21557200000000032", "lower_sd_ceiling": "0.002578", "upper_sd_ceiling": "0.002846", "leading": "0.17453292519943295", "lower_GeV": "0.0744743596570282", "upper_GeV": "0.08507634366314565"}, {"beta": "5.85", "start_r0": "1.4", "end_r0": "2", "lower": "0.12128000000000017", "upper": "0.1369060000000002", "lower_sd_ceiling": "0.002758", "upper_sd_ceiling": "0.0030559999999999997", "leading": "0.1121997376282069", "lower_GeV": "0.04786363238020848", "upper_GeV": "0.05403049517352261"}, {"beta": "5.85", "start_r0": "1.6", "end_r0": "2", "lower": "0.07068400000000008", "upper": "0.0790820000000001", "lower_sd_ceiling": "0.002912", "upper_sd_ceiling": "0.003232", "leading": "0.06544984694978735", "lower_GeV": "0.027895720573570707", "upper_GeV": "0.03121002453736516"}, {"beta": "5.85", "start_r0": "1.8", "end_r0": "2", "lower": "0.03149999999999998", "upper": "0.03500000000000014", "lower_sd_ceiling": "0.0031680000000000002", "upper_sd_ceiling": "0.00352", "leading": "0.02908882086657217", "lower_GeV": "0.01243159976893605", "upper_GeV": "0.013812888632151231"}, {"beta": "6.00", "start_r0": "1.0", "end_r0": "2", "lower": "0.2811539999999997", "upper": "0.3265539999999998", "lower_sd_ceiling": "0.00233", "upper_sd_ceiling": "0.00255", "leading": "0.2617993877991494", "lower_GeV": "0.11095853972810935", "upper_GeV": "0.12887582955381405"}, {"beta": "6.00", "start_r0": "1.2", "end_r0": "2", "lower": "0.18806399999999954", "upper": "0.2148460000000001", "lower_sd_ceiling": "0.00251", "upper_sd_ceiling": "0.0027660000000000002", "leading": "0.17453292519943295", "lower_GeV": "0.07422020250619635", "upper_GeV": "0.08478982488751864"}, {"beta": "6.00", "start_r0": "1.4", "end_r0": "2", "lower": "0.1209719999999994", "upper": "0.13657200000000014", "lower_sd_ceiling": "0.002726", "upper_sd_ceiling": "0.003018", "leading": "0.1121997376282069", "lower_GeV": "0.047742078960245245", "upper_GeV": "0.05389868075057577"}, {"beta": "6.00", "start_r0": "1.6", "end_r0": "2", "lower": "0.07023600000000017", "upper": "0.07858799999999988", "lower_sd_ceiling": "0.0029360000000000002", "upper_sd_ceiling": "0.0032580000000000005", "leading": "0.06544984694978735", "lower_GeV": "0.02771891559907921", "upper_GeV": "0.031015065480671282"}, {"beta": "6.00", "start_r0": "1.8", "end_r0": "2", "lower": "0.03077999999999979", "upper": "0.034199999999999786", "lower_sd_ceiling": "0.0032400000000000003", "upper_sd_ceiling": "0.0036", "leading": "0.02908882086657217", "lower_GeV": "0.01214744891707458", "upper_GeV": "0.013497165463416207"}], "matched": [{"model": "ideal plates", "L_m": "1e-15", "L_inv_GeV": "5.067730716156395", "flux": "0", "B_T": "0.0", "rho_L4": "-0.013707783890401885", "N_L4": "-0.05483113556160754", "rho_GeV4": "-2.0783234126065378e-05", "N_GeV4": "-8.313293650426151e-05", "rho_J_m3": "-4.333752577481217e+32", "N_J_m3": "-1.7335010309924868e+33", "E_negative_J": "4.3337525774812184e-13", "N_segment_J_m2": "-1.733501030992487e+18", "E_field_J": "0.0", "sector_mass_kg": "-4.8219500482569915e-30"}, {"model": "compact LLL", "L_m": "1e-15", "L_inv_GeV": "5.067730716156395", "flux": "1", "B_T": "4135667696923858.5", "rho_L4": "-0.5235987755982988", "N_L4": "-1.0471975511965976", "rho_GeV4": "-0.0007938610667038733", "N_GeV4": "-0.0015877221334077466", "rho_J_m3": "-1.6553715476241068e+34", "N_J_m3": "-3.3107430952482136e+34", "E_negative_J": "1.6553715476241072e-11", "N_segment_J_m2": "-3.310743095248214e+19", "E_field_J": "6.805364821125787e-09", "sector_mass_kg": "-1.8418492452535281e-28"}, {"model": "compact LLL", "L_m": "1e-15", "L_inv_GeV": "5.067730716156395", "flux": "16", "B_T": "6.6170683150781736e+16", "rho_L4": "-8.377580409572781", "N_L4": "-16.755160819145562", "rho_GeV4": "-0.012701777067261973", "N_GeV4": "-0.025403554134523946", "rho_J_m3": "-2.648594476198571e+35", "N_J_m3": "-5.297188952397142e+35", "E_negative_J": "2.6485944761985715e-10", "N_segment_J_m2": "-5.2971889523971424e+20", "E_field_J": "1.7421733942082014e-06", "sector_mass_kg": "-2.946958792405645e-27"}, {"model": "compact LLL", "L_m": "1e-15", "L_inv_GeV": "5.067730716156395", "flux": "256", "B_T": "1.0587309304125078e+18", "rho_L4": "-134.0412865531645", "N_L4": "-268.082573106329", "rho_GeV4": "-0.20322843307619157", "N_GeV4": "-0.40645686615238313", "rho_J_m3": "-4.2377511619177134e+36", "N_J_m3": "-8.475502323835427e+36", "E_negative_J": "4.237751161917714e-09", "N_segment_J_m2": "-8.475502323835428e+21", "E_field_J": "0.00044599638891729956", "sector_mass_kg": "-4.715134067849032e-26"}, {"model": "ideal plates", "L_m": "2e-15", "L_inv_GeV": "10.13546143231279", "flux": "0", "B_T": "0.0", "rho_L4": "-0.013707783890401885", "N_L4": "-0.05483113556160754", "rho_GeV4": "-1.2989521328790861e-06", "N_GeV4": "-5.1958085315163445e-06", "rho_J_m3": "-2.7085953609257606e+31", "N_J_m3": "-1.0834381443703042e+32", "E_negative_J": "2.1668762887406092e-13", "N_segment_J_m2": "-2.1668762887406086e+17", "E_field_J": "0.0", "sector_mass_kg": "-2.4109750241284957e-30"}, {"model": "compact LLL", "L_m": "2e-15", "L_inv_GeV": "10.13546143231279", "flux": "1", "B_T": "1033916924230964.6", "rho_L4": "-0.5235987755982988", "N_L4": "-1.0471975511965976", "rho_GeV4": "-4.961631666899208e-05", "N_GeV4": "-9.923263333798416e-05", "rho_J_m3": "-1.0346072172650667e+33", "N_J_m3": "-2.0692144345301335e+33", "E_negative_J": "8.276857738120536e-12", "N_segment_J_m2": "-4.1384288690602675e+18", "E_field_J": "3.4026824105628934e-09", "sector_mass_kg": "-9.209246226267641e-29"}, {"model": "compact LLL", "L_m": "2e-15", "L_inv_GeV": "10.13546143231279", "flux": "16", "B_T": "1.6542670787695434e+16", "rho_L4": "-8.377580409572781", "N_L4": "-16.755160819145562", "rho_GeV4": "-0.0007938610667038733", "N_GeV4": "-0.0015877221334077466", "rho_J_m3": "-1.6553715476241068e+34", "N_J_m3": "-3.3107430952482136e+34", "E_negative_J": "1.3242972380992858e-10", "N_segment_J_m2": "-6.621486190496428e+19", "E_field_J": "8.710866971041007e-07", "sector_mass_kg": "-1.4734793962028225e-27"}, {"model": "compact LLL", "L_m": "2e-15", "L_inv_GeV": "10.13546143231279", "flux": "256", "B_T": "2.6468273260312694e+17", "rho_L4": "-134.0412865531645", "N_L4": "-268.082573106329", "rho_GeV4": "-0.012701777067261973", "N_GeV4": "-0.025403554134523946", "rho_J_m3": "-2.648594476198571e+35", "N_J_m3": "-5.297188952397142e+35", "E_negative_J": "2.118875580958857e-09", "N_segment_J_m2": "-1.0594377904794285e+21", "E_field_J": "0.00022299819445864978", "sector_mass_kg": "-2.357567033924516e-26"}, {"model": "ideal plates", "L_m": "3.0000000000000002e-15", "L_inv_GeV": "15.203192148469185", "flux": "0", "B_T": "0.0", "rho_L4": "-0.013707783890401885", "N_L4": "-0.05483113556160754", "rho_GeV4": "-2.565831373588315e-07", "N_GeV4": "-1.026332549435326e-06", "rho_J_m3": "-5.350311824050884e+30", "N_J_m3": "-2.1401247296203538e+31", "E_negative_J": "1.444584192493739e-13", "N_segment_J_m2": "-6.4203741888610616e+16", "E_field_J": "0.0", "sector_mass_kg": "-1.60731668275233e-30"}, {"model": "compact LLL", "L_m": "3.0000000000000002e-15", "L_inv_GeV": "15.203192148469185", "flux": "1", "B_T": "459518632991539.8", "rho_L4": "-0.5235987755982988", "N_L4": "-1.0471975511965976", "rho_GeV4": "-9.800753909924352e-06", "N_GeV4": "-1.9601507819848703e-05", "rho_J_m3": "-2.043668577313712e+32", "N_J_m3": "-4.087337154627424e+32", "E_negative_J": "5.517905158747024e-12", "N_segment_J_m2": "-1.2262011463882273e+18", "E_field_J": "2.268454940375262e-09", "sector_mass_kg": "-6.139497484178426e-29"}, {"model": "compact LLL", "L_m": "3.0000000000000002e-15", "L_inv_GeV": "15.203192148469185", "flux": "16", "B_T": "7352298127864637.0", "rho_L4": "-8.377580409572781", "N_L4": "-16.755160819145562", "rho_GeV4": "-0.00015681206255878963", "N_GeV4": "-0.00031362412511757925", "rho_J_m3": "-3.2698697237019393e+33", "N_J_m3": "-6.539739447403879e+33", "E_negative_J": "8.828648253995238e-11", "N_segment_J_m2": "-1.9619218342211637e+19", "E_field_J": "5.807244647360671e-07", "sector_mass_kg": "-9.823195974685482e-28"}, {"model": "compact LLL", "L_m": "3.0000000000000002e-15", "L_inv_GeV": "15.203192148469185", "flux": "256", "B_T": "1.1763677004583419e+17", "rho_L4": "-134.0412865531645", "N_L4": "-268.082573106329", "rho_GeV4": "-0.002508993000940634", "N_GeV4": "-0.005017986001881268", "rho_J_m3": "-5.231791557923103e+34", "N_J_m3": "-1.0463583115846206e+35", "E_negative_J": "1.412583720639238e-09", "N_segment_J_m2": "-3.139074934753862e+20", "E_field_J": "0.00014866546297243318", "sector_mass_kg": "-1.571711355949677e-26"}, {"model": "ideal plates", "L_m": "3.86159e-13", "L_inv_GeV": "1956.9498256202373", "flux": "0", "B_T": "0.0", "rho_L4": "-0.013707783890401885", "N_L4": "-0.05483113556160754", "rho_GeV4": "-9.346488703049686e-16", "N_GeV4": "-3.7385954812198745e-15", "rho_J_m3": "-1.948944483882838e+22", "N_J_m3": "-7.795777935531352e+22", "E_negative_J": "1.1222715455243096e-15", "N_segment_J_m2": "-30104098118.068516", "E_field_J": "0.0", "sector_mass_kg": "-1.2486954980350043e-32"}, {"model": "compact LLL", "L_m": "3.86159e-13", "L_inv_GeV": "1956.9498256202373", "flux": "1", "B_T": "27734051225.935112", "rho_L4": "-0.5235987755982988", "N_L4": "-1.0471975511965976", "rho_GeV4": "-3.570095706342997e-14", "N_GeV4": "-7.140191412685994e-14", "rho_J_m3": "-7.444419562119274e+23", "N_J_m3": "-1.4888839124238547e+24", "E_negative_J": "4.2867615350777974e-14", "N_segment_J_m2": "-574945922737.6833", "E_field_J": "1.7623219505762612e-11", "sector_mass_kg": "-4.769665462292807e-31"}, {"model": "compact LLL", "L_m": "3.86159e-13", "L_inv_GeV": "1956.9498256202373", "flux": "16", "B_T": "443744819614.9618", "rho_L4": "-8.377580409572781", "N_L4": "-16.755160819145562", "rho_GeV4": "-5.712153130148795e-13", "N_GeV4": "-1.142430626029759e-12", "rho_J_m3": "-1.1911071299390838e+25", "N_J_m3": "-2.3822142598781675e+25", "E_negative_J": "6.858818456124476e-13", "N_segment_J_m2": "-9199134763802.934", "E_field_J": "4.511544193475229e-09", "sector_mass_kg": "-7.63146473966849e-30"}, {"model": "compact LLL", "L_m": "3.86159e-13", "L_inv_GeV": "1956.9498256202373", "flux": "256", "B_T": "7099917113839.389", "rho_L4": "-134.0412865531645", "N_L4": "-268.082573106329", "rho_GeV4": "-9.139445008238072e-12", "N_GeV4": "-1.8278890016476145e-11", "rho_J_m3": "-1.905771407902534e+26", "N_J_m3": "-3.811542815805068e+26", "E_negative_J": "1.0974109529799161e-11", "N_segment_J_m2": "-147186156220846.94", "E_field_J": "1.1549553135296585e-06", "sector_mass_kg": "-1.2210343583469585e-28"}, {"model": "ideal plates", "L_m": "4e-08", "L_inv_GeV": "202709228.6462558", "flux": "0", "B_T": "0.0", "rho_L4": "-0.013707783890401885", "N_L4": "-0.05483113556160754", "rho_GeV4": "-8.118450830494285e-36", "N_GeV4": "-3.247380332197714e-35", "rho_J_m3": "-169.28721005786008", "N_J_m3": "-677.1488402314403", "E_negative_J": "1.0834381443703047e-20", "N_segment_J_m2": "-2.708595360925761e-05", "E_field_J": "0.0", "sector_mass_kg": "-1.205487512064248e-37"}, {"model": "compact LLL", "L_m": "4e-08", "L_inv_GeV": "202709228.6462558", "flux": "1", "B_T": "2.5847923105774115", "rho_L4": "-0.5235987755982988", "N_L4": "-1.0471975511965976", "rho_GeV4": "-3.101019791812004e-34", "N_GeV4": "-6.202039583624008e-34", "rho_J_m3": "-6466.295107906669", "N_J_m3": "-12932.590215813338", "E_negative_J": "4.1384288690602687e-19", "N_segment_J_m2": "-0.0005173036086325335", "E_field_J": "1.7013412052814466e-16", "sector_mass_kg": "-4.604623113133821e-36"}, {"model": "compact LLL", "L_m": "4e-08", "L_inv_GeV": "202709228.6462558", "flux": "16", "B_T": "41.356676969238585", "rho_L4": "-8.377580409572781", "N_L4": "-16.755160819145562", "rho_GeV4": "-4.961631666899206e-33", "N_GeV4": "-9.923263333798412e-33", "rho_J_m3": "-103460.7217265067", "N_J_m3": "-206921.4434530134", "E_negative_J": "6.62148619049643e-18", "N_segment_J_m2": "-0.008276857738120535", "E_field_J": "4.355433485520503e-14", "sector_mass_kg": "-7.367396981014114e-35"}, {"model": "compact LLL", "L_m": "4e-08", "L_inv_GeV": "202709228.6462558", "flux": "256", "B_T": "661.7068315078174", "rho_L4": "-134.0412865531645", "N_L4": "-268.082573106329", "rho_GeV4": "-7.93861066703873e-32", "N_GeV4": "-1.587722133407746e-31", "rho_J_m3": "-1655371.5476241072", "N_J_m3": "-3310743.0952482144", "E_negative_J": "1.0594377904794288e-16", "N_segment_J_m2": "-0.13242972380992857", "E_field_J": "1.1149909722932488e-11", "sector_mass_kg": "-1.1787835169622582e-33"}, {"model": "ideal plates", "L_m": "1e-06", "L_inv_GeV": "5067730716.156394", "flux": "0", "B_T": "0.0", "rho_L4": "-0.013707783890401885", "N_L4": "-0.05483113556160754", "rho_GeV4": "-2.0783234126065376e-41", "N_GeV4": "-8.31329365042615e-41", "rho_J_m3": "-0.0004333752577481219", "N_J_m3": "-0.0017335010309924876", "E_negative_J": "4.333752577481219e-22", "N_segment_J_m2": "-1.7335010309924876e-09", "E_field_J": "0.0", "sector_mass_kg": "-4.8219500482569915e-39"}, {"model": "compact LLL", "L_m": "1e-06", "L_inv_GeV": "5067730716.156394", "flux": "1", "B_T": "0.004135667696923859", "rho_L4": "-0.5235987755982988", "N_L4": "-1.0471975511965976", "rho_GeV4": "-7.938610667038733e-40", "N_GeV4": "-1.5877221334077466e-39", "rho_J_m3": "-0.016553715476241074", "N_J_m3": "-0.03310743095248215", "E_negative_J": "1.6553715476241072e-20", "N_segment_J_m2": "-3.310743095248215e-08", "E_field_J": "6.805364821125785e-18", "sector_mass_kg": "-1.841849245253528e-37"}, {"model": "compact LLL", "L_m": "1e-06", "L_inv_GeV": "5067730716.156394", "flux": "16", "B_T": "0.06617068315078174", "rho_L4": "-8.377580409572781", "N_L4": "-16.755160819145562", "rho_GeV4": "-1.2701777067261972e-38", "N_GeV4": "-2.5403554134523945e-38", "rho_J_m3": "-0.2648594476198572", "N_J_m3": "-0.5297188952397144", "E_negative_J": "2.6485944761985715e-19", "N_segment_J_m2": "-5.297188952397144e-07", "E_field_J": "1.742173394208201e-15", "sector_mass_kg": "-2.9469587924056448e-36"}, {"model": "compact LLL", "L_m": "1e-06", "L_inv_GeV": "5067730716.156394", "flux": "256", "B_T": "1.0587309304125079", "rho_L4": "-134.0412865531645", "N_L4": "-268.082573106329", "rho_GeV4": "-2.0322843307619156e-37", "N_GeV4": "-4.064568661523831e-37", "rho_J_m3": "-4.237751161917715", "N_J_m3": "-8.47550232383543", "E_negative_J": "4.237751161917714e-18", "N_segment_J_m2": "-8.47550232383543e-06", "E_field_J": "4.4599638891729946e-13", "sector_mass_kg": "-4.7151340678490317e-35"}], "modes": [{"epsilon": "0.4", "regulated": "-0.25971821636099496", "exact": "-0.2617993877991494", "residual": "0.00208117143815445"}, {"epsilon": "0.2", "regulated": "-0.2612766189706676", "exact": "-0.2617993877991494", "residual": "0.00052276882848179"}, {"epsilon": "0.1", "regulated": "-0.2616685400313891", "exact": "-0.2617993877991494", "residual": "0.00013084776776028928"}, {"epsilon": "0.05", "regulated": "-0.26176666612199356", "exact": "-0.2617993877991494", "residual": "3.272167715584473e-05"}, {"epsilon": "0.025", "regulated": "-0.2617912067709958", "exact": "-0.2617993877991494", "residual": "8.181028153586567e-06"}, {"epsilon": "0.0125", "regulated": "-0.26179734250728814", "exact": "-0.2617993877991494", "residual": "2.045291861263454e-06"}, {"epsilon": "0.00625", "regulated": "-0.26179887648261296", "exact": "-0.2617993877991494", "residual": "5.113165364445393e-07"}]},
+      el = (id) => document.getElementById(id),
+      fixed = (n, k = 4) => Number(n).toFixed(k),
+      sci = (n) => Number(n).toExponential(3);
+    function draw() {
+      const s = data.string.filter((d) => d.model === el("theory").value)[
+        +el("length").value
+      ];
+      const e = +s.force_GeV2 + +s.N_line_GeV2;
+      el("rvalue").textContent = s.R_fm + " fm";
+      el("energy").textContent = fixed(e, 6) + " GeV²";
+      el("force").textContent = fixed(s.force_GeV2, 6) + " GeV²";
+      el("barE").style.width = e * 450 + "%";
+      el("barF").style.width = s.force_GeV2 * 450 + "%";
+      el("deficit").textContent =
+        "Difference " +
+        fixed(s.N_line_GeV2, 6) +
+        " GeV² or " +
+        sci(s.N_line_J_m) +
+        " J/m. Over the length this gives " +
+        fixed(s.M_GeV * 1000, 2) +
+        " MeV.";
+      const m = data.modes.at(-1);
+      el("modes").textContent =
+        "With cutoff ε = " +
+        m.epsilon +
+        ", the two transverse modes give RδE/(ħc) = " +
+        fixed(m.regulated, 8) +
+        ". Residual from −π/12 is " +
+        sci(m.residual) +
+        ".";
+      const rows = data.bounds.filter((d) => d.beta === el("beta").value),
+        i = +el("start").value,
+        h = rows[i];
+      const y = (v) => 207 - 530 * v,
+        dot = (x, v) =>
+          '<circle cx="' + x + '" cy="' + y(v) + '" r="6" fill="#ffcb81"/>';
+      let parts = '<g fill="#c6d9db" font-size="16" text-anchor="middle">';
+      for (let j = 0; j <= 3; j++)
+        parts +=
+          '<text x="26" y="' +
+          (5 + y(j * 0.1)) +
+          '">' +
+          fixed(j * 0.1, 1) +
+          '</text><path d="M50 ' +
+          y(j * 0.1) +
+          ' h560" stroke="#375865"/>';
+      rows.forEach((v, j) => {
+        const x = 105 + j * 110;
+        parts +=
+          '<rect x="' +
+          (x - 22) +
+          '" width="44" y="' +
+          y(v.upper) +
+          '" height="' +
+          530 * (v.upper - v.lower) +
+          '" fill="#7ee6d7" opacity="' +
+          (i === j ? 1 : 0.56) +
+          '"/>' +
+          dot(x, v.leading) +
+          '<text x="' +
+          x +
+          '" y="232">' +
+          fixed(v.start_r0, 1) +
+          " r₀</text>";
+      });
+      el("plot").innerHTML = parts + "</g>";
+      el("xvalue").textContent = fixed(h.start_r0, 1) + " r₀";
+      el("change").textContent =
+        "Increase between " +
+        fixed(h.lower) +
+        " and " +
+        fixed(h.upper) +
+        " (" +
+        fixed(h.lower_GeV * 1000, 1) +
+        " to " +
+        fixed(h.upper_GeV * 1000, 1) +
+        " MeV). Statistical SD ceilings " +
+        fixed(h.lower_sd_ceiling) +
+        " and " +
+        fixed(h.upper_sd_ceiling) +
+        ".";
+      const k = 4 * el("scale").selectedIndex;
+      el("comparison").innerHTML = data.matched
+        .slice(k, k + 4)
+        .map(
+          (v) =>
+            "<tr><td>" +
+            v.model +
+            (+v.flux ? " · q = " + v.flux : "") +
+            "</td><td>" +
+            (+v.flux ? sci(v.B_T) : "—") +
+            "</td><td>" +
+            sci(v.rho_J_m3) +
+            "</td><td>" +
+            sci(v.N_J_m3) +
+            "</td><td>" +
+            (+v.flux ? sci(v.E_field_J / v.E_negative_J) : "—") +
+            "</td></tr>",
+        )
+        .join("");
+    }
+    document
+      .querySelectorAll("input,select")
+      .forEach((e) => (e.oninput = draw));
+    draw();
+  </script>
+</html>
