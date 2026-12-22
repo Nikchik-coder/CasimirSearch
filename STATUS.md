@@ -5,11 +5,11 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Cellular structures
 
-cells-01 archived 158 CPU and GPU solves, material and scaling runs.
-All nine aperture networks weakened the mean. cellular-01 retained its
+cells-01 archived 158 CPU and GPU solves and the material and scaling
+runs. All nine aperture networks weakened the mean. cellular-01 retained
 three failed attempts at the disordered pair. The two-card budget is
-closed. Check the effect of an arbitrary exterior on the warm spherical
-cores in exterior-01 before interpreting the projections.
+closed. exterior-01 finished 216 comparisons and 108 connectivity rows.
+Prepare irregular-01 on CPU for the four disordered shapes and controls.
 
 ## Variable clearance and accessible energy
 
