@@ -6,11 +6,11 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 **passages-01 from abba4d6.** CPU passage-scan-01 (84 profiles),
 passage-chains-01 (56) and passage-evolve-01 (438) completed. Exclude
-exterior residuals from length scoring. GPU passage-surface-01 ran
-124 independent surface solves. For an 80 nm aperture both methods
-give a negative center and positive complete integral but the radial
-staircase underestimates the local magnitude. Start passage-de-01 with
-surface currents and refine the discrepancy before reporting.
+exterior residuals from length scoring. GPU passage-surface-01 (124)
+and passage-de-01 (851) completed. Local and integrated negative
+stress favor short constrictions on different profiles. Positive
+contributions dominate the axial integral. Prepare passage-check-01
+for the four finalists and quantify the grid discrepancy.
 
 ## Whole-device optimization
 

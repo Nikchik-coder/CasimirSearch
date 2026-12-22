@@ -6,10 +6,11 @@ are conjugate port variables. Empty lead subtraction is spectral.
 
 import numpy as np
 from scipy.constants import c, hbar
+from scipy.constants import e as charge
 from scipy.constants import k as kb
 
 from .aluminum import sapphire
-from .films import dispersion
+from .films import METALS, dispersion
 
 L = 1e-7
 SI = hbar * c / L**4
@@ -113,7 +114,8 @@ class Section:
         b = np.array(outer)[:, None] / 100
 
         def frac(y):
-            f = average(y, a + shift / 100, b - shift / 100)
+            s = 0.0 if shift == "hydro" else shift / 100
+            f = average(y, a + s, b - s)
             return f, average(y, a - oxide / 100, b + oxide / 100) - average(y, a, b)
 
         f, o = frac(self.dual)
@@ -123,7 +125,26 @@ class Section:
         ft, ot = [np.column_stack([l, h[:, 1 - start :]]) for l, h in [(g, f), (p, o)]]
         e = sapphire(k, L)
         # Radial E is normal to a radial material interface.
-        er = 1 / (1 - g * contrast / (1 + contrast) - p * (1 - 1 / e))
+        extra = 0.0
+        if shift == "hydro":
+            # Thin longitudinal layer limit for the normal radial component.
+            wp, f0, gamma, poles = METALS["Al"]
+            xi = k * hbar * c / (L * charge)
+            bound = 1 + sum(
+                fj * wp**2 / (wj**2 + xi * (xi + gj)) for fj, gj, wj in poles
+            )
+            ell = (
+                hbar
+                * 1.5e6
+                / (L * charge * np.sqrt(xi * (xi + gamma) + f0 * wp**2 / bound))
+            )
+            extra = np.zeros_like(g)
+            for x in (a, b):
+                idx = np.searchsorted(self.r, x[:, 0], side="right") - 1
+                extra[np.arange(len(x)), idx] += (
+                    ell * (1 / bound - 1 / (1 + contrast)) / np.diff(self.r)[idx]
+                )
+        er = 1 / (1 - g * contrast / (1 + contrast) - p * (1 - 1 / e) + extra)
         et = 1 + contrast * ft + ot * (e - 1)
         et[:, : len(self.mid)] = er
         ez = 1 + contrast * f + o * (e - 1)
