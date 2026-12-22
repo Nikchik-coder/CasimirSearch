@@ -8,10 +8,11 @@ CPU `pressure-01` certified +20.57991% on removal and +19.53359% for
 halving the inner radius. `strong-01` overflowed at 60 modes. Scaled
 `strong-02` agreed to 13 decimal places. `green-01` found a cubic sign
 transition at R/r near 1.356897 and recovered the negative plate limit.
-`family-01` completed all 55 bins with a positive lower bound. Launching
-`convex-01` for convex, toroidal, open and hollow spherical targets.
-Two devices, 64 deterministic FP64 cases, 24 GiB pool per GPU,
-one thread per worker, pair checkpoints and a 30-minute cap.
+`family-01` completed all 55 bins with a positive lower bound.
+`convex-01` finished all 64 cases in 99 seconds on two GPUs. Positive
+samples on 11 convex targets. Open bowls showed negative slopes.
+Launching `bowl-01` for independent paired checks, 26 cases, 1,500 s
+from the same allocation. Both idle cards, FP64 and pair checkpoints.
 
 ## Uniform-offset principle
 

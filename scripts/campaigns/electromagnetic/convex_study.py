@@ -1,5 +1,6 @@
 """One-sided shape scans and nested boundary controls on two FP64 workers."""
 
+import itertools
 import os
 import sys
 from pathlib import Path
@@ -10,6 +11,7 @@ import pec_trial
 from gradient import check, on_device
 from gradient_rwg import calibrate, compute_case
 
+from casimir_search.em.bowl_sources import open_layer
 from casimir_search.em.convexity import (
     BOWLS,
     BOXES,
@@ -19,7 +21,7 @@ from casimir_search.em.convexity import (
     nested_mesh,
     scene,
 )
-from casimir_search.em.hadamard import solve
+from casimir_search.em.hadamard import Sources, solve
 from casimir_search.em.offset_charts import nested
 from casimir_search.em.runtime import CPU
 from casimir_search.em.trace_currents import facets, surface_gradient
@@ -30,6 +32,10 @@ R = D + 0.35
 
 
 def setup(name, n, grid, delta):
+    if name.startswith("dual"):
+        dx, depth = map(float, name.split("-")[1:])
+        system, pts, wt = open_layer(n, dx, depth, delta, grid)
+        return system, system.boundary, 0.35, pts, wt
     if name in ("source", "mesh"):
         pts, wt = layer_grid(C, D, 0, grid)
         if name == "source":
@@ -90,11 +96,19 @@ def compute(root, key, params):
     bodies, ev, lower, p, w = setup(name, n, grid, delta)
     if ev.area.sum() > 18 or lower < 0.35:
         raise ValueError("Infeasible")
-    if name == "source":
+    if isinstance(bodies, Sources):
         e, g, spec = solve(bodies, p, w, ev, order, cut, rt)
     else:
         e, g, spec = surface_gradient(bodies, p, w, order, cut, rt)
     rt.sync()
+    if name.startswith("dual"):
+        # Restore the four rotations for a full-target trace. Each ring
+        # is contiguous and has cardinality divisible by four.
+        z = ev.xyz[:, 2]
+        bounds = np.r_[0, np.flatnonzero(z[1:] != z[:-1]) + 1, len(z)]
+        for lo, hi in itertools.pairwise(bounds):
+            block = g[lo:hi].reshape(4, -1, 2)
+            block[:] = block.mean(0)
     if not np.all(np.isfinite(g)) or not np.all(np.isfinite(spec)):
         raise ArithmeticError("Nonfinite trace")
     temp = root / (key + ".tmp")
@@ -123,12 +137,12 @@ def compute(root, key, params):
     )
 
 
-if __name__ == "__main__":
+def run(cases):
     root = Path(sys.argv[1])
-    tasks = dict(plan())
+    tasks = dict(cases)
     if "--check" in sys.argv:
         for key, args in tasks.items():
-            system, ev, lower, p, w = setup(*args[:4])
+            _system, ev, lower, p, _w = setup(*args[:4])
             if ev.area.sum() > 18 or len(p) > 1024 or lower < 0.35:
                 raise ValueError(key)
         print(len(tasks), "input checks passed")
@@ -150,3 +164,7 @@ if __name__ == "__main__":
             if set(lab.cache) != set(tasks):
                 raise RuntimeError("Plan mismatch")
             print("complete", len(results), flush=True)
+
+
+if __name__ == "__main__":
+    run(plan())
