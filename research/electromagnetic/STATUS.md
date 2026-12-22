@@ -20,8 +20,9 @@ device-material-02, device-array-01 and device-coating-01 completed.
 The earlier control-only rerun and rejected longitudinal approximation
 remain recorded. GPU device-lattice-01, device-cells-01 and device-free-01
 finished 543 cases in 195 seconds per card. Both cards returned to idle.
-The GPU allocation is closed. The separate device-web-01 CPU check
-will test shared metal. Next compare coupled coated cells using measured
+The GPU allocation is closed. The device-web-01 CPU run returned a
+−5.655 mJ/m³ estimate in a connected host with 34 nm webs. The separate device-web-check-01
+will verify the radial solution and refine the size grid. Next compare coupled coated cells using measured
 process data and a matched physical wall or mass constraint.
 
 ## Cellular structures
