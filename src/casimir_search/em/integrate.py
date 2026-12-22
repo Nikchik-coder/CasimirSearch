@@ -62,7 +62,9 @@ def integrate(
             np.zeros(len(probes)),
             0,
         )
-    validate_scene(bodies, probes, max_faces=4096, max_probes=64000)
+    # Match the 46x46 isolated control to its coupled Phase 5 mesh.
+    limit = 4232 if len(bodies) == 1 else 4096
+    validate_scene(bodies, probes, max_faces=limit, max_probes=64000)
     xp = runtime.xp
     host = rwg(bodies)
     mesh = np.concatenate([b.triangles for b in bodies])

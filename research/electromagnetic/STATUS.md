@@ -4,7 +4,8 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 ## Phase 5
 
-Planned run `topology-01` compares 25 fixed symmetry and profile controls
+Run `topology-01` started on revision `302e397`. Both H100s passed the
+three-body calibration with maximum pointwise error 1.14e-15. It compares 25 fixed symmetry and profile controls
 with two independent MAP-Elites campaigns. Each campaign screens 256
 layouts at total area 18 and clearance at least 0.35. Seeds 510041
 and 510088 optimize mean density and least mean null stress respectively.

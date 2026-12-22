@@ -19,7 +19,14 @@ exec 8>"$root/lock"
 flock -n 8
 tag="$root/topology"
 [[ ! -e $tag.exit || $(cat "$tag.exit") != 0 ]]
-[[ $(git rev-parse HEAD) == "$(cat "$root/revision")" ]]
+original=$(cat "$root/revision")
+if [[ $(git rev-parse HEAD) != "$original" ]]; then
+    # The only compatible revision change raises the isolated face ceiling.
+    # Require the reviewed file content and no changes to any other inputs.
+    [[ $original == 302e397daa3e505c6a110521a9d997344689f087 ]]
+    [[ $(git rev-parse HEAD:src/casimir_search/em/integrate.py) == 2c52d6d54cc0aca944f8d7d9f0c46b4b76cc4dfb ]]
+    git diff --quiet "$original" HEAD -- src scripts results uv.lock pyproject.toml ":!$em/topology.sh" ":!src/casimir_search/em/integrate.py"
+fi
 deadline=$(($(cat "$root/start")+1785))
 for retry in 1 2 3; do
     run=$tag.$(date +%s)
