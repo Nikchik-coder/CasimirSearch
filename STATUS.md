@@ -3,6 +3,14 @@
 Updated 2026-12-22. [Research objective and formulation](README.md) ·
 [Repository map](MAP.md) · [3D study log](research/shapes_3d/STATUS.md)
 
+## Strong hollow shell and convexity
+
+Planned cluster CPU runs `pressure-01` (Arb radial pressure integrals,
+88 modes, frequency variable up to 96) and `strong-01` (direct volume
+quadrature). Verify the larger target at inner radius 0.75. Then
+compare convex solids with nonconvex volumes and audit both shell
+limits. The previous GPU jobs are complete.
+
 ## Uniform-offset principle
 
 [Report](results/electromagnetic/gradient-01/README.md) · [Boundary atlas](results/electromagnetic/gradient-01/report.html) · [Shape derivative](research/electromagnetic/OFFSET.md) · [Sign certificate](research/electromagnetic/HOLLOW.md) · [Lower bound](research/electromagnetic/MULTIPLIER.md)
