@@ -311,11 +311,13 @@ at any resolution from the returned sheets. Binary STL files contain both
 open patches, lower first. Their standard single-precision coordinates are
 for interchange. All optimization and validation use the FP64 splines.
 
-To recover another screened proposal, replay the stored mean scores in
-the locked environment. The command checks every regenerated geometry
-against its stored key. A platform or library change that alters the
-floating-point optimizer trajectory can make this check fail. The
-refined nets are always available directly in the archive.
+To recover any screened proposal, use the compressed FP64 control nets
+in `screened.npz` alongside `history.csv`. The command checks the requested
+net against its saved key before exporting JSON. The array `nets` has shape
+(16106, 2, 5, 5), indexed by trial, sheet, u and v. Without the NPZ,
+the command tries to regenerate the inputs by replaying the optimizer.
+Floating-point differences across platforms can make that replay fail.
+The refined nets and their latent coordinates are also in `coefficients.json`.
 
 ```bash
 .venv/bin/python "$em/pack_evolution.py" "results/electromagnetic/$id" "$d/trial-13816.json" --trial 13816

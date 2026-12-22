@@ -54,6 +54,15 @@ def replay(history, *, portable=False):
     require(next(iterator, None) is None, "unused history")
 
 
+def save_inputs(path, rows):
+    """Keep the original FP64 coefficient bytes even across numerical platforms."""
+    nets = np.stack([reconstruct(r) for r in rows])
+    for i, (r, h) in enumerate(zip(rows, nets, strict=True)):
+        require(r["index"] == i and key_for(h, SCREEN) == r["key"], f"screen input {i}")
+    with path.open("xb") as stream:
+        np.savez_compressed(stream, nets=nets)
+
+
 def portable_trial(path, index):
     """Reconstruct any screened proposal from the score archive without a GPU."""
     with path.open(newline="") as stream:
@@ -64,7 +73,22 @@ def portable_trial(path, index):
         for k in ("index", "generation", "run"):
             r[k] = int(r[k])
         r["mean"] = float(r["mean"])
-    replay(rows, portable=True)
+    archive = path.with_name("screened.npz")
+    if archive.is_file():
+        with np.load(archive, allow_pickle=False) as data:
+            nets = data["nets"]
+        require(
+            nets.shape == (len(rows), 2, 5, 5) and nets.dtype == np.float64,
+            "screened nets",
+        )
+        require(
+            rows[index]["index"] == index
+            and rows[index]["key"] == key_for(nets[index], SCREEN),
+            f"screen input {index}",
+        )
+        rows[index]["nets"] = nets[index].tolist()
+    else:
+        replay(rows, portable=True)
     return rows[index]
 
 

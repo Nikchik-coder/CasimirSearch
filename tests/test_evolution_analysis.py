@@ -18,7 +18,7 @@ from evolution_analysis import (
     pareto,
     short_list,
 )
-from evolution_archive import portable_trial, replay, write_stl
+from evolution_archive import portable_trial, replay, save_inputs, write_stl
 from pack_evolution import table
 from pec_trial import SCREEN, key_for
 from population import controls
@@ -58,6 +58,10 @@ class EvidenceTests(unittest.TestCase):
             for r, p in zip(records, population, strict=True):
                 r["genes"] = p.genes.tolist()
             replay(records)
+            save_inputs(Path(d) / "screened.npz", records)
+            with patch("evolution_archive.run_campaign", side_effect=AssertionError):
+                r = portable_trial(Path(d) / "history.csv", 3)
+                np.testing.assert_array_equal(r["nets"], population[3].nets())
             records[2]["key"] = "stale"
             with self.assertRaisesRegex(ValueError, "candidate 2"):
                 replay(records)

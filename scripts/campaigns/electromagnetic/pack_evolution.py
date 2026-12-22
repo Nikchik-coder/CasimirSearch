@@ -16,7 +16,13 @@ from evolution_analysis import (
     pareto,
     short_list,
 )
-from evolution_archive import audit_records, portable_trial, read_field, write_stl
+from evolution_archive import (
+    audit_records,
+    portable_trial,
+    read_field,
+    save_inputs,
+    write_stl,
+)
 from search_stage import reconstruct
 from verify_stage import INDEPENDENT, RULES
 
@@ -66,12 +72,13 @@ def records(rows, tags):
 
 
 def coefficients(r):
-    sheets, proof = certificate(r["chart"], reconstruct(r))
+    nets = r["nets"] if "nets" in r else reconstruct(r).tolist()
+    sheets, proof = certificate(r["chart"], nets)
     return {
         **pick(r, INDEX),
         **proof,
-        "genes": r["genes"],
-        "nets": reconstruct(r).tolist(),
+        **({"genes": r["genes"]} if "genes" in r else {}),
+        "nets": nets,
         "centers": [float(s.profile.evaluate([0.5])[0, 0]) for s in sheets],
     }
 
@@ -136,6 +143,7 @@ def pack(root, out):
     out.mkdir(parents=True, exist_ok=False)
     (out / "stl").mkdir()
     table(out, "history", (pick(r, INDEX + SCORES + ("key",)) for r in history))
+    save_inputs(out / "screened.npz", history)
     table(
         out,
         "holdout",
