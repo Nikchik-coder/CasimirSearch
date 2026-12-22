@@ -8,6 +8,7 @@ says which observables have numerical support.
 
 | Responsibility | Code | Contract |
 | --- | --- | --- |
+| Compare spherical and open layers | [Radial stress](src/casimir_search/em/radial_stress.py), [convex geometries](src/casimir_search/em/convexity.py), [bowl sources](src/casimir_search/em/bowl_sources.py) | Cross-check both subtraction orders, pressure and volume. Recess paired meshes at fixed target and clearance. |
 | Evaluate boundary derivatives | [Charts](src/casimir_search/em/offset_charts.py), [source traces](src/casimir_search/em/hadamard.py), [current reconstruction](src/casimir_search/em/trace_currents.py) | Integrate signed electric and magnetic slopes separately at fixed targets. Keep the surface rule and the collocation resolution independent. Use the vacuum outward normal. |
 | Bound PEC responses | [Multiplier](src/casimir_search/em/multiplier.py), [contract tests](tests/test_multiplier.py) | Observe the weighted frequency response in the existing Gram callback. Preserve the Jacobian for frequency changes. |
 | Check the spherical sign | [Radial controls](scripts/campaigns/electromagnetic/controls/annulus.py), [integer intervals](scripts/campaigns/electromagnetic/controls/certificate.py) | Keep the exact sign calculation independent of floating quadrature. Test the mode normalization against direct waves. |

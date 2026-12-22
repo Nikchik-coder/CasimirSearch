@@ -4,15 +4,15 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 ## Strong hollow shell and convexity
 
-CPU `pressure-01` certified +20.57991% on removal and +19.53359% for
-halving the inner radius. `strong-01` overflowed at 60 modes. Scaled
-`strong-02` agreed to 13 decimal places. `green-01` found a cubic sign
-transition at R/r near 1.356897 and recovered the negative plate limit.
-`family-01` completed all 55 bins with a positive lower bound.
-`convex-01` and `bowl-01` finished all 90 cases in 220 seconds on two GPUs.
-Positive sampled derivatives on 11 convex targets. Both formulations
-favor a recess for the nonconvex open layer with one conducting wall.
-No GPU jobs remain. Next audit and publish the comparison in this repository.
+CPU pressure-01 and family-01 certified 20.57991% on removal, 19.53359%
+on halving and a positive derivative across all feasible concentric layers
+at the original clearance. Both interval replays matched byte for byte.
+Scaled strong-02 supersedes overflow in strong-01. The dipole sign
+transition in green-01 lies between 1.356896909 and 1.356896910.
+All 90 cases of convex-01 and bowl-01 passed replay. Both Maxwell
+formulations favor a recess for the open bowl. All eleven convex controls
+had positive sampled gradients. General convex optimality remains open.
+The 220 seconds per GPU allocation is closed. Next vary clearance.
 
 ## Uniform-offset principle
 

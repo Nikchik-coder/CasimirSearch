@@ -1,5 +1,7 @@
 # A hollow target defeats the uniform-offset rule
 
+[Extended spherical theorem](RADIAL.md) · [Connected walls](CONVEXITY.md)
+
 [Conjecture and notation](OFFSET.md) · [Run evidence](../../results/electromagnetic/gradient-01/README.md) · [Exact-integer interval checker](../../scripts/campaigns/electromagnetic/controls/certificate.py)
 
 ## Counterexample

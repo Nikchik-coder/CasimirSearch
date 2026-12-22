@@ -1,5 +1,7 @@
 # When does the minimum-clearance shell minimize the energy?
 
+[Extended spherical theorem](RADIAL.md) · [Connected walls](CONVEXITY.md)
+
 [Evidence](../../results/electromagnetic/gradient-01/README.md) · [Radial counterexample and certificate](HOLLOW.md) · [Response bounds](MULTIPLIER.md) · [Prior work](PRIOR_WORK.md)
 
 ## Proposition and scope

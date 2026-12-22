@@ -543,3 +543,16 @@ The packer targets these five IDs and writes the portable archive. Keep independ
 | multiplier-01 | Backend, mesh or collocation n, target rule, Gauss order, cutoff |
 
 Keys are labels. Use each record's parameters for the actual resolution. For instance, the extra current maps ending in `-8` change the target rule at fixed n = 18. The torus uses a periodic grid. All other original targets use 12n² triangles for the current solutions and six n-by-n patches for the source collocation. The source evaluation grid for the nine main targets has 9,600 points. The gradient arrays contain signed electric and magnetic columns, physical positions, normals, area weights and signed energy contributions per quadrature node. The standalone viewer uses FP32 copies for drawing only. The archive and solves use FP64.
+## Radial and convex controls
+
+See the [run manifest](../../../results/electromagnetic/convex-01/manifest.json) for exact arguments and revisions. Use the proof extra with Python 3.12 and keep cuda12 on GPU workers. Run each control in a fresh directory on cluster CPUs with one BLAS thread per worker. Preserve `strong-01` from `28d56a1` as the overflow control. Use scaled `strong.py` from `4c8514d` or later for production.
+
+```bash
+em=scripts/campaigns/electromagnetic
+.venv/bin/python -u "$em/controls/pressure_proof.py" runs/electromagnetic/pressure-replay
+.venv/bin/python -u "$em/controls/family_proof.py" runs/electromagnetic/family-replay
+.venv/bin/python -u "$em/controls/strong.py" runs/electromagnetic/strong-replay
+.venv/bin/python -u "$em/controls/green_limits.py" runs/electromagnetic/green-replay
+```
+
+Create the directories first and log the command, revision, versions and exit status. For approved GPU runs use `topology.sh` with modules `convex_study` and `bowl_check`, fresh IDs and the remaining time limit in seconds. `pack_convex.py` is the archival check against the original private paths and paired manifests. `tests/test_convex_archive.py` checks portable evidence without CUDA.

@@ -4,6 +4,12 @@
 theory. [Project status](STATUS.md) · [Repository map](MAP.md) · [Architecture](ARCHITECTURE.md) ·
 [Electromagnetic study](research/electromagnetic/STATUS.md) · [Scalar study](research/shapes_3d/STATUS.md)
 
+[Certified hollow layers and bowl checks](results/electromagnetic/convex-01/README.md) · [Radial theorem](research/electromagnetic/RADIAL.md) · [Convex targets](research/electromagnetic/CONVEXITY.md)
+
+Removing the inner wall at inner target radius 0.75 increases the negative
+mean magnitude by **20.58%**. The open bowl gains about 2.4% numerically
+while keeping one connected wall.
+
 [Uniform-offset results](results/electromagnetic/gradient-01/README.md) · [Interactive boundary maps](results/electromagnetic/gradient-01/report.html) · [Mathematical argument](research/electromagnetic/OFFSET.md) · [Prior work](research/electromagnetic/PRIOR_WORK.md)
 
 **A hollow target defeats the universal offset rule.** Shrinking its inner
