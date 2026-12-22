@@ -409,3 +409,129 @@ The signs cancel terms that depend on only one sheet. Finite edges,
 higher powers of amplitude and mesh errors remain. This fixed mean-gap
 test measures the interaction at changing clearance and area. Its
 outputs are excluded from the fixed-clearance local-field rankings.
+
+## Evolution of two sheets
+
+The [search protocol](../../scripts/campaigns/electromagnetic/README.md#evolution-and-verification)
+uses the Phase 3 static PEC equations and three rankings above. Only the
+signed mean enters selection. Both surfaces are independently supplied
+tensor-product cubic splines with two spans per axis, clamped knot vector
+$(0,0,0,0,0.5,1,1,1,1)$ and a 5 × 5 coefficient matrix $H$ per sheet.
+For $u,v$ in the unit square the coordinates are
+
+$$
+(x,y,z)=\left(w(u-1/2),w(v-1/2),s[1/2+B(u) H B(v)^T]\right)
+$$
+
+with $s=-1$ below and $+1$ above. The widths $w$ vary independently
+to keep the smooth area at 9. The [area solve](../../src/casimir_search/em/design.py)
+integrates $w\sqrt{w^2+h_u^2+h_v^2}$ with 24 Gauss points per span per
+axis, then checks at 48 and 64 points to absolute tolerance $10^{-10}$.
+The triangulated area approaches that smooth area on refinement.
+
+### Continuous constraints
+
+[Five parameterizations](../../src/casimir_search/em/contacts.py) retain
+different contacts. A unit gene usually enters as its square, giving
+more resolution near zero height. There are 50 supplied coefficients.
+The constraints reduce the maximum free dimension in this campaign to
+42. The families cover only part of the feasible set.
+
+| Family | Genes | Gap witness and permitted deformation |
+| --- | ---: | --- |
+| pocket | 9 | Free lower interior, pinned perimeter and flat upper sheet. Several interior peaks can coexist. |
+| corner | 24 | Free lower controls except one corner. Flat upper sheet. |
+| center | 42 | Both sheets touch the respective height bounds at the center. Signed inner controls permit nonmonotone profiles. |
+| channel | 38 | One lower rim midpoint lies beneath a zero-displacement line across the upper sheet. |
+| ledge | 29 | A lower corner faces an undisturbed half of the upper sheet. The far upper half can bend. |
+
+The tensor-product Bézier hull on each span must remain between 0 and
+0.30. This bounds the entire interpolant, including between mesh nodes,
+even with signed spline coefficients. Widths at most 3 keep the sheets
+inside the 3 × 3 × 1.6 box. The vertical distance between **any** two
+points on opposite sheets is at least 1. Evaluating both splines at one
+common world-space witness establishes equality. For channel and ledge,
+reduce the upper amplitude as needed so its width reaches that witness.
+The upper center is 0.35 above the nearest face of the side-0.30 target
+cube. This also attains the lower bound on distance to either sheet.
+The constraint is on the closest approach of the union. A depressed lower
+center can be farther from the target.
+
+### Selection and diversity
+
+The [population schedule](../../scripts/campaigns/electromagnetic/population.py)
+evaluates ten controls first. They include flat plates, all seven successful
+depths from 0.01 through 0.07, and two multiple-depression starts.
+Two scrambled Sobol sequences (410041 and 410088) each contribute 2,048
+points. The first Sobol coordinate chooses a family, the second sets the
+amplitude regime. Four families include draws near the previous depression.
+Independent random streams seeded at each scramble plus 1,000 drive evolution.
+
+Each of the ten run–family combinations gets 20 parents, with three
+places reserved for random draws outside the leading set. Per-family
+selection prevents the best family from displacing the others during
+50 generations of differential evolution. The [strategy](../../src/casimir_search/strategies.py)
+mixes rand/1 and current-to-pbest/1, uses binomial crossover and reflects
+coordinates at the unit boundaries. The best two families per scramble
+then start four positive-weight, full-covariance CMA-ES runs. Each uses
+ten offspring over 50 generations, with initial step size 0.012 for
+pocket and 0.035 otherwise. Adaptation uses the unfolded displacements
+as in the [CMA-ES update equations](https://arxiv.org/pdf/1604.00772).
+Only the evaluated coordinates are folded. Separate scrambles share
+controls, constraints, code and discretization bias.
+
+### Accuracy checks
+
+The [holdout](../../scripts/campaigns/electromagnetic/evolve.py) contains
+32 new, asymmetric, doubly curved inputs generated with seed 410032.
+The primary screen must have rank correlation at least 0.98, overlap of
+at least four of the five leaders, relative fine regret below 0.2% and
+maximum scaled top-five error below 2%. Regret compares the fine score of
+the screen winner to the fine minimum. Both errors use the magnitude of
+the fine minimum as denominator. The test samples a range of shapes.
+Scores within a very narrow basin can still change order.
+
+| Key | Pair faces | Grid | Gauss nodes and cutoff | Current space and connectivity |
+| --- | ---: | ---: | --- | --- |
+| screen | 4,096 | 6³ | 16, 32 | RWG graded |
+| medium | 9,216 | 10³ | 32, 32 | RWG graded |
+| fine | 12,544 | 10³ | 32, 32 | RWG graded |
+| spatial | 12,544 | 20³ | 32, 32 | RWG graded, Phase 3 comparison |
+| target | 12,544 | 20³ | 48, 48 | RWG graded, primary final estimate |
+| alternate | 12,544 | 20³ | 48, 48 | RWG uniform and opposite diagonal |
+| pair44 | 7,744 | 20³ | 48, 48 | RWG graded, matched isolated sheets |
+| flux24 | 2,304 | 20³ | 48, 48 | BDM1 graded, opposite diagonal |
+| flux32 | 4,096 | 20³ | 48, 48 | BDM1 graded, opposite diagonal, matched isolated sheets |
+
+Grading is 1.6. Panel order is 6 with near factor 1.5 and probe degree 5.
+The independent [linear flux implementation](../../src/casimir_search/bdm.py)
+uses two traces per internal edge, a first-order
+[Brezzi–Douglas–Marini space](https://defelement.org/elements/brezzi-douglas-marini.html).
+On a triangle of area $A$, for the edge opposite $v_i$ one local function
+at endpoint $j$ is $\lambda_j(v_j-v_i)/(2A)$. Its divergence is $1/(2A)$.
+Adding the two endpoint functions recovers the RWG function. The second
+calculation factors one coupled matrix and contracts the electric and
+magnetic sources separately. It shares Green functions, panel corrections,
+probe quadrature and the ideal conductor model with the main calculation.
+It tests sensitivity to the discrete current space and assembly route.
+Common systematic error remains possible.
+
+### Resolving small differences
+
+For each candidate and reference, compute $g_j=\bar\rho_{\rm ref,j}-
+\bar\rho_{\rm trial,j}$ at each matched rule $j$. A positive gain favors
+the candidate. The [comparison](../../scripts/campaigns/electromagnetic/evolution_analysis.py)
+sums absolute changes in **paired gains** along six edges, from medium to
+fine, fine to spatial, spatial to target, target to alternate, target to
+flux32, and flux24 to flux32. Call a difference resolved in these tests
+only when all seven gains have the same strict sign and the magnitude of
+the target gain exceeds that sum. This diagnostic was chosen before the
+final checks finished. Several terms can overlap. It provides neither a
+confidence interval nor a rigorous bound on the continuum error.
+
+Record the two isolated sheet means and subtract both from the pair to
+obtain the interaction mean at identical settings within each basis.
+Also move each finalist by ±0.003 times one fixed standard normal vector
+in gene space (seed 411000 plus trial ID), reflect at the bounds and
+recertify both sheets. This probes one local direction per design.
+Report perturbation effects separately from numerical sensitivity.

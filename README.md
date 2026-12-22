@@ -88,7 +88,8 @@ prescribed paraboloid pair. Both had the same minimum gap, material area
 and target clearance. The curved negative fraction changed from 80.0%
 to 86.4% when doubling the sampling grid. Interpolated crossings suggest
 about 85%. The depression and the original paraboloid are distinct
-profiles. No electromagnetic optimization has run.
+profiles. The [Phase 4 protocol](research/electromagnetic/METHOD.md#evolution-of-two-sheets)
+uses the depression and flat plates as matched controls.
 
 The FP64 batched solver accepts STL surfaces, B-spline patches, plates
 and hollow shells. It computes the total static electromagnetic tensor

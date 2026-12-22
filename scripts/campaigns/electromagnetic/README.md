@@ -239,3 +239,74 @@ dest=results/electromagnetic/$id
 .venv/bin/python "$em/preflight.py" "$dest"
 .venv/bin/python "$em/refresh_deform.py" "$dest"
 ```
+
+## Evolution and verification
+
+[Study design and error rule](../../../research/electromagnetic/METHOD.md#evolution-of-two-sheets)
+· [Schedule](population.py) · [Verification](verify_stage.py)
+· [Archive audit](evolution_archive.py)
+
+Use a fresh ID for a new campaign. The [launcher](evolve.sh) expects
+the locked CUDA 12 environment, an authorized pair of idle H100s at
+indices 0 and 1, a clean Git checkout and persistent storage. It binds
+one process per card, uses one thread per BLAS library, a 24 GiB CuPy
+pool per card and a 16 GiB data-segment limit per process. Read the
+private runbook when present. Inspect device visibility, other processes,
+host quotas and free space before startup. Use the same ID for all
+three phases. Wait for each to succeed before the next.
+
+```bash
+set -e
+em=scripts/campaigns/electromagnetic
+id=evolve-reproduction
+d=runs/electromagnetic/$id
+export CUDA_VISIBLE_DEVICES=0,1
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+mkdir -p runs/electromagnetic
+bash "$em/evolve.sh" "$id" validate
+cat "$d/gate.json"
+bash "$em/evolve.sh" "$id" search
+bash "$em/evolve.sh" "$id" verify
+.venv/bin/python "$em/pack_evolution.py" "$d" "results/electromagnetic/$id"
+```
+
+Validation compares CPU and device FP64 fields before running 32 held-out
+two-sheet cases on two resolutions. Search checks the gate again and runs
+A through D. The 50 best distinct screened proposals, the best proposal
+in each run and family, controls and secondary objective leaders enter
+both refinement meshes, with duplicate inputs removed. Stage E takes the
+top five non-seed designs at the fine rule plus the two baselines and an
+extra proposal from the other scramble. Each stage repeats the device
+calibration. The [progress reader](progress.py) is safe during the run.
+
+```bash
+.venv/bin/python "$em/progress.py" "$d"
+```
+
+The wall budget is five hours including retries and a shutdown margin.
+Verification has a further two-hour cap and uses only the remaining
+campaign budget. The clock excludes the idle interval between a successful
+search exit and the first verification call. The verification deadline
+is fixed on that call. Check the stage exit file and per-attempt manifests.
+The launcher locks each run, refuses completed stages and retries transient
+failures up to three attempts under the same deadline. A failed gate stops
+the campaign. After an interruption check workers and the active deadline
+before reissuing the same command against the same code and run directory.
+
+The [device cache](pec_trial.py) keys the exact coefficient bytes and
+numerical rule. One writer syncs each batch, repairs an incomplete final
+line at restart and keeps the linear-flux cache separate. Full generations
+and refinement records use atomic replacement. Search replays the seeded
+optimizer using stored losses and checks each saved batch for exact agreement.
+Keep all generation files, cache entries, manifests and map arrays together.
+Use a new ID after changing any physics, search algorithm or dependencies.
+
+The [exporter](pack_evolution.py) checks every generated gene and cache key,
+selected trial, calibration and target tensor before writing a new destination.
+View the resulting `report.html` directly in a modern browser. It works offline.
+For exact replay of a refined geometry, use the lower and upper matrices from
+`coefficients.json` with `certificate(record["chart"], record["nets"])` in
+[contacts.py](../../../src/casimir_search/em/contacts.py). Rebuild the mesh
+at any resolution from the returned sheets. Binary STL files contain both
+open patches, lower first. Their standard single-precision coordinates are
+for interchange. All optimization and validation use the FP64 splines.

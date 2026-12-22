@@ -16,6 +16,11 @@ says which observables have numerical support.
 | Solve two sheets | [Block Cholesky](src/casimir_search/em/pair.py) | Accept independent meshes and the same runtime and field contract as the direct solver. Bound cross-panel proximity. |
 | Test periodic corrugation | [Analytical coefficients](src/casimir_search/em/corrugation.py) | Return the mixed energy and normal-force response per projected area. |
 | Compare candidate rankings | [Scores and checks](src/casimir_search/em/ranking.py) | Score the target tensor independently of the solver. Keep a single null direction over the volume. |
+| Preserve contact | [Contact families](src/casimir_search/em/contacts.py) | Map unit coordinates to two nets. Check the continuous envelope, area and common witnesses. |
+| Evolve populations | [Strategies](src/casimir_search/strategies.py), [population schedule](scripts/campaigns/electromagnetic/population.py) | Supply ordered proposals to an injected batch scorer and consume scalar losses. |
+| Schedule and resume | [Device workers](scripts/campaigns/electromagnetic/pec_trial.py), [search stage](scripts/campaigns/electromagnetic/search_stage.py) | Key each solve by geometry and integration rule. Replay accepted generations in order. |
+| Cross-check the basis | [Linear flux](src/casimir_search/bdm.py), [tests](tests/test_bdm.py) | Change the edge space and assembly path. Return static tensors in the same units. |
+| Review and publish | [Audit](scripts/campaigns/electromagnetic/evolution_archive.py), [comparisons](scripts/campaigns/electromagnetic/evolution_analysis.py), [export](scripts/campaigns/electromagnetic/pack_evolution.py) | Verify replay, assess matched differences and serialize portable results separately. |
 | Exploit plane reflection | [Mirror solver](src/casimir_search/em/mirror.py) | Require exact reflected pairs, solve both parity sectors, return the same field contract as the general batched solver. |
 | Check a closed box | [Cavity](src/casimir_search/em/cavity.py) | Evaluate an independent image sum at interior probes in the same coordinates and units. |
 | Integrate frequencies | [Solver](src/casimir_search/em/solver.py) | Inject compatible basis and kernel constructors. Return total and interaction tensors, force vectors and interaction energy. |
@@ -70,8 +75,10 @@ by descriptors such as body count, thickness and curvature. Score energy
 density, spatial extent and null stress separately and keep the field model,
 geometry constraints and target definition with each comparison.
 
-The [electromagnetic preflight](scripts/campaigns/electromagnetic/preflight.py)
-uses 4,096 Sobol designs, 10,000 differential evolution evaluations and
-2,000 CMA-ES evaluations. Cost two fine meshes for 50 finalists. The
-five independent checks require a separate validation method. These are
-sizing assumptions. The fixed experiments do not start an optimizer.
+The [Phase 3 preflight](scripts/campaigns/electromagnetic/preflight.py)
+estimates the cost of the [Phase 4 campaign](scripts/campaigns/electromagnetic/README.md#evolution-and-verification).
+Keep the fixed experiments reproducible when extending the adaptive search.
+Add a family through the contact decoder and schedule, a strategy through
+the batch submission contract, and an independent field calculation through
+the verification stage. Preserve the earlier controls and the matched error
+comparisons when adding a new representation.

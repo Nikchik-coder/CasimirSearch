@@ -21,6 +21,9 @@ proposals, ten controls and 60 two-mesh comparisons completed. Trial 14012
 led at 12,544 faces and 10³ points. Recheck five finalists and three
 controls at 20³ with the [second edge basis](src/casimir_search/bdm.py)
 before assessing the small difference from the Phase 3 depression.
+Verification began from `1c8ab35`. Both 20³ baselines reproduced the
+Phase 3 means. Trial 14020 leads the 48-node check by a narrow margin.
+The alternate mesh, flux calculations and perturbations are in progress.
 
 ## Phase 3
 
@@ -65,7 +68,7 @@ changes can still affect the answer.
 In the separate [matched benchmark](results/electromagnetic/quadrature-01/matched.csv),
 flat plates had 6.67 times the magnitude of the negative signed mean
 of one equal-area paraboloid pair. This is a fixed control comparison.
-Electromagnetic optimization has not started.
+Phase 2 used prescribed shapes only.
 
 ## Phase 1
 
