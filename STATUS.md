@@ -5,11 +5,10 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Variable clearance and accessible energy
 
-Both GPU scans complete with 288 cases across gap-01 and gap-check-01.
-No GPU jobs remain. Independent formulations disagree on tight-gap gains.
-bulk-01 completed 756 zero-temperature spherical and 18 planar-limit
-checks. Next thermal-01 will search 24 radii including the ideal optimum,
-with and without the ambient radiation contribution.
+thermal-01 finished 2,928 concentric cases and 12 planar checks.
+All jobs have ended. gap-01 and gap-check-01 used 412 seconds per card.
+Preserve resolution failures and the incomplete interior-01 ledger.
+Next replay paired fields and review the portable clearance-01 archive.
 
 ## Strong hollow shell and convexity
 
