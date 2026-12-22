@@ -57,6 +57,8 @@ def main(src, dst):
         ("device-final-01", []),
         ("device-final-02", ["verified", "zeros", "profiles"]),
         ("device-material-01", []),
+        ("device-web-01", ["web_grid", "web"]),
+        ("device-web-check-01", ["web_check"]),
         ("device-array-01", ["array"]),
         ("device-coating-01", ["coating"]),
         ("device-material-02", ["films", "roughness", "thermal_films", "tolerance"]),

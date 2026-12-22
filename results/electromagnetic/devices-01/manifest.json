@@ -159,5 +159,30 @@
     "exports": [
       "coating"
     ]
+  },
+  "device-web-01": {
+    "revision": "fc35e8b590255e8626adbdb72a3aebca37c493ac",
+    "exit": 0,
+    "start": "Tue Dec 22 12:27:18 UTC 2026",
+    "end": "Tue Dec 22 12:27:41 UTC 2026",
+    "seconds": 23,
+    "python": "Python 3.12.14",
+    "numpy_scipy": "2.5.5 1.18.1",
+    "exports": [
+      "web_grid",
+      "web"
+    ]
+  },
+  "device-web-check-01": {
+    "revision": "8dcb7d6ef66d463e45420109849f0ceabb6434f5",
+    "exit": 0,
+    "start": "Tue Dec 22 12:28:36 UTC 2026",
+    "end": "Tue Dec 22 12:29:32 UTC 2026",
+    "seconds": 56,
+    "python": "Python 3.12.14",
+    "numpy_scipy": "2.5.5 1.18.1",
+    "exports": [
+      "web_check"
+    ]
   }
 }

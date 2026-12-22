@@ -7,12 +7,14 @@ theory. [Project status](STATUS.md) · [Repository map](MAP.md) · [Architecture
 [Whole-device study](results/electromagnetic/devices-01/README.md) · [Interactive dashboard](results/electromagnetic/devices-01/report.html) · [Leaderboards](results/electromagnetic/devices-01/leaders.csv) · [Mathematical notes](research/electromagnetic/DEVICE.md)
 
 **A small change in shape lets more chambers fit.** At 300 K and
-50 nm minimum gap the leading bare aluminum model predicts a signed
+50 nm minimum gap the leading separate-shell model predicts a signed
 sum of −2.927 mJ in selected cores per cubic metre of device. It uses
 gently deformed FCC cells with a 366 nm reference diameter and 34 nm
 nominal wall. That is about 3% more negative than the best periodic
 sphere tested. A modeled oxide layer and film data affect the result
-more than the geometry. The device's total energy is unknown.
+more than the geometry. A separate connected block with 34 nm webs
+gives −5.655 mJ/m³ but uses about twice as much Al. The device's total
+energy is unknown.
 
 Open the new dashboard in a browser with
 `xdg-open results/electromagnetic/devices-01/report.html` on Linux.

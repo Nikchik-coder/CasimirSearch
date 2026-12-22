@@ -2,9 +2,11 @@
 
 [Open the interactive dashboard](report.html) · [Leaderboards](leaders.csv) · [Mathematics](../../../research/electromagnetic/DEVICE.md) · [Reproduction](../../../scripts/campaigns/electromagnetic/README.md#whole-device-optimization) · [Run record](manifest.json)
 
-**The strongest tested bare design gives a modeled −2.9270 mJ per cubic metre in selected vacuum cores at 300 K.** It uses a gently deformed chamber with cubic symmetry on an FCC lattice. Its twelve contact directions are slightly flattened. This lets more chambers fit at a 50 nm minimum gap. The mean in each core is actually less negative than in the comparable sphere.
+**The strongest tested separate-shell design gives a modeled −2.9270 mJ per cubic metre in selected vacuum cores at 300 K.** It uses a gently deformed chamber with cubic symmetry on an FCC lattice. Its twelve contact directions are slightly flattened. This lets more chambers fit at a 50 nm minimum gap. The mean in each core is actually less negative than in the comparable sphere.
 
-The improvement over the best tested periodic sphere is **about 3%**. Assumptions about the film change the answer by much more. No measurements of a complete device enter these calculations. Energy in the rest of the vacuum, metal, binding, supports and thermal system is missing. This is a partial field integral, with no conclusion about total device energy or mass. Null stresses refer to local projections and finite regions. No complete-ray ANEC test was made.
+The improvement over the best tested periodic spherical shell is **about 3%**. Assumptions about the film change the answer by much more. No measurements of a complete device enter these calculations. Energy in the rest of the vacuum, metal, binding, supports and thermal system is missing. This is a partial field integral, with no conclusion about total device energy or mass. Null stresses refer to local projections and finite regions. No complete-ray ANEC test was made.
+
+**A continuous block wins on volume in a separate comparison.** Spherical cavities on a 369 nm FCC pitch with 34 nm metal between cavities give a modeled −5.6546 mJ/m³. The block contains about 1,204 kg of aluminum per m³, compared with about 614 kg for the 34 nm freeform shells. The larger volume score costs nearly twice the material. Choose **Shared metal** in the dashboard to inspect these designs.
 
 To view locally, open `report.html` in a web browser. The diagram shows an aluminum cutaway and a mint observation ball. Drag to rotate. Switch to **FCC layer** to see a single aligned section. **Radial fields** shows the sign changes for the three supplied spheres. The radius slider moves the probe. It leaves the chambers fixed. The charts work offline. Keep the adjacent files for the linked tables.
 
@@ -79,7 +81,23 @@ The [shape screen](shapes.csv) includes 231 runs over 47 shape definitions, incl
 
 The two A15 site types form one approximate Weaire–Phelan structure. The 2:6 mixture gives roughly 1.018 mJ/m³ if each type has its own optimally sampled core. This comparison omits area relaxation. The A15 and sharp cells show appreciable drift. A sharp rhombic cell falls from 2.261 to 1.535 to 1.386 across the three angular levels. The smooth designs are the more reliable comparisons.
 
-The shared-wall columns estimate a new occupancy **with the old field held fixed**. A sharp cubic partition can reduce metal per chamber by about 54% at 366/35 nm, while using about 647 kg/m³ compared with 796 kg/m³ by exact volume for separated cube shells because more chambers fit. Rounded walls can consume extra material in the filled corners. The proxy cannot predict coupled fields in continuous shared metal. It does not identify a shared-wall winner.
+The shared-wall columns estimate a new occupancy **with the old field held fixed**. A sharp cubic partition can reduce metal per chamber by about 54% at 366/35 nm, while using about 647 kg/m³ compared with 796 kg/m³ by exact volume for separated cube shells because more chambers fit. Rounded walls can consume extra material in the filled corners. The proxy cannot predict coupled fields in continuous shared metal. The next comparison treats spherical voids directly.
+
+### A connected metal matrix changes the comparison
+
+[324 bulk screens](web_grid.csv) · [17 periodic cases](web.csv) · [22 local and independent checks](web_check.csv) · [Derivation](../../../research/electromagnetic/DEVICE.md#connected-aluminum-host)
+
+Take a single aluminum block, remove an FCC array of spherical voids and leave the metal between them intact. There is no 50 nm external vacuum gap. The following 300 K scores integrate signed energy over the bulk-reference negative cores and keep those masks frozen when coupling is added.
+
+| Minimum metal web nm | Void / core nm | Al kg/m³ | Bulk-reference mJ/m³ | Periodic mJ/m³ | Magnitude µJ/kg Al |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 34 | 335 / 123.67 | 1204 | −5.71126 | **−5.65460** | 4.697 |
+| 50 | 340 / 126.80 | 1375 | −5.03061 | −5.02411 | 3.653 |
+| 118 | 360 / 139.31 | 1846 | −3.13927 | −3.13927 | 1.701 |
+
+At 34 nm the sum changes by +0.05666 mJ/m³, a 0.99% suppression by neighbors. This has the opposite sign from the separate shells. Relative to the 34 nm freeform array the block packs 93.2% more negative magnitude per m³ and uses 96.2% more Al. Its signed magnitude per kg is slightly lower. With 366 nm voids and **the same 484 nm pitch** as the separate 34 nm spherical shells, filling the outer gap gives −3.12241 mJ/m³ over 140 nm cores. Most of the stronger 335 nm result requires reducing the pitch. The block is an idealized solid containing sealed vacuum cavities. A thinner web could change the result. The smallest tested web is a search boundary.
+
+The 335 nm candidate gives −5.66953, −5.65894, −5.65542 and −5.65460 mJ/m³ as the translation cutoff rises from angular order 4 to 10 and phase and frequency rules are refined. The last change is 0.00083. Neighboring 330 and 340 nm designs give −5.65179 and −5.64897 at order 10. The full thermal sum agrees within 2 × 10⁻¹⁰ mJ/m³. A separate radial integral checks the reference means. These checks do not address oxide or other systematic material uncertainty. The coating tests below apply only to separated chambers.
 
 ## How much changes with the film?
 

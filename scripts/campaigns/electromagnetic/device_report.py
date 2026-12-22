@@ -97,6 +97,7 @@ def build(root):
         "shapes": get("shapes", 2),
         "array": get("array"),
         "coatings": get("coating", 1),
+        "web": get("web"),
     }
     s = Path(__file__).with_name("device_view.html").read_text()
     (root / "report.html").write_text(

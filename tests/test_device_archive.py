@@ -108,3 +108,19 @@ class DeviceEvidence(unittest.TestCase):
             self.assertLess(signed, -2.92)
             self.assertAlmostEqual(float(row["pitch"]) - 0.977875 * (366 + 2 * t), 50)
         self.assertIn("Periodic FCC", (ROOT / "report.html").read_text())
+
+    def test_connected_host(self):
+        bulk = rows("web", 3)
+        check = rows("web_check", 2)
+        self.assertEqual(len(check), 1)
+        self.assertEqual(len(rows("web_grid")), 324)
+        best = min(bulk, key=lambda r: float(r["signed"]))
+        self.assertEqual(best["nm"], "335")
+        self.assertGreater(float(best["signed"]), float(best["unpaired"]))
+        self.assertAlmostEqual(
+            float(best["signed"]), float(check[0]["signed"]), places=8
+        )
+        self.assertLess(
+            max(abs(float(v["residual"])) for v in rows("web_check")), 1e-10
+        )
+        self.assertGreater(float(best["kg_m3"]), 1200)

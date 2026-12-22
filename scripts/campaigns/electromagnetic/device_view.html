@@ -469,6 +469,52 @@
           >
         </div>
       </section>
+      <section id="connected">
+        <div class="grid">
+          <div class="card">
+            <div class="flex">
+              <h2>One continuous block</h2>
+              <select id="webchoice" aria-label="Minimum web"></select>
+            </div>
+            <p>
+              A section through a close-packed layer. Adjacent cavities share
+              metal. The colored disks are the scored vacuum cores.
+            </p>
+            <svg
+              id="websvg"
+              viewBox="0 0 450 346"
+              aria-label="Cross section of a connected aluminum host with hollow spherical cavities"
+            ></svg>
+          </div>
+          <div class="card">
+            <div class="eyebrow">Periodic FCC · 300 K · Bare Al</div>
+            <div>
+              <span class="num" id="webscore"></span>
+              <span class="sub">mJ / m³</span>
+            </div>
+            <table id="webfacts"></table>
+            <p class="call">
+              The thickness here is solid aluminum between cavities. The
+              separate shells on the Device tab have two walls plus 50 nm of
+              vacuum. Metal fills all interstices in the block.
+            </p>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Where does the gain come from?</h2>
+          <p>
+            Sharing walls reduces the pitch, which puts more cores in the same
+            volume. Fields leaking through metal slightly weaken the negative
+            sum. The denser layout also uses more aluminum.
+          </p>
+          <div class="scroll" id="webtable"></div>
+          <small
+            >μJ/kg entries use the magnitude of the signed core sum and the mass
+            of aluminum only. These layouts have different material
+            budgets.</small
+          >
+        </div>
+      </section>
       <section id="validation">
         <div class="grid">
           <div class="card">
@@ -536,7 +582,7 @@
           "</tbody>",
         box = (id, h, r, k) =>
           ($(id).innerHTML = "<table>" + tab(h, r, k) + "</table>");
-      let panels = ["compare", "fields", "rank", "validation"];
+      let panels = ["compare", "fields", "rank", "validation", "connected"];
       function openPanel(i) {
         panels.forEach((v, j) => {
           $(v).classList.toggle("show", i === j);
@@ -544,14 +590,18 @@
         });
         if (i === 0) draw();
       }
-      ["Device", "Radial fields", "Leaderboards", "Validation"].forEach(
-        (v, i) => {
-          let b = document.createElement("button");
-          b.innerText = v;
-          b.onclick = () => openPanel(i);
-          $("tabs").append(b);
-        },
-      );
+      [
+        "Device",
+        "Radial fields",
+        "Leaderboards",
+        "Validation",
+        "Shared metal",
+      ].forEach((v, i) => {
+        let b = document.createElement("button");
+        b.innerText = v;
+        b.onclick = () => openPanel(i);
+        $("tabs").append(b);
+      });
       const fcc = (i) =>
         data.lattice
           .filter((r) => r.key.startsWith("high-FCC-" + i + "-"))
@@ -1022,6 +1072,78 @@
           return [k, fmt(v.isolated, 5), fmt(v.paired, 5)];
         }),
       );
+      const host = data.web
+        .filter(
+          (r) => r.nm !== 366 && r.q >= 2 && r.q === (r.web === 34 ? 3 : 2),
+        )
+        .sort((a, b) => a.web - b.web);
+      host.forEach((r) =>
+        $("webchoice").add(
+          new Option(r.web + " nm web · " + r.nm + " nm void"),
+        ),
+      );
+      function webview() {
+        const v = host[$("webchoice").selectedIndex];
+        const pitch = 108,
+          R = (pitch * 0.5 * v.nm) / v.pitch,
+          core = (pitch * 0.5 * v.target) / v.pitch;
+        let svg =
+          '<rect x="4" y="6" width="442" height="334" rx="8" fill="#afc7dc"/>';
+        for (let x of [-1.5, -0.5, 0.5, 1.5])
+          for (let y of [-1, 0, 1]) {
+            const u = 225 + pitch * x,
+              w = 173 + pitch * y;
+            svg +=
+              '<circle fill="#182b3a" cx="' +
+              u +
+              '" cy="' +
+              w +
+              '" r="' +
+              R +
+              '"/><circle fill="#50dec2" cx="' +
+              u +
+              '" cy="' +
+              w +
+              '" r="' +
+              core +
+              '"/>';
+          }
+        $("websvg").innerHTML = svg;
+        $("webscore").textContent = fmt(v.signed, 4);
+        $("webfacts").innerHTML = tab(
+          ["Dimensions and scores", "Value"],
+          [
+            ["Cavity diameter", v.nm + " nm"],
+            ["Scored diameter", fmt(v.target, 2) + " nm"],
+            ["Minimum web", v.web + " nm"],
+            ["Center spacing", v.pitch + " nm"],
+            ["Aluminum · kg/m³", fmt(v.kg_m3, 1)],
+            ["Isolated void · mJ/m³", fmt(v.unpaired, 4)],
+            ["Neighbor shift · mJ/m³", "+" + fmt(v.signed - v.unpaired, 6)],
+          ],
+        );
+        const all = host.map((r) => [
+          "Block · " + r.web + " nm web",
+          fmt(r.signed, 4),
+          fmt(r.kg_m3, 1),
+          fmt(r.specific, 3),
+        ]);
+        const f = examples[0];
+        all.push([
+          "Freeform · 34 nm wall",
+          fmt(f.paired, 4),
+          fmt(f.kg_m3, 1),
+          fmt((-f.paired * 1000) / f.kg_m3, 3),
+        ]);
+        box(
+          "webtable",
+          ["Design", "mJ/m³", "kg/m³", "µJ/kg"],
+          all,
+          $("webchoice").selectedIndex,
+        );
+      }
+      $("webchoice").onchange = webview;
+      webview();
       function compareFilms() {
         const metric = $("core").selectedIndex ? "at140" : "signed";
         const rows = data.coatings

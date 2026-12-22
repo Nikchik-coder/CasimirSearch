@@ -109,3 +109,16 @@ $$
 E_- \le \frac{|B_{\rm counted}|}{|V_{\rm device}|}\,0.118663\,\hbar c/\delta^4 .
 $$
 Here $B_{\rm counted}$ is the union of disjoint counted vacuum regions. The ordering assumes the exterior operator adds a positive electric term and that the compared curls can be evaluated after vacuum subtraction. This is a proposed extension under those hypotheses, without independent proof review. For $\delta=30$ nm even the unit-fill bound is about 4632 J/m³. It is far too loose to rank devices. The calculation does not establish a universal bound independent of exclusion, material law or fabrication constraints.
+## Connected aluminum host
+
+[Void ports](../../src/casimir_search/em/shared.py) · [Bulk screen](../../scripts/campaigns/electromagnetic/controls/device_web.py) · [Independent check](../../scripts/campaigns/electromagnetic/controls/web_check.py)
+
+Repeat an FCC array of spherical voids inside a continuous metal with pitch $D+w$. The minimum metal thickness between adjacent cavities is $w$. The metal mass per m³ is $2700[1-(\pi\sqrt2/6)(D/(D+w))^3]$ kg. This fills the interstices. There is no prescribed air gap. Keep this experiment distinct from isolated-shell packing and from the geometric shared-wall proxy.
+
+The single-void reference uses the decaying wave in infinite metal. Let $b,g$ be the two positive vacuum slopes at the interface, $a,v$ their metal counterparts and $y$ as in the radial match. Match a unit internal outgoing wave and an external regular wave independently. In the exterior tangential electric normalization set $s=1$ for TE and $s=-v/a$ for TM. The exterior scattering amplitude and transmission product are
+$$
+T=s\,\frac{ya-b}{b+yv},\qquad AB=s\,\frac{y(b+g)(a+v)}{(b+yv)^2}.
+$$
+Translate between sites in metal, using $\kappa_m=\sqrt{\epsilon}\kappa$ both in the addition theorem and the amplitude normalization. For these voids $T$ is positive. Average $U\sqrt{T}(I-\sqrt{T}U\sqrt{T})^{-1}\sqrt{T}U$ over Bloch phases, then contract with the pressure kernel times $AB$. The electric static mode remains shielded and the normal magnetic static scattering vanishes. The 34 nm web gives a positive net shift from the infinite-metal reference. At fixed pitch it weakens the negative field integral. Most of the device gain comes from pitch and surrounding each cavity with more metal.
+
+The grid chooses each central ball using the first zero of the isolated bulk solution. The coupled comparison freezes it. The additional check integrates the angular mean directly at 24 radial nodes with scaled Bessel functions and retains all positive Matsubara terms to cutoff 23 for the 335 nm control. The volume and pressure branches use different implementations. Their periodic corrections share the translation code. This check provides no independent solver for the entire solid. No oxide, thermal contraction, access channels or mechanical stability model is included here.

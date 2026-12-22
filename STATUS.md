@@ -5,26 +5,28 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Whole-device optimization
 
-**devices-01 completed from 5445656.** [Report](results/electromagnetic/devices-01/README.md) · [Interactive comparison](results/electromagnetic/devices-01/report.html) · [Three leaderboards](results/electromagnetic/devices-01/leaders.csv) · [Run record](results/electromagnetic/devices-01/manifest.json)
+**devices-01 complete from 5445656.** [Report](results/electromagnetic/devices-01/README.md) · [Interactive comparison](results/electromagnetic/devices-01/report.html) · [Leaderboards](results/electromagnetic/devices-01/leaders.csv) · [Run record](results/electromagnetic/devices-01/manifest.json)
 
-The 300 K independent sphere results reproduce 2.05855, 2.14582
-and 2.82287 mJ/m³ in magnitude. At fixed 50 nm gap the strongest
-bare freeform FCC prediction is −2.9270 mJ/m³ in selected 140 nm
-cores. It gains about 3% over the best tested periodic sphere by
-packing more cells. Retain the 34 and 35 nm nominal walls together.
-Material assumptions dominate the shape gain. A planar film fit
-with a modeled 2 nm oxide gives −1.6705 versus −1.6251 mJ/m³ for
-paired independent cells. No negative total energy is inferred.
+The three supplied independent sphere magnitudes reproduce as 2.05855,
+2.14582 and 2.82287 mJ/m³. The strongest 300 K separate-shell FCC
+projection at fixed 50 nm gap gives −2.9270 mJ/m³ in selected 140 nm
+cores. It gains about 3% over the best tested periodic sphere by packing
+more cells. Retain the 34 and 35 nm nominal walls together. A measured
+planar film fit with a modeled 2 nm oxide gives −1.6705 versus −1.6251
+mJ/m³ for paired independent freeform and spherical cells.
+
+A separate connected Al block with 335 nm spherical voids, 34 nm webs
+and 123.67 nm cores gives −5.6546 mJ/m³ at about 1204 kg Al/m³. Coupling
+weakens its magnitude by 0.99%. No negative total energy is inferred.
 
 CPU device-check-01, device-search-01, device-final-02, device-audit-01,
-device-material-02, device-array-01 and device-coating-01 completed.
-The earlier control-only rerun and rejected longitudinal approximation
-remain recorded. GPU device-lattice-01, device-cells-01 and device-free-01
-finished 543 cases in 195 seconds per card. Both cards returned to idle.
-The GPU allocation is closed. The device-web-01 CPU run returned a
-−5.655 mJ/m³ estimate in a connected host with 34 nm webs. The separate device-web-check-01
-will verify the radial solution and refine the size grid. Next compare coupled coated cells using measured
-process data and a matched physical wall or mass constraint.
+device-material-02, device-array-01, device-coating-01, device-web-01 and
+device-web-check-01 completed. The control-only rerun and rejected
+longitudinal approximation remain recorded. GPU device-lattice-01,
+device-cells-01 and device-free-01 finished 543 cases in 195 seconds
+per card. Both cards returned to idle. The allocation is closed. Next
+check coated connected voids at matched metal mass and minimum thickness
+using measured process-specific optical data.
 
 ## Cellular structures
 
