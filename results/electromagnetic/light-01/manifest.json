@@ -1,0 +1,83 @@
+{
+  "baseline": "068be73",
+  "backend": "CPU FP64 and complex128",
+  "clearance_nm": 40,
+  "index_per_Pa": 9.15545249688132e-30,
+  "seconds_per_nJ_m2": 3.05393022825188e-47,
+  "reduced_compton_m": 3.8615926743523754e-13,
+  "runs": {
+    "light-pulse-01": {
+      "revision": "aabeb67ddba21e534620ef2837b232c7246c4992",
+      "start_utc": "2026-12-22T14:49:15Z",
+      "seconds": 15.0,
+      "python": "Python 3.12.14",
+      "numpy_scipy": "2.5.5 1.18.1",
+      "exit": 0,
+      "rows": {
+        "transfer": 940
+      }
+    },
+    "light-rays-01": {
+      "revision": "f289ade6d6119a5f0241989ee752d54677478643",
+      "start_utc": "2026-12-22T14:50:45Z",
+      "seconds": 8.0,
+      "python": "Python 3.12.14",
+      "numpy_scipy": "2.5.5 1.18.1",
+      "exit": 0,
+      "rows": {
+        "rays": 201,
+        "screen": 2266,
+        "windows": 1115,
+        "traces": 22975
+      }
+    },
+    "light-beam-01": {
+      "revision": "af9f808a59507f1d47042f153d18b56e8b10d70b",
+      "start_utc": "2026-12-22T14:52:02Z",
+      "seconds": 77.0,
+      "python": "Python 3.12.14",
+      "numpy_scipy": "2.5.5 1.18.1",
+      "exit": 0,
+      "rows": {
+        "beam": 36,
+        "beam_samples": 3582
+      }
+    },
+    "light-pitch-01": {
+      "revision": "af9f808a59507f1d47042f153d18b56e8b10d70b",
+      "start_utc": "2026-12-22T14:52:06Z",
+      "seconds": 14.0,
+      "python": "Python 3.12.14",
+      "numpy_scipy": "2.5.5 1.18.1",
+      "exit": 0,
+      "rows": {
+        "pitch_grid": 200,
+        "pitch_steps": 78,
+        "pitch_check": 24
+      }
+    },
+    "light-check-01": {
+      "revision": "9c7f93efd4d8aa4dd12ec4719a402101ab6cee74",
+      "start_utc": "2026-12-22T14:53:56Z",
+      "seconds": 1.0,
+      "python": "Python 3.12.14",
+      "numpy_scipy": "2.5.5 1.18.1",
+      "exit": 1,
+      "rows": {},
+      "note": "Laplace residual exceeded absolute acceptance with default relative quadrature tolerance. Retained and replaced by check-02."
+    },
+    "light-check-02": {
+      "revision": "a3a6fb76a9e2032a1a84eec16668c5741cb20358",
+      "start_utc": "2026-12-22T14:54:26Z",
+      "seconds": 13.0,
+      "python": "Python 3.12.14",
+      "numpy_scipy": "2.5.5 1.18.1",
+      "exit": 0,
+      "rows": {
+        "higher": 164,
+        "front": 951,
+        "limits": 201
+      }
+    }
+  }
+}
