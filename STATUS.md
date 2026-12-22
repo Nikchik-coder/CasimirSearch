@@ -5,8 +5,9 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Uniform-offset principle
 
-Preparing CPU control `annulus-01` for the spherical derivative and nested
-PEC boundary test. Next compare boundary traces with paired deformations.
+Completed CPU control `annulus-01` for the spherical derivative and nested
+PEC boundary test. The inner sign reversed. Check a single hollow volume
+in `hollow-01` with integer intervals and an independent field solve.
 
 ## Clearance-matched shells
 
