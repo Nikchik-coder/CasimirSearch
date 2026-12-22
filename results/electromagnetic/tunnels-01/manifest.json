@@ -1,0 +1,144 @@
+{
+  "benchmark": "1fa99e3",
+  "clearance_nm": 40.0,
+  "floor_nJ_m2": 10,
+  "finalists": {
+    "Al": [
+      [
+        "40_112_188_193_172_42_87",
+        9.7
+      ],
+      [
+        "40_116_188_192_176_41_85",
+        9.7
+      ],
+      [
+        "40_106_190_194_172_41_94",
+        9.8
+      ]
+    ],
+    "PEC": [
+      [
+        "40_67_40_40_75_40_69",
+        11.4
+      ],
+      [
+        "40_69_40_40_80_40_73",
+        10.9
+      ],
+      [
+        "40_70_40_40_75_40_78",
+        11.1
+      ]
+    ],
+    "search": [
+      [
+        "40_117_192_196_196_40_50",
+        13.8
+      ],
+      [
+        "40_139_196_186_196_40_40",
+        13.8
+      ],
+      [
+        "40_88_196_194_189_50_40",
+        14.2
+      ]
+    ]
+  },
+  "runs": {
+    "tunnel-grid-01": {
+      "revision": "7b72df8f909b384a65eb462f387f3f1bff45fab0",
+      "cases": 152,
+      "backend": "CPU",
+      "utc": "2026-12-22T13:14:26Z",
+      "seconds": 36,
+      "python": "Python 3.12.14",
+      "versions": "2.5.5 1.18.1"
+    },
+    "tunnel-pair-01": {
+      "revision": "a13236dc8b54cb988978ef64f5c39cdaa34f81a6",
+      "cases": 118,
+      "backend": "CPU",
+      "utc": "2026-12-22T13:21:09Z",
+      "seconds": 105,
+      "python": "Python 3.12.14",
+      "versions": "2.5.5 1.18.1"
+    },
+    "tunnel-coated-01": {
+      "revision": "49a7bcd36d32b7f4240f2a9a843ba4a32e51ecd0",
+      "cases": 54,
+      "backend": "CPU",
+      "utc": "2026-12-22T13:28:25Z",
+      "seconds": 128,
+      "python": "Python 3.12.14",
+      "versions": "2.5.5 1.18.1"
+    },
+    "tunnel-search-01": {
+      "revision": "729aee65df38098d6d049aeb2e3deab08cbea6f0",
+      "cases": 931,
+      "backend": "H100 pair",
+      "utc": "2026-12-22T13:15:53Z",
+      "seconds": 89,
+      "python": "Python 3.12.14",
+      "versions": "['2.5.5', '1.18.1', '13.6.0']",
+      "peak_MiB": [
+        2579,
+        2931
+      ]
+    },
+    "tunnel-refine-01": {
+      "revision": "89ad032903a1e348dd2c9540960caec4b1c38c75",
+      "cases": 861,
+      "backend": "H100 pair",
+      "utc": "2026-12-22T13:18:43Z",
+      "seconds": 117,
+      "python": "Python 3.12.14",
+      "versions": "['2.5.5', '1.18.1', '13.6.0']",
+      "peak_MiB": [
+        5267,
+        6511
+      ]
+    },
+    "tunnel-twist-01": {
+      "revision": "6157c8b4188fa818729d9ca857b0a9d9310db2c9",
+      "cases": 150,
+      "backend": "H100 pair",
+      "utc": "2026-12-22T13:26:15Z",
+      "seconds": 62,
+      "python": "Python 3.12.14",
+      "versions": "['2.5.5', '1.18.1', '13.6.0']",
+      "peak_MiB": [
+        8571,
+        8535
+      ]
+    },
+    "tunnel-modes-01": {
+      "revision": "5fe8b3b16643eccab2f9bec04e5146a4acc6f596",
+      "cases": 72,
+      "backend": "CPU",
+      "utc": "2026-12-22T13:20:01Z",
+      "seconds": 4,
+      "python": "Python 3.12.14",
+      "versions": "2.5.5 1.18.1"
+    },
+    "tunnel-weak-01": {
+      "revision": "8e75e1a97b99eff42f771126a7f984d8227c2a0a",
+      "cases": 132,
+      "backend": "CPU",
+      "utc": "2026-12-22T13:24:50Z",
+      "seconds": 19,
+      "python": "Python 3.12.14",
+      "versions": "2.5.5 1.18.1"
+    },
+    "tunnel-limit-01": {
+      "revision": "49a7bcd36d32b7f4240f2a9a843ba4a32e51ecd0",
+      "cases": 46,
+      "backend": "CPU",
+      "utc": "2026-12-22T13:28:21Z",
+      "seconds": 9,
+      "python": "Python 3.12.14",
+      "versions": "2.5.5 1.18.1"
+    }
+  }
+}
