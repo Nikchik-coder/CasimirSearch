@@ -3,6 +3,16 @@
 Updated 2026-12-22. [Research objective and formulation](README.md) ·
 [Repository map](MAP.md) · [3D study log](research/shapes_3d/STATUS.md)
 
+## Phase 5
+
+Planned run `topology-01` compares 25 fixed symmetry and profile controls
+with two independent MAP-Elites campaigns. Each campaign screens 256
+layouts at total area 18 and clearance at least 0.35. Seeds 510041
+and 510088 optimize mean density and least mean null stress respectively.
+The two-device FP64 run includes CPU calibration, adaptive promotions,
+isolated sheets, a second basis and 20³ paired checks. Stop within
+30 minutes, with a durable cache after each batch.
+
 ## Research objectives
 
 | Objective | Status | Next test |

@@ -1,4 +1,4 @@
-"""Block Cholesky for two independently meshed PEC sheets."""
+"""Block Cholesky for groups of independently meshed PEC conductors."""
 
 import numpy as np
 
@@ -6,15 +6,18 @@ from casimir_search.quadrature import rule
 
 from .basis import assemble, rwg
 from .green import VacuumKernel, probe_fields, yukawa
-from .integrate import field_from_moments, upload
+from .integrate import field_from_moments, integrate, upload
 from .mesh import validate_scene
 from .runtime import CPU
 from .sampling import probe_sampling
 
 
-def _coupling(first, second, k, runtime):
+def _coupling(first, second, k, runtime, correct):
     """Build M12 only. Recompute the cross distances to limit live GPU storage."""
     g = yukawa(runtime.distance(first.points, second.points), k, runtime.xp)
+
+    if correct is not None:
+        correct(g, k)
 
     def project(a, b):
         return a.T @ (b.T @ g.T).T
@@ -25,9 +28,8 @@ def _coupling(first, second, k, runtime):
     return block
 
 
-def _sheet(body, runtime, panels, degree):
-    mesh = body.triangles
-    host = rwg([body])
+def _group(bodies, mesh, runtime, panels, degree):
+    host = rwg(bodies)
     sampled = probe_sampling(host, mesh, degree)
     currents = upload(host, runtime)
     sources = currents if sampled is host else upload(sampled, runtime)
@@ -67,17 +69,63 @@ def integrate_pair(
     probes = np.asarray(probes, dtype=np.float64)
     if len(bodies) != 2 or any(len(b.triangles) > 6272 for b in bodies):
         raise ValueError("Expected two bodies with up to 6272 faces each")
-    if (
-        not 1 <= order <= 512
-        or not np.isfinite(cutoff)
-        or cutoff <= 0
-        or not 1 <= batch <= 256
-    ):
-        raise ValueError("Invalid pair integration parameters")
-    validate_scene(bodies, probes, max_faces=12544, max_probes=64000)
     _check_separation(bodies, panels)
-    a, source_a, kernel_a = _sheet(bodies[0], runtime, panels, probe_degree)
-    b, source_b, kernel_b = _sheet(bodies[1], runtime, panels, probe_degree)
+    return integrate_many(
+        bodies,
+        probes,
+        order=order,
+        cutoff=cutoff,
+        batch=batch,
+        runtime=runtime,
+        panels=panels,
+        probe_degree=probe_degree,
+    )
+
+
+def integrate_many(
+    bodies,
+    probes,
+    *,
+    order=32,
+    cutoff=32.0,
+    batch=128,
+    runtime=CPU,
+    panels=None,
+    probe_degree=2,
+):
+    """Two algebraic groups, independent edge spaces and all orders of scattering.
+
+    Partition whole bodies only. Near pairs across groups receive precisely
+    the same disjoint-panel correction as in the direct, single-matrix solve.
+    """
+    bodies = tuple(bodies)
+    probes = np.asarray(probes, dtype=np.float64)
+    if len(bodies) < 2:
+        return integrate(
+            bodies,
+            probes,
+            order=order,
+            cutoff=cutoff,
+            batch=batch,
+            runtime=runtime,
+            panels=panels,
+            probe_degree=probe_degree,
+        )
+    if not 1 <= order <= 512 or not 0 < cutoff < np.inf or not 1 <= batch <= 256:
+        raise ValueError("Invalid block integration parameters")
+    validate_scene(bodies, probes, max_faces=12544, max_probes=64000)
+    groups = [[], []]
+    loads = [0, 0]
+    for body in sorted(bodies, key=lambda b: -len(b.triangles)):
+        i = int(loads[0] > loads[1])
+        groups[i].append(body)
+        loads[i] += len(body.triangles)
+    if max(loads) > 6272:
+        raise ValueError("Reduce mesh size to at most 6272 faces per block")
+    left, right = [np.concatenate([b.triangles for b in group]) for group in groups]
+    correct = panels.cross(left, right, runtime.xp) if panels is not None else None
+    a, source_a, kernel_a = _group(groups[0], left, runtime, panels, probe_degree)
+    b, source_b, kernel_b = _group(groups[1], right, runtime, panels, probe_degree)
     na, nb = (c.divergence.shape[1] for c in (a, b))
     xp = runtime.xp
     points = xp.asarray(probes)
@@ -95,7 +143,7 @@ def integrate_pair(
         for k, w in zip(freq, weights / np.pi):
             lower_a = runtime.factor(assemble(kernel_a.evaluate(k), a, k))
             schur = assemble(kernel_b.evaluate(k), b, k)
-            cross = runtime.whiten(lower_a, _coupling(a, b, k, runtime))
+            cross = runtime.whiten(lower_a, _coupling(a, b, k, runtime, correct))
             schur -= cross.T @ cross
             lower_b = runtime.factor(schur)
             del schur

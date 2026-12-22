@@ -2,6 +2,16 @@
 
 Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../scripts/campaigns/electromagnetic/README.md) · [Equations](METHOD.md) · [Map viewer](../../results/electromagnetic/compare.html)
 
+## Phase 5
+
+Planned run `topology-01` compares 25 fixed symmetry and profile controls
+with two independent MAP-Elites campaigns. Each campaign screens 256
+layouts at total area 18 and clearance at least 0.35. Seeds 510041
+and 510088 optimize mean density and least mean null stress respectively.
+The two-device FP64 run includes CPU calibration, adaptive promotions,
+isolated sheets, a second basis and 20³ paired checks. Stop within
+30 minutes, with a durable cache after each batch.
+
 ## Phase 4 evolution
 
 [Results and next experiments](../../results/electromagnetic/evolve-01/README.md) ·

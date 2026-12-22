@@ -166,11 +166,17 @@ class Devices(ExitStack):
                 and not (self.root / (key + ".npy")).is_file()
             ):
                 pending[key] = (chart, nets, rule)
+        return self.batch(
+            keys, {k: (self.root, *args, k) for k, args in pending.items()}, compute
+        )
+
+    def batch(self, keys, pending, evaluate_one):
+        """One durable append for every completed worker pair."""
         items = list(pending.items())
         with self.path.open("a") as f:
             for start in range(0, len(items), 2):
                 jobs = [
-                    w.submit(compute, self.root, *task, k)
+                    w.submit(evaluate_one, *task)
                     for w, (k, task) in zip(self.workers, items[start : start + 2])
                 ]
                 batch = [job.result() for job in jobs]

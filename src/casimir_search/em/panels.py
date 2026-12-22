@@ -194,3 +194,44 @@ class PanelRule:
                     g[j[:, :, None], i[:, None, :]] = value.transpose(0, 2, 1)
 
         return correct
+
+    def cross(self, left, right, xp):
+        """Disjoint near pairs in a rectangular block, using the same product rule."""
+        if not self.near:
+            return None
+
+        def geometry(triangles):
+            diam = np.linalg.norm(triangles - np.roll(triangles, 1, axis=1), axis=2)
+            return cKDTree(triangles.mean(1)), diam.max(1)
+
+        a, d = geometry(left)
+        b, e = geometry(right)
+        pairs = a.sparse_distance_matrix(
+            b, self.near * (d.max() + e.max()) / 2, output_type="coo_matrix"
+        )
+        keep = pairs.data <= self.near * (d[pairs.row] + e[pairs.col]) / 2
+        if not keep.any():
+            return None
+        points, weights = map(xp.asarray, pair_rule(0, self.order))
+        if keep.sum() * len(weights) > 300_000_000:
+            raise ValueError("Cross-panel distance cache exceeds 2.4 GB")
+        blocks = []
+        size = max(1, 2_000_000 // len(weights))
+        rows, cols = pairs.row[keep], pairs.col[keep]
+        for start in range(0, len(rows), size):
+            i, j = rows[start : start + size], cols[start : start + size]
+            r = pair_distances(xp.asarray(left[i]), xp.asarray(right[j]), points, xp)
+            blocks.append(
+                (
+                    3 * xp.asarray(i)[:, None] + xp.arange(3),
+                    3 * xp.asarray(j)[:, None] + xp.arange(3),
+                    r,
+                )
+            )
+
+        def correct(g, k):
+            for i, j, r in blocks:
+                value = ((xp.exp(-k * r) / r) @ weights).reshape(-1, 3, 3)
+                g[i[:, :, None], j[:, None, :]] = value / (4 * np.pi)
+
+        return correct
