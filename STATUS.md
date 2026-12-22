@@ -5,12 +5,11 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Variable clearance and accessible energy
 
-gap-01 finished 204 FP64 controls in 226 seconds per GPU. The rounded
-offset leads through h=0.10. Quarantine h<=0.05 from the shape ranking
-after resolution-dependent reversals. gap-check-01 prepared for 84
-independent and finer checks. The interior-02 interval replay matched
-byte for byte. plates-01 completed 560 planar controls. CPU clearance-01
-and transition-01 complete, failed interior-01 preserved.
+gap-01 complete, gap-check-01 running with 62 of 84 controls saved.
+The two solvers disagree on the small wave gain at h=0.10. No tight-gap
+freeform winner yet. clearance-01, transition-01, plates-01 and
+interior-02 complete. Failed interior-01 preserved. Interval replay
+matched. capacity-01 and dipole-cross-01 prepared for separate objectives.
 
 ## Strong hollow shell and convexity
 
