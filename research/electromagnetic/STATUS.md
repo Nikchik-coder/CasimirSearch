@@ -6,10 +6,11 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 **passages-01 from abba4d6.** CPU passage-scan-01 completed 84
 zero-temperature profiles. Tiny far-lead residuals contaminate the raw
-length column. Restrict the length score to the device and preserve
-the signed infinite-lead integral. Start passage-chains-01 and
-passage-evolve-01 for finite scaling and multi-objective DE. Validate
-the promising center signals independently before ranking.
+length column. Restrict length to the device and preserve the signed
+infinite-lead integral. CPU passage-chains-01 and passage-evolve-01
+completed 56 finite chains and 438 profiles through DE and refinement.
+Prepare passage-surface-01 to test the axial finalists with independent
+body-of-revolution surface currents on both GPUs.
 
 ## Whole-device optimization
 
