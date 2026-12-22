@@ -89,3 +89,31 @@ class MechanismTests(unittest.TestCase):
             self.assertAlmostEqual(info["gap"], 0.1)
             if not index:
                 self.assertAlmostEqual(area(bodies[0]), 6.28)
+
+    def test_stepped_tilt(self):
+        from dataclasses import asdict
+
+        from yee_finalists import nominees, series
+
+        from casimir_search.em.walls import seed
+
+        data = {"stage": "complete", "records": [], "designs": {}}
+        for key in ("A0-0-00", "A1", "A2", "A3", "B0"):
+            x = seed(1.05)
+            if key == "B0":
+                x[17] = 0.26
+                x[45] = 1
+            case = Case("walls", 6, tuple(x), (0.30, 0.45, 0.6, 0.9)[int(key[1])])
+            data["records"].append(
+                {
+                    "name": key,
+                    "mean": 0.0,
+                    "min_mean_null": 0.0,
+                    "level": "target",
+                    "cells": 48,
+                }
+            )
+            data["designs"][key] = asdict(case)
+        boxes = nominees(data)
+        self.assertEqual(len(boxes["B0-steps6"][1]), 16)
+        self.assertEqual(len(list(series(boxes))), 4)

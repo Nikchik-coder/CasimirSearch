@@ -12,6 +12,7 @@ import mechanism
 import numpy as np
 import optimize_box
 import scaling
+import yee_finalists
 import yee_orders
 import yee_study
 from enclosure_field import key_for, mesh
@@ -174,7 +175,10 @@ def export(source, out):
         raise ValueError("Incomplete run")
     with TemporaryDirectory() as tmp:
         lab = Replay(source, Path(tmp))
-        STUDIES[kind].experiment(lab)
+        if kind == "yee_finalists":
+            yee_finalists.experiment(lab, source)
+        else:
+            STUDIES[kind].experiment(lab)
         if read(lab.root / "study.json") != study or lab.seen != lab.cache.keys():
             raise ValueError("Replay divergence")
     log = attempts(source)

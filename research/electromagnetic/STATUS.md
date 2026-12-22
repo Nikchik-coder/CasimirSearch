@@ -9,10 +9,11 @@ from −0.16872 to −0.16765. Higher orders together oppose it on all
 three meshes. `closed-01` finished the CPU reference. `scaling-01`
 finished 78 designs on two grids. Six to twenty faces gave similar
 results in the close channel. The flat pair led with a common floor
-of one. Run `box-01` completed screening 784 proposals and is refining
-the leading designs. Next compare the independent volume inverse
-against the gap experiment and repeat the subset study on fixed
-volume grids.
+of one. Run `box-01` finished 855 distinct solves. Its density
+and null-stress winners differ. Run `yee-01` checked seven gaps
+and a welded reference using a volume grid. The two solvers agree on
+the trend but disagree at small gaps. Run `yee-orders-01` repeats
+the subset calculation. Check the finalists and narrow rims next.
 
 ## Phase 5
 
