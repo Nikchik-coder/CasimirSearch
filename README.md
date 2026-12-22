@@ -55,6 +55,45 @@ faster-than-light travel.
 
 ## Electromagnetic simulation
 
+### Phase 5 · More than two boundaries
+
+[Research report](results/electromagnetic/topology-01/README.md) ·
+[Interactive comparison](results/electromagnetic/topology-01/report.html) ·
+[Wall and paired controls](results/electromagnetic/topology-01/channel/scores.csv) ·
+[Resolution checks](results/electromagnetic/topology-01/resolution/scores.csv) ·
+[Protocol](research/electromagnetic/TOPOLOGY.md)
+
+**Six separate faces around the target led both objectives.** Two
+independent MAP-Elites searches favored adding side walls. A follow-up
+sweep added smaller end faces and varied the rim gaps. The best
+configuration reached **5.10 times the magnitude** of the strongest
+two-sheet density tested on the same target rule.
+
+| 20³ midpoints and 48 frequencies | Mean density | Least mean null stress |
+| --- | ---: | ---: |
+| Two flat sheets | −0.011603 | −0.038930 |
+| Phase 4 trial 14020 | −0.011811 | −0.035130 |
+| Two equal compact depressions | −0.020016 | −0.036482 |
+| Four bodies, B100 | −0.048475 | −0.097642 |
+| Four bodies, B196 | −0.046528 | −0.100049 |
+| Six bodies, rim gap 0.10 | **−0.102086** | **−0.164353** |
+
+Both columns use ℏc/L⁴. All layouts have area 18, a central cube of
+side 0.30 and at least 0.35 clearance. The new comparison permits
+a 0.10 gap between neighboring rims while opposing plates remain
+at least one unit apart. This change matters. The four-body control
+with all gaps at least one unit lost its advantage. These are
+finite-volume, static ideal-conductor calculations. They establish
+neither a universal optimum nor a complete-ray violation.
+
+Download the [standalone HTML](results/electromagnetic/topology-01/report.html)
+and open it in a browser to rotate the eleven finalists, compare both
+rankings and inspect the gap sweep. With a local checkout, run
+`google-chrome results/electromagnetic/topology-01/report.html` from
+the repository root.
+
+### Phase 4 · Evolution of two sheets
+
 [Phase 4 report](results/electromagnetic/evolve-01/README.md) ·
 [Interactive field explorer](results/electromagnetic/evolve-01/report.html) ·
 [Rankings](results/electromagnetic/evolve-01/leaderboards.csv) ·

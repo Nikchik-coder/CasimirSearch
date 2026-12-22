@@ -367,3 +367,11 @@ mesh. In `scores.csv` a suffix such as `fine_1` denotes the field of
 body 1 alone using the full layout's mesh settings and geometric
 certificates. Counts, area and spacing columns describe the full
 layout even for isolated terms. All indices start at zero.
+
+For the archived layout, the primary files are in
+`results/electromagnetic/topology-01/`. The wall and one-factor
+exports live in its `channel/` and `resolution/` subdirectories.
+Run `.venv/bin/python scripts/campaigns/electromagnetic/view_topology.py`
+to rebuild the offline HTML from the portable tables. The viewer
+uses 24-cell previews of curved boundaries and shows planar faces
+as single quadrilaterals. Its rankings use the full saved calculations.

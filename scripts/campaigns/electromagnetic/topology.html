@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CasimirSearch · Conductors around a vacuum cube</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 28px 44px;background:#0b141f;color:#f4f7fb;font:15px/1.5 system-ui,sans-serif;max-width:1300px;--teal:#70e1c4;--dim:#afc3d6;--line:#304357;font-variant-numeric:tabular-nums}
+header{display:flex;justify-content:space-between;align-items:center;color:var(--teal);font-size:12px;letter-spacing:1.6px;font-weight:650} header span+span{color:var(--dim);letter-spacing:0}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,3vw,42px);line-height:1.15;letter-spacing:-1.3px;margin:12px 0}
+h2{font-size:19px;letter-spacing:-.3px}p,small,th{color:var(--dim)}small{font-size:13px}
+button{color:inherit;background:#203044;font:inherit;cursor:pointer;border:1px solid #40556c;border-radius:6px;padding:7px 12px}
+button:hover{border-color:var(--teal)}button[aria-pressed=true]{color:#102a31;background:var(--teal);border-color:transparent;font-weight:630}
+main{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin:24px 0 18px}
+section{min-width:0;background:#111f2f;border:1px solid #2a3c50;padding:20px;border-radius:12px}
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.top button{font-size:13px}
+canvas{display:block;width:100%;height:370px;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+.legend,.metrics{display:flex;flex-wrap:wrap;gap:6px 16px}
+.legend span{font-size:13px;color:var(--dim)}.legend span:before{content:'';display:inline-block;width:10px;height:10px;background:var(--c);border-radius:2px;margin-right:6px}
+.metrics{border-top:1px solid var(--line);margin:16px 0 8px;padding:12px 0 0;justify-content:space-between}
+.metrics b{display:block;font-size:21px;font-weight:560}
+#list{margin:14px 0;display:grid;gap:3px}
+#list button{isolation:isolate;position:relative;text-align:left;background:none;display:flex;gap:10px;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid transparent;font-size:14px}
+#list button:before{content:'';background:#243c51;border-radius:4px;position:absolute;inset:2px auto 2px 0;width:var(--w);z-index:-1}
+#list button[aria-pressed=true]{border-color:var(--teal);color:white}
+#list button:hover:before,#list button[aria-pressed=true]:before{background:#1b544f}
+#list b{font:500 14px ui-monospace,monospace}
+#legend{min-height:22px}#description{font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}th,td{text-align:right;font-weight:400;border-bottom:1px solid var(--line);padding:10px 6px}
+td:first-child,th:first-child{text-align:left;padding-left:0}tr:last-child td{border:none}
+.scroll{overflow:auto}#notes{margin-top:14px}a{color:var(--teal)}footer{margin-top:16px;color:var(--dim);font-size:13px}
+@media(max-width:850px){body{padding:18px 12px}main{grid-template-columns:1fr}section{padding:14px}canvas{height:305px}.metrics b{font-size:17px} header{font-size:10px}}
+</style>
+<header><span>CASIMIRSEARCH &nbsp; / &nbsp; PHASE 5</span><span>FP64 &nbsp; · &nbsp; 20³ probes &nbsp; · &nbsp; 48 frequencies</span></header>
+<h1>Conductors around a vacuum cube</h1>
+<p>Choose a design to see every conducting surface. The same central cube, clearance floor and material area apply to all designs.</p>
+<main>
+<section>
+<div class="top"><h2 id="name"></h2><div><button id="end">End view</button> <button id="reset">Reset 3D</button></div></div>
+<small>Drag to rotate. All distances are shown at true scale.</small>
+<canvas tabindex="0" aria-label="Rotatable conductor layout. Use the arrow keys to rotate."></canvas>
+<div class="legend" id="legend"></div>
+<div class="metrics" id="metrics"></div>
+<p id="description"></p>
+</section>
+<section>
+<h2>Target-grid rankings</h2>
+<p style="margin:5px 0 15px">More negative values rank first. Select any row.</p>
+<div class="top" style="justify-content:flex-start"><button id="density">Mean density</button><button id="null">Least mean null stress</button></div>
+<div id="list"></div>
+<small id="comparison"></small>
+</section>
+</main>
+<section style="margin-bottom:18px">
+<div class="top"><h2>How much does the rim gap matter?</h2><small id="unit"></small></div>
+<p style="margin-top:5px">The walls get shorter as the gaps widen. The two main plates grow to keep total area at 18 L².</p>
+<div class="scroll"><svg id="chart" style="width:100%;min-width:610px;display:block" viewBox="0 0 1060 250" role="img" aria-label="Score at six rim gaps, grouped by number of faces"></svg></div>
+<small>These 18 fixed layouts use the fine rule with 10³ probes. Hover over a point for its value.</small>
+</section>
+<section>
+<h2 id="method"></h2>
+<div class="scroll"><table><thead><tr><th>Rule</th><th>Triangles</th><th>Mean density</th><th>Least mean null stress</th></tr></thead><tbody id="levels"></tbody></table></div>
+<p id="notes">All scores are in ℏc/L⁴. The target cube has side 0.30 L. Added walls can be closer than one unit to adjacent rims. The strict control keeps all bodies at least one unit apart. BDM1 changes the surface-current basis and shares the same field kernel.</p>
+</section>
+<footer>Ideal conductors in vacuum · Fixed total area 18 L² · Clearance ≥ 0.35 L · The null direction is optimized once over the cube. Results apply to the tested layouts. <a href="scores.csv">Search scores</a> · <a href="channel/scores.csv">Wall controls</a></footer>
+<script>
+const {finalists:data,gaps}=__DATA__,get=id=>document.getElementById(id);
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const colors=['#ffa562','#63b4ff','#79efd2','#79efd2','#f4bdff','#f4bdff'];
+const labels=['Lower plate','Upper plate','Side walls','Side walls','End walls','End walls'];
+const fmt=x=>x.toFixed(7).replace('-','−');
+let yaw=.55,pitch=.38,metric=0,selected;
+function title(d){
+ const id=d.id,p=d.params;
+ if(id==='flat')return 'Flat pair';
+ if(id==='p4')return 'Phase 4 · 14020';
+ if(id==='strict')return '4 bodies · strict gap';
+ if(d.family==='channel')return d.surfaces.length+' bodies · gap '+p[0].toFixed(2)+(p[1]===2.6?'':' · span '+p[1]);
+ if(d.family==='dish')return id.startsWith('paired')?'2 equal depressions':'2 dishes · '+id;
+ return d.surfaces.length+' bodies · '+id;
+}
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,r=window.devicePixelRatio||1;
+ canvas.width=w*r;canvas.height=h*r;ctx.scale(r,r);
+ const ca=Math.cos(yaw),sa=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const R=selected.id==='strict'?2.8:1.95,s=Math.min(w/(R*2.15),h/3.65);
+ function project([x,y,z]){
+  const j=x*sa+y*ca;
+  return [w/2+s*(x*ca-y*sa),h/2-s*(z*cp+j*sp),z*sp-j*cp];
+ }
+ function path(v,stroke,width,fill){
+  ctx.beginPath(); v.forEach(([x,y])=>ctx.lineTo(x,y));ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill()}
+  ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke()
+ }
+ let faces=[];
+ selected.surfaces.forEach((body,i)=>body.forEach(q=>{
+   const v=q.map(project);
+   faces.push({z:v.reduce((a,p)=>a+p[2],0)/4,v,c:colors[i],single:body.length===1});
+ }));
+ faces.sort((a,b)=>a.z-b.z);
+ faces.forEach(({v,c,single})=>path(v,single?c:c+'8a',single?2.2:.55,c+(single?'65':'98')));
+ const cube=Array.from({length:8},(_,i)=>project([1,2,4].map(b=>(i & b) ? .15 : -.15)));
+ for(let i=0;i<8;i++)for(let b of [1,2,4])if(!(i&b))path([cube[i],cube[i+b]],'#ffe59d',1.6);
+ const x=Math.max(...cube.map(v=>v[0])),y=h/2,t=w-65;
+ ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(t-12,y);ctx.lineWidth=3;ctx.strokeStyle='#111f2f';ctx.stroke();
+ ctx.strokeStyle='#ffe59d';ctx.lineWidth=1;ctx.stroke();
+ ctx.font='600 12px system-ui';ctx.fillStyle='#ffe59d';ctx.lineWidth=3;ctx.strokeStyle='#111f2f';
+ ctx.strokeText('Target',t-6,y+4);ctx.fillText('Target',t-6,y+4);
+}
+function display(){
+ const d=selected,a=d.scores.target;
+ get('name').textContent=title(d);
+ get('legend').innerHTML=colors.map((c,i)=>i<d.surfaces.length&&i%2===0||i===1?'<span style="--c:'+c+'">'+(i===4&&d.surfaces.length===5?'End wall':labels[i])+'</span>':'').join('')+'<span style="--c:#ffe59d">Target cube</span>';
+ get('metrics').innerHTML=[['Mean density',fmt(a[0])],['Least mean null',fmt(a[1])],['Gap bound',a[3].toFixed(3)+' L']].map(([l,x])=>'<div><small>'+l+'</small><b>'+x+'</b></div>').join('');
+ get('description').textContent=d.surfaces.length+' separate conductors. '+(d.family==='channel'?'Wall height '+(1-2*d.params[0]).toFixed(2)+' L. Side walls at x = ±'+d.params[2].toFixed(3)+' L.':d.family==='walls'?'Two nearly flat plates and two side walls of height 0.76 L.':d.id==='p4'?'One lower depression faces a flat upper plate.':d.id==='flat'?'Both plates are flat.':'Lower and upper depths '+(d.params[0]*(1-d.params[3])).toFixed(4)+' and '+(d.params[0]*d.params[3]).toFixed(4)+' L.');
+ get('method').textContent='Numerical checks · '+d.id;
+ const names={screen:'Screen',adaptive:'Adaptive',fine:'Fine',mesh50:'Mesh 50',mesh54:'Mesh 54',edge50:'Redistributed mesh 50',alternate:'Alternate diagonals',flux:'BDM1',flux32:'BDM1 refined',freq48:'48 frequencies · 10³',target:'Target · 20³'};
+ get('levels').innerHTML=Object.entries(names).filter(([k])=>d.scores[k]).map(([k,l])=>{
+ const [m,n,f]=d.scores[k];return '<tr><td>'+l+'</td><td>'+f.toLocaleString('en-US')+'</td><td>'+fmt(m)+'</td><td>'+fmt(n)+'</td></tr>'}).join('');
+ const bestPair=data.find(x=>x.surfaces.length===2);
+ get('comparison').textContent='Selected magnitude is '+Math.abs(a[metric]/bestPair.scores.target[metric]).toFixed(2)+'× that of the leading tested pair on this grid ('+title(bestPair)+'). Bars show magnitude.';
+ get('list').replaceChildren(...data.map(x=>{
+ const b=document.createElement('button');b.setAttribute('aria-pressed',x===d);
+ b.style.setProperty('--w',100*Math.abs(x.scores.target[metric]/data[0].scores.target[metric])+'%');
+ b.innerHTML='<span>'+title(x)+'</span><b>'+fmt(x.scores.target[metric])+'</b>';
+ b.onclick=()=>{selected=x;display()};return b;}));
+ draw();
+}
+function sweep(m){
+ get('unit').textContent=(m?'Least mean null stress':'Mean density')+' · ℏc/L⁴';
+ const x=g=>90+4000*(g-.1), y=v=>40-170*v/(m ? .18 : .12);
+ const ticks=m?[0,-.04,-.08,-.12,-.16]:[0,-.025,-.05,-.075,-.1];
+ let s='<g font-size="15" font-family="system-ui" fill="#bccddd">';
+ for(let t of ticks){
+  s+='<line x1="84" x2="906" y1="'+y(t)+'" y2="'+y(t)+'" stroke="'+(t?'#2a3c50':'#92a8bf')+'"/><text x="70" y="'+(5+y(t))+'" text-anchor="end">'+t+'</text>';
+ }
+ for(let [n,g] of gaps)if(n===4)s+='<text x="'+x(g)+'" y="214" text-anchor="middle">'+g.toFixed(2)+'</text>';
+ s+='<text x="490" y="241" text-anchor="middle">Rim gap (L)</text>';
+ for(let n of [4,5,6]){
+  const c=['#63b4ff','#ffa562','#79efd2'][n-4],pts=gaps.filter(a=>a[0]===n);
+  s+='<text x="940" y="'+(68+36*(n-4))+'" fill="'+c+'">● '+n+' bodies</text>';
+  s+='<polyline stroke="'+c+'" stroke-width="2.4" fill="none" points="'+pts.map(a=>[x(a[1]),y(a[m+2])].join(',')).join(' ')+'"/>';
+  for(let a of pts)s+='<circle cx="'+x(a[1])+'" cy="'+y(a[m+2])+'" r="5" stroke="#111f2f" fill="'+c+'"><title>'+n+' bodies · gap '+a[1]+' · '+fmt(a[m+2])+'</title></circle>';
+ }
+ get('chart').innerHTML=s+'</g>';
+}
+function sort(m){
+ sweep(m);
+ metric=m;data.sort((a,b)=>a.scores.target[m]-b.scores.target[m]);selected=data[0];
+ get('density').setAttribute('aria-pressed',!m);get('null').setAttribute('aria-pressed',!!m);display()
+}
+get('density').onclick=()=>sort(0);get('null').onclick=()=>sort(1);
+get('reset').onclick=()=>{yaw=.55;pitch=.38;draw()};get('end').onclick=()=>{yaw=pitch=0;draw()};
+function move(x,y){yaw+=x;pitch=Math.max(-1.5,Math.min(1.5,pitch+y));draw()}
+canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
+canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))move(e.movementX*.01,e.movementY*.01)};
+canvas.onkeydown=e=>{const v={ArrowUp:[0,.1],ArrowDown:[0,-.1],ArrowLeft:[-.1,0],ArrowRight:[.1,0]}[e.key];if(v){e.preventDefault();move(...v)}};
+window.addEventListener('resize',draw);sort(0);
+</script></html>

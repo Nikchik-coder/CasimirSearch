@@ -4,14 +4,28 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 ## Phase 5
 
-The two MAP-Elites campaigns in `topology-01` finished 512 proposals
-and the 25 symmetry controls on `302e397`. Three attempts stopped at
-the standalone solver's face limit. Revision `fc56d9d` reused all
-612 cached solves and raised the isolated limit to 4,232 to match the
-full mesh. The 641 solves are complete. B100 gave −0.04847515 and
-B196 gave −0.10004947 in the respective 20³ density and null rankings.
-Follow-up `channel-01` is running on `88176fa` to test strict separation,
-wall dimensions and end walls under the original 30-minute deadline.
+**All three runs completed.** [Report](../../results/electromagnetic/topology-01/README.md) ·
+[Interactive comparison](../../results/electromagnetic/topology-01/report.html) ·
+[Protocol](../../research/electromagnetic/TOPOLOGY.md) ·
+[Paired checks](../../results/electromagnetic/topology-01/resolution/scores.csv)
+
+- `topology-01` completed 641 distinct solves. Campaign A minimized
+  mean density and B minimized least mean null stress. Both favored
+  four bodies. The old center-contact requirement had excluded a
+  symmetric split that improved on the Phase 4 net by 1.26% on the
+  fine mesh. A single-body face-limit fix recovered 612 cached solves.
+- `channel-01` completed 153 solves. The six-body layout with 0.10
+  rim gaps led both objectives. Its density magnitude was 5.10 times
+  that of the strongest tested pair. A four-body control with strict
+  unit separation lost its advantage.
+- `resolution-01` completed 20 paired checks. The final mesh-only
+  step changed the six-body mean by 0.44%. The second current basis
+  gave a value about 3.7% more negative. Check the separated rims
+  using a different kernel implementation before inferring an absolute
+  limit. The level-set prototype has geometry tests only.
+
+Both H100s returned to idle. The 814 field solves took 0.755 allocated
+GPU-hours across attempts. No jobs remain active.
 
 ## Phase 4 evolution
 
@@ -141,16 +155,3 @@ completed four more maps. The 1,280-face shell reached about 1.2% difference.
 The wider plate pair reached 8.7% difference from the infinite-plane value.
 Redistributing 1,024 triangles changed the curved pair's negative fraction
 from 60% to 100%. All nine maps are archived. No runs remain active.
-
-## Before optimization
-
-1. Recompute the open-sheet contribution independently. Extend the
-   sinusoidal interaction test to more periods at fixed wavelength.
-2. Keep the area, gap, target and minimum clearance fixed. Validate a
-   feasible sampling scheme on asymmetric shapes outside the calibration
-   set. Screen at 4,096 faces and compare close scores on both fine meshes.
-3. Use the [timing model](../../results/electromagnetic/deform-01/costs.csv)
-   to budget 4,096 Sobol evaluations, 10,000 differential evolution
-   evaluations, 2,000 CMA-ES evaluations and 50 fine rechecks. Budget five
-   independent checks separately. Keep extra bodies and topology changes
-   for a later study.

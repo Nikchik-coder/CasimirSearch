@@ -5,22 +5,36 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Phase 5
 
-The two MAP-Elites campaigns in `topology-01` finished 512 proposals
-and the 25 symmetry controls on `302e397`. Three attempts stopped at
-the standalone solver's face limit. Revision `fc56d9d` reused all
-612 cached solves and raised the isolated limit to 4,232 to match the
-full mesh. The 641 solves are complete. B100 gave −0.04847515 and
-B196 gave −0.10004947 in the respective 20³ density and null rankings.
-Follow-up `channel-01` is running on `88176fa` to test strict separation,
-wall dimensions and end walls under the original 30-minute deadline.
+**All three runs completed.** [Report](results/electromagnetic/topology-01/README.md) ·
+[Interactive comparison](results/electromagnetic/topology-01/report.html) ·
+[Protocol](research/electromagnetic/TOPOLOGY.md) ·
+[Paired checks](results/electromagnetic/topology-01/resolution/scores.csv)
+
+- `topology-01` completed 641 distinct solves. Campaign A minimized
+  mean density and B minimized least mean null stress. Both favored
+  four bodies. The old center-contact requirement had excluded a
+  symmetric split that improved on the Phase 4 net by 1.26% on the
+  fine mesh. A single-body face-limit fix recovered 612 cached solves.
+- `channel-01` completed 153 solves. The six-body layout with 0.10
+  rim gaps led both objectives. Its density magnitude was 5.10 times
+  that of the strongest tested pair. A four-body control with strict
+  unit separation lost its advantage.
+- `resolution-01` completed 20 paired checks. The final mesh-only
+  step changed the six-body mean by 0.44%. The second current basis
+  gave a value about 3.7% more negative. Check the separated rims
+  using a different kernel implementation before inferring an absolute
+  limit. The level-set prototype has geometry tests only.
+
+Both H100s returned to idle. The 814 field solves took 0.755 allocated
+GPU-hours across attempts. No jobs remain active.
 
 ## Research objectives
 
 | Objective | Status | Next test |
 | --- | --- | --- |
-| Negative vacuum energy density | A 0.034-deep depression leads numerically. Its 1.788% gain over flat survives the checks. The extra 0.01943% over Phase 3 is unresolved. | Cross-check the open-rim field with a separate solver. |
-| Null energy condition violation | Flat plates led all 16,106 screens on the least mean null stress. | Run a dedicated null-stress search separately from complete-ray integrals. |
-| Spatial scalability | The eight designs in verification had negative density at all 8,000 sampled midpoints. | Vary target size while controlling clearance. |
+| Negative vacuum energy density | Six separated faces gave −0.10208603. This is 5.10× the magnitude for the best tested pair in the same 0.30 cube. | Check the open seams independently and fix the separation convention before expanding the search. |
+| Null energy condition violation | The six-body design led at −0.16435327, 4.22× the flat pair magnitude. | Test other directions and complete rays through actual openings separately. |
+| Spatial scalability | The eleven Phase 5 target-grid layouts had negative density at all 8,000 sampled midpoints. | Vary target size while controlling clearance. |
 
 ## Phase 4
 
@@ -119,12 +133,12 @@ See the [study log](research/shapes_3d/STATUS.md) for run IDs and settings.
 
 ## Next decisions
 
-1. Check the isolated depression with an independent open-surface
-   discretization. Its contribution drives the gain over flat.
-2. Test a constraint-preserving sampler on new asymmetric nets.
-   Reconfirm close rankings before the proposed 4,096 Sobol, 10,000
-   differential evolution and 2,000 CMA-ES evaluations. Projected cost
-   with 50 fine rechecks is 2.37 hours on both devices, plus overhead
-   and five independent checks. No new allocation is scheduled.
-3. Examine material response and robustness to fabrication constraints.
-   No global optimum, physical lower bound or novelty claim has been established.
+1. Compare two through six bodies under identical all-pairs clearance
+   and bounding constraints. Test the six-face result with an independent
+   field solver and finite material response.
+2. Broaden the two-sheet controls beyond radial and spline depressions.
+   For multiple bodies, evolve end-wall dimensions and aperture locations
+   with an explicit minimum opening for access to the target.
+3. Validate level-set remeshing, minimum feature thickness and continuous
+   gap checks before scoring new topologies. No physical bound or
+   global optimum has been established.

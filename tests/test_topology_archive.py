@@ -100,3 +100,56 @@ class StoredTopology(unittest.TestCase):
         freq = ALL_RULES["freq48"]
         self.assertEqual(replace(mesh, order=48, cutoff=48.0), freq)
         self.assertEqual(replace(freq, grid=20), ALL_RULES["target"])
+
+    def test_followup_and_one_factor_series(self):
+        channel = check_bundle(self, ROOT / "channel")
+        extra = check_bundle(self, ROOT / "resolution")
+        self.assertEqual(len([r for r in channel if r["level"] == "screen"]), 51)
+        self.assertEqual(len(extra), 20)
+        lookup = {
+            (r["id"], r["level"]): r
+            for r in [*read(ROOT / "scores.csv"), *channel, *extra]
+        }
+        for key in ("B100", "B196", "walls-6-0.1", "paired-0.55-0.27"):
+            faces = [
+                int(lookup[key, label]["faces"])
+                for label in ("fine", "mesh50", "mesh54")
+            ]
+            self.assertLess(faces[0], faces[1])
+            self.assertLess(faces[1], faces[2])
+            for label in ("freq48", "target"):
+                self.assertEqual(int(lookup[key, label]["faces"]), faces[1])
+        for level in (
+            "screen",
+            "adaptive",
+            "fine",
+            "alternate",
+            "flux",
+            "target",
+            "mesh50",
+            "mesh54",
+            "edge50",
+            "flux32",
+            "freq48",
+        ):
+            self.assertLess(
+                float(lookup["walls-6-0.1", level]["mean"]),
+                float(lookup["paired-0.55-0.27", level]["mean"]),
+            )
+        for level in ("screen", "adaptive", "fine", "alternate", "flux", "target"):
+            self.assertGreaterEqual(
+                float(lookup["strict", level]["gap_bound"]), 1 - 1e-12
+            )
+
+    def test_report_contains_the_same_targets(self):
+        from view_topology import data, render
+
+        view = data(ROOT)
+        self.assertEqual(len(view["finalists"]), 11)
+        self.assertEqual(len(view["gaps"]), 18)
+        winners = {
+            min(view["finalists"], key=lambda d, i=i: d["scores"]["target"][i])["id"]
+            for i in (0, 1)
+        }
+        self.assertEqual(winners, {"walls-6-0.1"})
+        self.assertEqual(render(ROOT), (ROOT / "report.html").read_text())
