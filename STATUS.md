@@ -16,6 +16,8 @@ Next test full-precision directions, film response and cell shapes.
 device-material-01 stopped after the tolerance and roughness tests.
 The static longitudinal layers overlapped beyond the approximation's
 cutoff. device-material-02 retains both longitudinal waves.
+The corrected run finished 792 thermal and 235 engineering cases.
+device-cells-01 tests periodic refinements and non-spherical finite films.
 
 ## Cellular structures
 
