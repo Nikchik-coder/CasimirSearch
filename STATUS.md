@@ -3,6 +3,14 @@
 Updated 2026-12-22. [Research objective and formulation](README.md) ·
 [Repository map](MAP.md) · [3D study log](research/shapes_3d/STATUS.md)
 
+## Smooth tunnels
+
+**tunnels-01 from 1fa99e3.** Prepare CPU tunnel-grid-01 with
+eight smooth profiles and eight lengths at 40 nm axial clearance.
+Separate the negative length from the device length. Compare physical
+and background-subtracted thermal measures separately. The initial
+compensation search requires 10 nJ/m² of negative contribution.
+
 ## Accessible null stress
 
 **passages-01 complete from abba4d6.** [Report](results/electromagnetic/passages-01/README.md) · [Interactive cutaway](results/electromagnetic/passages-01/report.html) · [Five leaderboards](results/electromagnetic/passages-01/leaders.csv) · [Run record](results/electromagnetic/passages-01/manifest.json)
