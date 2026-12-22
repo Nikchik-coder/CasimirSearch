@@ -17,6 +17,9 @@ The static longitudinal layers overlapped beyond the approximation's
 cutoff. device-material-02 retains both longitudinal waves.
 The corrected run finished 792 thermal and 235 engineering cases.
 device-cells-01 tests periodic refinements and non-spherical finite films.
+Both cards are idle after 138 s per card in two successful launches.
+All 172 periodic and 231 individual shape cases finished. Next run
+device-audit-01 and export reviewed data.
 
 ## Cellular structures
 
