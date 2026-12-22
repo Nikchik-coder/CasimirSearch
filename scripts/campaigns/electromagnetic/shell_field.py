@@ -42,7 +42,13 @@ def probes(side, grid):
 
 def evaluate(s, level, rt, spectrum=None):
     bodies, info = build(s, level.n, level.flip, level.grade)
-    points, w = probes(s.side, level.grid)
+    if s.target == "cube":
+        points, w = probes(s.side, level.grid)
+    else:
+        from casimir_search.em.targets import sample
+
+        points, w = sample(s, level.grid)
+        info["parent_area"] = None
     if level.solver in ("dipole", "dual"):
         from casimir_search.em.radial import surface_area
         from casimir_search.em.rounded_family import area
@@ -50,7 +56,9 @@ def evaluate(s, level, rt, spectrum=None):
 
         # The analytic surface, not the visualization mesh, is collocated.
         info.update(
-            area=surface_area(s) if s.modes else area(s.k, s.side),
+            area=surface_area(s, 12 if level.n <= 10 else 32)
+            if s.modes or s.target != "cube"
+            else area(s.k, s.side),
             clearance=0.35,
             chord_clearance=0.35,
             scale=1.0,

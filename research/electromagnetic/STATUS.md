@@ -4,11 +4,14 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 ## Clearance-matched shells
 
-Runs `controls-01` through `verify-01` establish the offset benchmark. The
-electric-only dipole control failed. Local port remeshing removes most of
-the apparent penalty from small bores. Run `check-01` found a positive
-one-sided cost for all 98 bumps at n=10. Next run `free-01` searches
-closed, ported and segmented niches separately with seeds 72001–72007.
+Run `check-01` confirmed positive bump costs in both formulations.
+In `free-01` (seeds 72001–72007) the two best coarse zone deformations
+benefit from smaller mesh dilation. The exact-surface solver reverses
+their ranking. Keep all candidates and recheck both methods. Next
+`targets-01` varies the target size and shape with seeds 72008–72015.
+`limits-01` checks the center magnetic coefficient and a spherical target.
+Earlier runs `controls-01` through `verify-01` include the failed electric
+dipole check and the original port discretization.
 
 ## Phase 6
 

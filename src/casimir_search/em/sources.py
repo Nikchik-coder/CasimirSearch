@@ -31,7 +31,7 @@ def collocation(s, n, depth):
             for axis, sign in product(range(3), (-1, 1))
         ]
     )
-    if s.modes:
+    if s.modes or s.target != "cube":
         from .radial import position_normal
 
         xyz, normal = position_normal(directions, s)

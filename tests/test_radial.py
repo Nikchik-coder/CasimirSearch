@@ -89,3 +89,59 @@ class RadialTests(unittest.TestCase):
                 self.assertAlmostEqual(
                     np.linalg.norm(x[:, None] - y[None], axis=-1).min(), 0.02, places=8
                 )
+
+    def test_equal_volumes(self):
+        from casimir_search.em.targets import (
+            ASPECTS,
+            axes,
+            certificate,
+            offset,
+            sample,
+            support,
+        )
+
+        for target in ASPECTS:
+            s = Shell(0.15, target=target)
+            x, n = offset(unit(SITES), s)
+            np.testing.assert_allclose((x * n).sum(1) - support(s, n), 0.35, atol=2e-12)
+            a = axes(s)
+            self.assertAlmostEqual(
+                np.prod(a)
+                * {"rod": 8, "slab": 8, "cylinder": 2 * np.pi}.get(
+                    target, 4 * np.pi / 3
+                ),
+                0.027,
+            )
+            p, w = sample(s, 5)
+            self.assertAlmostEqual(w.sum(), 1.0)
+            np.testing.assert_allclose(w @ p, 0, atol=2e-14)
+            np.testing.assert_allclose(
+                w @ (p / a) ** 2,
+                {
+                    "cylinder": [0.25, 0.25, 1 / 3],
+                    "rod": [1 / 3] * 3,
+                    "slab": [1 / 3] * 3,
+                }.get(target, [0.2] * 3),
+            )
+            body, info = build(s, 8)
+            self.assertAlmostEqual(
+                certificate(body[0].triangles, s)(1.0), info["clearance"]
+            )
+            self.assertGreaterEqual(info["clearance"], 0.35 - 1e-10)
+            if target == "ball":
+                self.assertAlmostEqual(
+                    surface_area(s, 12), 4 * np.pi * (a[0] + 0.35) ** 2, places=7
+                )
+
+    def test_directional_basis(self):
+        from casimir_search.em.sources import collocation
+
+        for target in ("ball", "slab", "ellipsoid", "cylinder"):
+            s = Shell(0.15, target=target, modes=("level", *np.linspace(-0.2, 0.3, 12)))
+            p, f, y = collocation(s, 6, 0.35)
+            np.testing.assert_allclose(
+                f @ f.transpose(0, 2, 1), np.tile(np.eye(2), (len(p), 1, 1)), atol=1e-12
+            )
+            self.assertTrue(
+                np.all(np.linalg.norm(y, axis=1) > np.linalg.norm(p, axis=1))
+            )

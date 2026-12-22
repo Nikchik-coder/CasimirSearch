@@ -23,6 +23,7 @@ class Shell:
     modes: tuple = ()
     refit: bool = False
     local: bool = False
+    target: str = "cube"
 
     @property
     def kind(self):
@@ -30,6 +31,16 @@ class Shell:
 
     def __post_init__(self):
         radius(self.k, self.side)
+        if self.target != "cube":
+            from .targets import ASPECTS
+
+            if (
+                self.target not in ASPECTS
+                or self.kind != "A"
+                or self.k != self.side / 2
+                or (self.modes and self.modes[0] == "power")
+            ):
+                raise ValueError("Invalid target family")
         if not (0 <= self.port <= 0.23 and 0 <= self.gap <= 0.12) or (
             self.port and self.gap
         ):
@@ -158,7 +169,7 @@ def assemble(s, n, flip, grade):
         if not s.port
         else [np.round(v, 12) for v in bodies]
     )
-    if s.modes:
+    if s.modes or s.target != "cube":
         from .radial import deform
 
         mesh = deform(mesh, s)
@@ -173,11 +184,20 @@ def build(s, n, flip=False, grade=0.0):
     for _ in range(10):
         pieces = assemble(cut, n, flip, grade)
         mesh = np.concatenate(pieces)
-        raw = clearance(mesh, t)
+        if s.target != "cube":
+            from .targets import certificate
+
+            lower = certificate(mesh, s)
+        else:
+
+            def lower(f, mesh=mesh):
+                return clearance(mesh * f, t)
+
+        raw = lower(1.0)
         scale = 1.0
         if raw < H - 1e-11 or (s.refit and raw > H + 1e-11):
             scale = brentq(
-                lambda f, mesh=mesh: clearance(mesh * f, t) - H,
+                lambda f, lower=lower: lower(f) - H,
                 min(1.0, H / raw) - 1.0e-10,
                 max(1.0, H / raw) + 1.0e-10,
                 xtol=1.0e-12,
@@ -196,7 +216,7 @@ def build(s, n, flip=False, grade=0.0):
         raise ValueError("Unexpected topology")
     a, b, c = mesh.transpose(1, 0, 2)
     size = float(np.linalg.norm(np.cross(b - a, c - a), axis=1).sum() / 2)
-    distance = clearance(mesh, t)
+    distance = lower(scale)
     if size > 18 + 1e-10 or distance < H - 1e-9:
         raise ValueError("Infeasible shell")
     info = {

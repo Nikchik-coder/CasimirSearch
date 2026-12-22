@@ -93,7 +93,12 @@ def surface(directions, s):
     if s.modes and s.modes[0] == "power":
         p = s.modes[1]
         return u * (power_radius(p, s.side) / np.linalg.norm(u, ord=p, axis=1))[:, None]
-    base = radial_points(u, s.k, s.side)
+    if s.target != "cube":
+        from .targets import offset
+
+        base = offset(u, s)[0]
+    else:
+        base = radial_points(u, s.k, s.side)
     return expand(base, s)
 
 
@@ -116,7 +121,9 @@ def expand(points, s):
 
 def deform(mesh, s):
     x, i = np.unique(np.concatenate(mesh).reshape(-1, 3), axis=0, return_inverse=True)
-    moved = surface(x, s) if s.modes[0] == "power" else expand(x, s)
+    moved = (
+        surface(x, s) if s.target != "cube" or s.modes[0] == "power" else expand(x, s)
+    )
     return np.split(
         moved[i.ravel()].reshape(-1, 3, 3), np.cumsum(list(map(len, mesh)))[:-1]
     )
