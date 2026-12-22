@@ -1,6 +1,7 @@
 """Free 3+1 Dirac determinant, one compact dimension parallel to B."""
 
 from math import pi
+
 import numpy as np
 from scipy import constants as si
 from scipy.special import kv
@@ -119,15 +120,15 @@ def accounting(length, field, area, rho, nz):
     """Per compact period, including separate classical field cost."""
     density = HC / length**4
     magnetic = field**2 / (2 * si.mu_0)
-    return dict(
-        modes=field * area * si.e / si.h,
-        area_m2=area,
-        rho_J_m3=rho * density,
-        nz_J_m3=nz * density,
-        negative_J=max(0.0, -rho) * density * area * length,
-        negative_length_m=length if nz < 0 else 0.0,
-        nz_line_J_m2=nz * density * length,
-        field_J_m3=magnetic,
-        field_J=magnetic * area * length,
-        field_mass_equivalent_kg=magnetic * area * length / si.c**2,
-    )
+    return {
+        "modes": field * area * si.e / si.h,
+        "area_m2": area,
+        "rho_J_m3": rho * density,
+        "nz_J_m3": nz * density,
+        "negative_J": max(0.0, -rho) * density * area * length,
+        "negative_length_m": length if nz < 0 else 0.0,
+        "nz_line_J_m2": nz * density * length,
+        "field_J_m3": magnetic,
+        "field_J": magnetic * area * length,
+        "field_mass_equivalent_kg": magnetic * area * length / si.c**2,
+    }

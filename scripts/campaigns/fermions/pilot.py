@@ -2,10 +2,10 @@
 
 import argparse
 import csv
-from itertools import product
 import json
-from pathlib import Path
 import time
+from itertools import product
+from pathlib import Path
 
 import numpy as np
 from scipy import constants as si
@@ -30,16 +30,16 @@ def cpu(out):
         val = la.determinant([[b, m, 0, a]], 0.05)[0, 0]
         np.testing.assert_allclose(val, direct, atol=2e-11, rtol=1e-10)
         refs.append(
-            dict(
-                b=b,
-                m=m,
-                phase=a,
-                direct_rho=direct[1],
-                direct_nz=direct[-1],
-                rho=val[1],
-                nz=val[-1],
-                max_abs_error=max(abs(val - direct)),
-            )
+            {
+                "b": b,
+                "m": m,
+                "phase": a,
+                "direct_rho": direct[1],
+                "direct_nz": direct[-1],
+                "rho": val[1],
+                "nz": val[-1],
+                "max_abs_error": max(abs(val - direct)),
+            }
         )
     save(out / "reference.csv", refs)
     rows = []
@@ -47,15 +47,15 @@ def cpu(out):
         exact, num, vac = return_flux(width, ratio, 0.001 * la.B_CRIT, 256)
         _, _, low = return_flux(width, ratio, 0.001 * la.B_CRIT, 128)
         rows.append(
-            dict(
-                width_compton=width,
-                return_ratio=ratio,
-                classic_J_m=exact,
-                numeric_J_m=num,
-                vacuum_J_m=vac,
-                ratio=vac / exact,
-                vacuum_step_J_m=abs(vac - low),
-            )
+            {
+                "width_compton": width,
+                "return_ratio": ratio,
+                "classic_J_m": exact,
+                "numeric_J_m": num,
+                "vacuum_J_m": vac,
+                "ratio": vac / exact,
+                "vacuum_step_J_m": abs(vac - low),
+            }
         )
     save(out / "tubes.csv", rows)
     # Area chosen for exactly 1000 nominal flux quanta, no lateral boundary.
@@ -84,7 +84,7 @@ def cpu(out):
             )
         )
     save(out / "physical.csv", rows)
-    return dict(reference=len(refs), tubes=20, physical=len(rows))
+    return {"reference": len(refs), "tubes": 20, "physical": len(rows)}
 
 
 def sweep(out, xp):
@@ -134,12 +134,12 @@ def sweep(out, xp):
     if len(rows) != len(cases):
         raise ValueError("incomplete checkpoints")
     save(out / "sweep.csv", rows)
-    return dict(
-        rows=len(rows),
-        sweep_seconds=time.monotonic() - start,
-        cpu_max_error=float(np.max(abs(control - gpu))),
-        pool_bytes=0 if xp is np else xp.get_default_memory_pool().total_bytes(),
-    )
+    return {
+        "rows": len(rows),
+        "sweep_seconds": time.monotonic() - start,
+        "cpu_max_error": float(np.max(abs(control - gpu))),
+        "pool_bytes": 0 if xp is np else xp.get_default_memory_pool().total_bytes(),
+    }
 
 
 def main():
