@@ -43,6 +43,7 @@ def mesh(name, hole, level):
         (9, 10, 1700, 18),
         (6, 6, 2400, 26),
         (4, 4, 3200, 34),
+        (2.8, 2.8, 3400, 32),
     ][level]
     half = np.linspace(0, 184.5, int(np.ceil(184.5 / dz)) + 1)
     if name in ("rings", "plate", "torus"):

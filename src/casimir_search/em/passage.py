@@ -207,6 +207,20 @@ def walk(diag, cross, lead, count):
     return np.array(out)
 
 
+def infinite_cell(d, b):
+    """Eliminate identical cells on each side by Schur doubling."""
+    a, c, t = d[0], d[0], b[0]
+    for v, w in zip(d[1:], b[1:], strict=True):
+        M = inv(c + v)
+        a, c, t = sym(a - t @ M @ t.T), sym(v - w @ M @ w), t @ M @ w
+    for _ in range(20):
+        M = inv(a + c)
+        a, c, t = sym(a - t @ M @ t.T), sym(c - t.T @ M @ t), t @ M @ t
+        if abs(t).max() < 1e-11:
+            return c, a
+    raise ArithmeticError("Periodic tails did not decouple")
+
+
 def components(X, Y, Z, basis, axis_only):
     er, ep, ez, br, bp, bz = basis
 
@@ -240,13 +254,21 @@ def spectral(
     basis = section.sample(radii, k, v, u)
     I = np.eye(len(q))
     d, b = slab(A, B, np.asarray(widths) / 100)
-    l = walk(d, b, I, count)
-    r = walk(d[::-1], b[::-1], I, count)[::-1]
+    if count == 0:
+        if len(outside):
+            raise ValueError("Periodic channels have no exterior leads")
+        left, right = infinite_cell(d, b)
+    else:
+        left = right = I
+    l = walk(d, b, left, count or 1)
+    r = walk(d[::-1], b[::-1], right, count or 1)[::-1]
     M = inv(l + r)
     X = M - I * 0.5
     Z = M @ l - I * 0.5
     Y = I * 0.5 - sym(l @ M @ r)
     fields = components(X, Y, Z, basis, axis_only)
+    if count == 0:
+        return fields, np.empty(0)
     p = q[:, None] + q
     a = np.exp(-np.asarray(outside)[:, None, None] / 100 * p)
 

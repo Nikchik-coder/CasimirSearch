@@ -7,10 +7,10 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 **passages-01 from abba4d6.** CPU passage-scan-01 (84 profiles),
 passage-chains-01 (56), passage-evolve-01 (438) and passage-check-01
 (94) completed. Exclude exterior residuals from length scoring. GPU
-passage-surface-01 (124) and passage-de-01 (851) completed. A finer
-radial mesh confirms the local signal but leaves a significant
-magnitude discrepancy. Prepare passage-field-01 for the tensor,
-off-axis area and compactified integral.
+passage-surface-01 (124), passage-de-01 (851) and passage-field-01 (227)
+completed. All four compactified integrals are positive. Start CPU
+passage-limit-01 for finer volume meshes, infinite guides and disk areas.
+The two-card allocation is closed.
 
 ## Whole-device optimization
 
