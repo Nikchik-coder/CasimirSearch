@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How much tension survives?</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 3rem 5%;
+      max-width: 1070px;
+      background: #0e2026;
+      color: #edf6f1;
+      font:
+        17px/1.5 system-ui,
+        sans-serif;
+    }
+    header {
+      max-width: 780px;
+    }
+    h1,
+    h2 {
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+    }
+    h1 {
+      font-size: clamp(2rem, 6vw, 4rem);
+      margin: 0.3em 0;
+    }
+    h2 {
+      font-size: 1.6rem;
+      margin-top: 0;
+    }
+    small,
+    b {
+      color: #7ee6d7;
+    }
+    small {
+      font-size: 0.77rem;
+      letter-spacing: 0.13em;
+    }
+    p {
+      color: #c3d6d5;
+    }
+    section {
+      padding: 1.5rem;
+      background: #16323a;
+      border: 1px solid #335961;
+      border-radius: 1rem;
+      margin-top: 1.3rem;
+    }
+    button,
+    select {
+      background: #0d2228;
+      border: 1px solid #5b828a;
+      border-radius: 5px;
+      padding: 0.4rem;
+      color: white;
+      font: inherit;
+    }
+    input {
+      width: 100%;
+      accent-color: #7ee6d7;
+    }
+    strong {
+      color: #ffcb81;
+    }
+    output {
+      display: block;
+      min-height: 3em;
+      font-variant-numeric: tabular-nums;
+    }
+    .flex {
+      display: flex;
+      align-items: center;
+      gap: 1em;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    #bars {
+      margin: 1em 0;
+    }
+    #bars div {
+      height: 1.2em;
+      margin: 0.4em 0;
+      border-radius: 3px;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      margin: 1em auto;
+      background: #0e242b;
+      border-radius: 5px;
+    }
+    table {
+      width: 100%;
+      text-align: right;
+      font-size: 0.95rem;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    .scroll {
+      overflow-x: auto;
+    }
+    th,
+    td {
+      padding: 0.5em;
+      white-space: nowrap;
+    }
+    th {
+      font-weight: 500;
+      color: #a8c6ce;
+    }
+    td {
+      border-top: 1px solid #43616b;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+  <header>
+    <small>CASIMIR SEARCH &nbsp; / &nbsp; ANALYTICAL CONTROLS</small>
+    <h1>Can tension outweigh<br />the string energy?</h1>
+    <p>
+      For a static quark pair, stretching the string costs energy. Quantum
+      fluctuations can lower its energy and raise the force at the same time.
+      Compare the long-string prediction with a test based on published force
+      measurements.
+    </p>
+  </header>
+  <section>
+    <h2>1 &nbsp; Energy per length versus tension</h2>
+    <div class="flex">
+      <label for="length">Separation &nbsp; <b id="rvalue"></b></label>
+      <select id="theory" aria-label="Effective model">
+        <option>leading</option>
+        <option>square root</option>
+      </select>
+    </div>
+    <input type="range" min="0" max="11" value="4" id="length" />
+    <div id="bars">
+      <span>Energy / length &nbsp; <b id="energy"></b></span>
+      <div style="background: #7ee6d7" id="barE"></div>
+      <span>Tension &nbsp; <strong id="force"></strong></span>
+      <div style="background: #ffcb81" id="barF"></div>
+    </div>
+    <output id="deficit"></output>
+    <p>
+      Both bars begin at zero. The difference is a <b>one-dimensional</b> stress
+      in the effective model after subtracting the constant endpoint energy. The
+      microscopic distribution across the tube is unknown.
+    </p>
+    <details>
+      <summary>Independent mode sum</summary>
+      <p id="modes"></p>
+    </details>
+  </section>
+  <section>
+    <h2>2 &nbsp; Force evidence in pure SU(3)</h2>
+    <div class="flex">
+      <label
+        >Lattice coupling β &nbsp;
+        <select id="beta">
+          <option>5.70</option>
+          <option>5.85</option>
+          <option selected>6.00</option>
+        </select></label
+      ><span>End separation 2 r₀</span>
+    </div>
+    <p>
+      Select a starting separation. Each <b>teal bar</b> bounds the increase in
+      M = V − R V′ assuming monotone force and the measured central values.
+      <strong>Orange dots</strong> show the leading long-string prediction
+      extrapolated to these distances.
+    </p>
+    <svg
+      id="plot"
+      viewBox="0 0 640 245"
+      role="img"
+      aria-label="Bounds on the increase in M for five initial separations"
+    ></svg>
+    <label for="start">Start at <b id="xvalue"></b></label>
+    <input id="start" type="range" min="0" max="4" value="0" />
+    <output id="change"></output>
+    <p>
+      Units ħc/r₀. The illustrative conversion assumes r₀ = 0.5 fm. The bracket
+      measures interpolation uncertainty. Statistical errors and finite lattice
+      spacing are separate. A positive change cannot fix the absolute energy or
+      the sign at a point.
+    </p>
+    <p>
+      Data from
+      <a
+        style="color: #7ee6d7"
+        href="https://arxiv.org/pdf/hep-lat/0207003#page=18"
+        >Lüscher &amp; Weisz, Table 4</a
+      >. See the study notes for the assumptions.
+    </p>
+  </section>
+  <section>
+    <h2>3 &nbsp; Same length, different systems</h2>
+    <label
+      >Reference size &nbsp;
+      <select id="scale">
+        <option>1 fm</option>
+        <option selected>2 fm</option>
+        <option>3 fm</option>
+        <option>386.159 fm</option>
+        <option>40 nm</option>
+        <option>1 µm</option>
+      </select></label
+    >
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>B / T</th>
+            <th>ρ / J m⁻³</th>
+            <th>N / J m⁻³</th>
+            <th>Field cost / |E⁻|</th>
+          </tr>
+        </thead>
+        <tbody id="comparison"></tbody>
+      </table>
+    </div>
+    <p>
+      Ideal plates along the normal and a massless antiperiodic fermion on a
+      compact circle along the field. The latter counts only the lowest Landau
+      level, with q flux quanta through L². Values apply to the selected sector
+      only. Neither construction gives a free, complete vacuum trajectory.
+    </p>
+  </section>
+  <script>
+    const data = __DATA__,
+      el = (id) => document.getElementById(id),
+      fixed = (n, k = 4) => Number(n).toFixed(k),
+      sci = (n) => Number(n).toExponential(3);
+    function draw() {
+      const s = data.string.filter((d) => d.model === el("theory").value)[
+        +el("length").value
+      ];
+      const e = +s.force_GeV2 + +s.N_line_GeV2;
+      el("rvalue").textContent = s.R_fm + " fm";
+      el("energy").textContent = fixed(e, 6) + " GeV²";
+      el("force").textContent = fixed(s.force_GeV2, 6) + " GeV²";
+      el("barE").style.width = e * 450 + "%";
+      el("barF").style.width = s.force_GeV2 * 450 + "%";
+      el("deficit").textContent =
+        "Difference " +
+        fixed(s.N_line_GeV2, 6) +
+        " GeV² or " +
+        sci(s.N_line_J_m) +
+        " J/m. Over the length this gives " +
+        fixed(s.M_GeV * 1000, 2) +
+        " MeV.";
+      const m = data.modes.at(-1);
+      el("modes").textContent =
+        "With cutoff ε = " +
+        m.epsilon +
+        ", the two transverse modes give RδE/(ħc) = " +
+        fixed(m.regulated, 8) +
+        ". Residual from −π/12 is " +
+        sci(m.residual) +
+        ".";
+      const rows = data.bounds.filter((d) => d.beta === el("beta").value),
+        i = +el("start").value,
+        h = rows[i];
+      const y = (v) => 207 - 530 * v,
+        dot = (x, v) =>
+          '<circle cx="' + x + '" cy="' + y(v) + '" r="6" fill="#ffcb81"/>';
+      let parts = '<g fill="#c6d9db" font-size="16" text-anchor="middle">';
+      for (let j = 0; j <= 3; j++)
+        parts +=
+          '<text x="26" y="' +
+          (5 + y(j * 0.1)) +
+          '">' +
+          fixed(j * 0.1, 1) +
+          '</text><path d="M50 ' +
+          y(j * 0.1) +
+          ' h560" stroke="#375865"/>';
+      rows.forEach((v, j) => {
+        const x = 105 + j * 110;
+        parts +=
+          '<rect x="' +
+          (x - 22) +
+          '" width="44" y="' +
+          y(v.upper) +
+          '" height="' +
+          530 * (v.upper - v.lower) +
+          '" fill="#7ee6d7" opacity="' +
+          (i === j ? 1 : 0.56) +
+          '"/>' +
+          dot(x, v.leading) +
+          '<text x="' +
+          x +
+          '" y="232">' +
+          fixed(v.start_r0, 1) +
+          " r₀</text>";
+      });
+      el("plot").innerHTML = parts + "</g>";
+      el("xvalue").textContent = fixed(h.start_r0, 1) + " r₀";
+      el("change").textContent =
+        "Increase between " +
+        fixed(h.lower) +
+        " and " +
+        fixed(h.upper) +
+        " (" +
+        fixed(h.lower_GeV * 1000, 1) +
+        " to " +
+        fixed(h.upper_GeV * 1000, 1) +
+        " MeV). Statistical SD ceilings " +
+        fixed(h.lower_sd_ceiling) +
+        " and " +
+        fixed(h.upper_sd_ceiling) +
+        ".";
+      const k = 4 * el("scale").selectedIndex;
+      el("comparison").innerHTML = data.matched
+        .slice(k, k + 4)
+        .map(
+          (v) =>
+            "<tr><td>" +
+            v.model +
+            (+v.flux ? " · q = " + v.flux : "") +
+            "</td><td>" +
+            (+v.flux ? sci(v.B_T) : "—") +
+            "</td><td>" +
+            sci(v.rho_J_m3) +
+            "</td><td>" +
+            sci(v.N_J_m3) +
+            "</td><td>" +
+            (+v.flux ? sci(v.E_field_J / v.E_negative_J) : "—") +
+            "</td></tr>",
+        )
+        .join("");
+    }
+    document
+      .querySelectorAll("input,select")
+      .forEach((e) => (e.oninput = draw));
+    draw();
+  </script>
+</html>
