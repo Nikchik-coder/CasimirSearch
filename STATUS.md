@@ -3,6 +3,14 @@
 Updated 2026-12-22. [Research objective and formulation](README.md) ·
 [Repository map](MAP.md) · [3D study log](research/shapes_3d/STATUS.md)
 
+## Beyond electromagnetism
+
+Three independent branches from 9df27dd. Cluster controls queued for
+fermions/landau-cpu-01, fermions/landau-gpu-01 and limits/force-01.
+Test compact Dirac windings against an independent sum and investigate
+confining-string virtual work. Pure SU(3) flux-tube pilot in development.
+Keep the electromagnetic results and assumptions separate.
+
 ## Light propagation
 
 **light-01 completed from 068be73.** [Measurements](results/electromagnetic/light-01/README.md) · [Interactive comparison](results/electromagnetic/light-01/report.html) · [Manifest](results/electromagnetic/light-01/manifest.json) · [Open checks](results/electromagnetic/light-01/open.json)
