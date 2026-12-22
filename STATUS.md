@@ -10,10 +10,9 @@ passage-chains-01 (56), passage-evolve-01 (438) and passage-check-01
 (94) completed. Exclude exterior residuals from length scoring. GPU
 passage-surface-01 (124), passage-de-01 (851) and passage-field-01 (227)
 completed. All four compactified integrals are positive. CPU
-passage-limit-01 (44) confirms approach to a positive periodic cell
-integral. The wider disks in passage-area-01 (18) peak near 140 nm.
-Prepare passage-peak-01 to refine that interval and check smaller bores.
-The two-card allocation is closed.
+passage-limit-01 (44), passage-area-01 (18) and passage-peak-01 (28)
+finished. The two-card allocation is closed. Audit the signed sums,
+transverse disks and independent comparisons before publication.
 
 ## Whole-device optimization
 
