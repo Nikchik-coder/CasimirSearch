@@ -4,10 +4,11 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 ## Light propagation
 
-**light-01 from 068be73.** CPU light-pulse-01 completed 940
-classical frequency samples. CPU light-rays-01 will test the signed
-QED phase, fixed-length segments and a conditional bound on advances
-with the same clear radius. The prior GPU allocation remains closed.
+**light-01 from 068be73.** CPU light-pulse-01 and light-rays-01
+complete. In 201 archived trajectories, favorable subintervals
+give tiny phase advances. Whole open rays and periodic cells have
+a net delay. Check finite beam widths in light-beam-01 and
+optimize the pitch in light-pitch-01. No GPU launches.
 
 ## Smooth tunnels
 
