@@ -75,11 +75,11 @@ def scores(z, f, length, tails):
     for a, c in pairwise(x):
         if p((c + a) / 2) < 0:
             neg -= p.integrate(a, c)
-            longest = max(longest, c - a)
+            longest = max(longest, min(c, b) - max(a, -b))
     path = p.integrate(-b, b)
     total = path + sum(tails)
     return {
-        "local": f.min(),
+        "local": f[abs(z) <= b + 1e-8].min(),
         "center": p(0).item(),
         "negative": neg,
         "positive": total + neg,

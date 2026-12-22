@@ -4,11 +4,12 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 ## Accessible null stress
 
-**passages-01 from abba4d6.** CPU passage-scan-01 prepared for open
-335 nm chambers, a 34 nm web, annular plates, toroids and channels.
-Screen the axial stress at zero temperature with infinite vacuum leads.
-Check the plate limit before interpreting any ranking. Retain the
-positive part and the exterior on each side.
+**passages-01 from abba4d6.** CPU passage-scan-01 completed 84
+zero-temperature profiles. Tiny far-lead residuals contaminate the raw
+length column. Restrict the length score to the device and preserve
+the signed infinite-lead integral. Start passage-chains-01 and
+passage-evolve-01 for finite scaling and multi-objective DE. Validate
+the promising center signals independently before ranking.
 
 ## Whole-device optimization
 
