@@ -7,10 +7,11 @@ from .hadamard import Boundary, Sources
 from .radial import unit
 
 
-def open_layer(angle, dx, depth, delta, grid):
+def open_layer(angle, dx, depth, delta, grid, *, h=H):
     """Meridian panels for collocation. Ring counts stay fixed within each pair."""
     if not (
-        35 <= angle <= 75
+        0.05 <= h <= 0.35
+        and 35 <= angle <= 75
         and 0.06 <= dx <= 0.2
         and 0.06 <= depth <= 0.2
         and 0 <= delta <= 0.06
@@ -19,15 +20,15 @@ def open_layer(angle, dx, depth, delta, grid):
     c = 0.70
     alpha = np.deg2rad(angle)
     d = np.cbrt(c**3 + 3 * V / (2 * np.pi * (1 + np.cos(alpha))))
-    a, R = c - H, d + H
-    if depth >= c * np.sin(alpha) - H:
+    a, R = c - h, d + h
+    if depth >= c * np.sin(alpha) - h:
         raise ValueError("Exterior sources would cross the axis")
     # Parameter along the undeformed meridian. The short straight segment
     # at the cut is included in the chart even if it gets no midpoint.
     outer = R * (np.pi - alpha)
-    mid = outer + H * np.pi / 2
+    mid = outer + h * np.pi / 2
     end = mid + (d - c)
-    lip = end + H * np.pi / 2
+    lip = end + h * np.pi / 2
     length = lip + a * (np.pi - alpha)
     count = int(np.ceil(length / dx))
     ds = length / count
@@ -44,9 +45,9 @@ def open_layer(angle, dx, depth, delta, grid):
             x = R * normal
         elif s <= lip:
             radius = d - np.clip(s - mid, 0, d - c)
-            t = (s - outer - (d - radius)) / H
+            t = (s - outer - (d - radius)) / h
             normal = radial(alpha - t)
-            x = radius * radial(alpha) + H * normal
+            x = radius * radial(alpha) + h * normal
         else:
             t = alpha + (s - lip) / a
             x = a * radial(t)

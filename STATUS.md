@@ -5,10 +5,10 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Variable clearance and accessible energy
 
-clearance-01 completed on cluster CPUs. At h=0.20 the hollow layer
-prefers an intermediate radius. interior-01 and transition-01 prepared for
-an interval comparison and numerical stationary points. GPU allocation
-approved for the variable-clearance controls, pending calibration.
+clearance-01 and transition-01 complete on CPU. At h=0.20 the
+numerical radial minimum is near 0.49023. interior-01 interval check
+running. gap-01 prepared for 204 deterministic FP64 shape checks
+on two GPUs with paired checkpoints and two resolutions.
 
 ## Strong hollow shell and convexity
 

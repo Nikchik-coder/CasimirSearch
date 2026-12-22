@@ -80,9 +80,12 @@ def interior(
     runtime=CPU,
     spectrum=None,
     envelope=None,
+    boundary=None,
 ):
     xp = runtime.xp
-    xyz, a, src = map(xp.asarray, collocation(s, n, depth))
+    if boundary is None:
+        boundary = collocation(s, n, depth)
+    xyz, a, src = map(xp.asarray, boundary)
     p = xp.asarray(points)
     m = 2 * len(src)
     moments = xp.zeros((len(p), 2, 3, 3))
