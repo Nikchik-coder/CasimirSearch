@@ -84,3 +84,14 @@ class Cells(unittest.TestCase):
             )
             thin = medium(*args, temperature=temp, film=50.0e-9)
             np.testing.assert_allclose(thin[:, 1] + 2 * thin[:, 2], thin[:, 0])
+
+    def test_bcs(self):
+        from casimir_search.em.bcs import Nitride
+
+        for T in (0, 4):
+            m = Nitride(T)
+            g = m.correction([0, 1e-10, 1.0e-4, 0.001, 0.1, 1.0])
+            self.assertTrue(np.all(np.diff(g[1:]) < 0))
+            self.assertTrue(0.012 < g[0] < 0.017)
+            self.assertAlmostEqual(g[0], g[1], 6)
+        np.testing.assert_array_equal(Nitride(20).correction([0, 1]), [0.0, 0.0])

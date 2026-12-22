@@ -58,7 +58,7 @@ def medium(
     weight = w / (8 * np.pi**2 * r**3)
     X = k * r
     if model not in ("PEC", "vacuum"):
-        z = dispersion(k, length, model)[0]
+        z = model(k, length) if callable(model) else dispersion(k, length, model)[0]
         km = np.sqrt(k * k + z)
         inv = np.divide(k * k, k * k + z, out=np.zeros_like(k), where=k > 0)
         top = modes + int(np.ceil(np.max(km) * a)) + 50
