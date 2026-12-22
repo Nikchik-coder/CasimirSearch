@@ -5,12 +5,12 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 ## Accessible null stress
 
 **passages-01 from abba4d6.** CPU passage-scan-01 (84 profiles),
-passage-chains-01 (56) and passage-evolve-01 (438) completed. Exclude
-exterior residuals from length scoring. GPU passage-surface-01 (124)
-and passage-de-01 (851) completed. Local and integrated negative
-stress favor short constrictions on different profiles. Positive
-contributions dominate the axial integral. Prepare passage-check-01
-for the four finalists and quantify the grid discrepancy.
+passage-chains-01 (56), passage-evolve-01 (438) and passage-check-01
+(94) completed. Exclude exterior residuals from length scoring. GPU
+passage-surface-01 (124) and passage-de-01 (851) completed. A finer
+radial mesh confirms the local signal but leaves a significant
+magnitude discrepancy. Prepare passage-field-01 for the tensor,
+off-axis area and compactified integral.
 
 ## Whole-device optimization
 

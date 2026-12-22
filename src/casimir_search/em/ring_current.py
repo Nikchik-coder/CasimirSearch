@@ -1,4 +1,4 @@
-"""Independent m=1 body-of-revolution PMCHWT, infinite exterior.
+"""Independent Fourier body-of-revolution PMCHWT, infinite exterior.
 
 Tangential meridian hats and azimuthal pulses. No waveguide truncation,
 radial meshing, propagation or pressure reconstruction.
@@ -48,19 +48,19 @@ def gauss(n):
 @lru_cache
 def gpu_kernel(xp):
     return xp.ElementwiseKernel(
-        "float64 diff,float64 radius,float64 k,raw float64 theta,raw float64 wt,int32 n",
+        "float64 diff,float64 radius,float64 k,raw float64 theta,raw float64 wt,raw float64 cm,raw float64 sm,int32 n",
         "float64 c1,float64 c2,float64 ss,float64 d1,float64 dd,float64 ds",
         """
         c1=c2=ss=d1=dd=ds=0.;
         if(diff>0.) {
           for(int i0=0;i0<n;i0++) {
-            double b=theta[i0], co=1.-b, sn=b*(2.-b);
+            double b=theta[i0], co=1.-b, sn=sm[i0];
             double rr=diff+radius*b;
             double kr=k*sqrt(rr);
             double g=wt[i0]*exp(-kr)/sqrt(rr);
             double f=-g*(1.+kr)/rr;
-            c1+=g*co; c2+=g*co*co; ss+=g*sn;
-            d1+=f*co; dd+=f*co*b; ds+=f*sn;
+            c1+=g*cm[i0]; c2+=g*cm[i0]*co; ss+=g*sn;
+            d1+=f*cm[i0]; dd+=f*cm[i0]*b; ds+=f*sn;
           }
         }
         """,
@@ -68,26 +68,27 @@ def gpu_kernel(xp):
     )
 
 
-def moments(xp, d, r, k, theta, weight):
+def moments(xp, d, r, k, theta, weight, cm, sm):
     if xp is not np:
-        return gpu_kernel(xp)(d, r, k, theta, weight, len(theta))
+        return gpu_kernel(xp)(d, r, k, theta, weight, cm, sm, len(theta))
     output = np.zeros((6, *d.shape))
-    for b, w in zip(theta, weight, strict=True):
+    for b, w, cc, ss in zip(theta, weight, cm, sm, strict=True):
         co = 1 - b
-        ss = b * (2 - b)
         rr = np.where(d > 0, d + r * b, 1)
         kr = k * np.sqrt(rr)
         g = np.where(d > 0, w * np.exp(-kr) / np.sqrt(rr), 0)
         f = -g * (1 + kr) / rr
         for o, p in zip(
-            output, (g * co, g * co**2, g * ss, f * co, f * co * b, f * ss), strict=True
+            output,
+            (g * cc, g * cc * co, g * ss, f * cc, f * cc * b, f * ss),
+            strict=True,
         ):
             o += p
     return output
 
 
 class Panel:
-    def __init__(self, points, deg, angles, xp):
+    def __init__(self, points, deg, angles, xp, m=1):
         self.xp = xp
         self.n = n = len(points)
         delta = np.roll(points, -1, axis=0) - points
@@ -100,6 +101,9 @@ class Panel:
         y, w0 = gauss(angles)
         self.theta = xp.asarray(2 * np.sin(np.pi * y**2 / 2) ** 2)
         self.w = xp.asarray(y * w0)
+        self.m = m
+        self.cm = xp.asarray(np.cos(np.pi * m * y * y))
+        self.sm = xp.asarray(np.sin(np.pi * m * y * y) * np.sin(np.pi * y * y))
 
         def pair(a, b, u, v, wt):
             l = points[a] + u[:, None] * delta[a]
@@ -138,7 +142,7 @@ class Panel:
         J = np.roll(I, 1, axis=1)
         self.T = xp.asarray(I + (J - I) * np.tile(x, n)[:, None])
         self.F = xp.asarray(I)
-        self.div = xp.asarray(np.column_stack([(J - I) / h[ix, None], I]))
+        self.div = xp.asarray(np.column_stack([(J - I) / h[ix, None], m * I]))
 
     def kernels(self, k, same):
         xp = self.xp
@@ -157,7 +161,9 @@ class Panel:
             z = y[:, None] - y
             w = self.flat[-1][:, None] * self.flat[-1]
         d = (r - s) ** 2 + z**2
-        c1, c2, ss, d1, dd, ds = moments(xp, d, 2 * r * s, k, self.theta, self.w)
+        c1, c2, ss, d1, dd, ds = moments(
+            xp, d, 2 * r * s, k, self.theta, self.w, self.cm, self.sm
+        )
         # A = k² vector single layer + dielectric-scaled divergence.
         # C = testing curl(single layer); its other off-diagonal block is -C_tp.T.
         return (
@@ -180,7 +186,7 @@ class Panel:
         # components use the analytically swapped kernels as well.
         r, s, _, _, g, j, z, w = self.pair
         _, _, ss, d1, dd, _ = moments(
-            xp, (r - s) ** 2 + z * z, 2 * r * s, k, self.theta, self.w
+            xp, (r - s) ** 2 + z * z, 2 * r * s, k, self.theta, self.w, self.cm, self.sm
         )
         for i, (M, v) in enumerate(zip(D, self_values, strict=True)):
             dual = {
