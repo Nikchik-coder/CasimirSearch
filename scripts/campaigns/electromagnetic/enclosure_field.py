@@ -9,11 +9,13 @@ import numpy as np
 import pec_trial
 from topology_field import Sampling
 
+from casimir_search.em.counts import build
 from casimir_search.em.enclosure import audit, channel, reverse_diagonals
 from casimir_search.em.maps import Cube
 from casimir_search.em.pair import integrate_many
 from casimir_search.em.panels import PanelRule
 from casimir_search.em.ranking import scores
+from casimir_search.em.walls import surfaces
 
 
 def mesh(case, rule, mask):
@@ -23,8 +25,12 @@ def mesh(case, rule, mask):
         axes = ()
         if case.family == "channel":
             bodies = list(channel(case, cells, rule.mode == "adaptive"))
+        elif case.family == "walls":
+            bodies = list(surfaces(case, cells, rule.mode == "adaptive"))
         else:
-            raise ValueError(case.family)
+            bodies, axes = build(case, cells)
+            if rule.flip:
+                raise ValueError("Alternate diagonals require rectangular patches")
         if rule.flip:
             bodies = reverse_diagonals(bodies)
         loads = [0, 0]

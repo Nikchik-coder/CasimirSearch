@@ -5,7 +5,12 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Phase 6
 
-`mechanism-01` starts with all 63 subsets of the Phase 5 six-body
+`mechanism-01` is running on two GPUs. The first mesh gives a
+pair term of −0.16765 and a positive sum for orders three through
+six. Wait for mesh comparisons. Next run the closed control,
+`scaling-01` and `box-01` at four target sizes.
+
+The study starts with all 63 subsets of the Phase 5 six-body
 winner at three discretizations. The seven-gap comparison uses
 fixed area 18, a 0.30 target and 0.35 clearance. Follow with surface
 counts, two searches and an independent Maxwell check. Keep the

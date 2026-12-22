@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-from casimir_search.em.enclosure import Case, audit, channel
+from casimir_search.em.enclosure import Case, area, audit, channel
 from casimir_search.em.layouts import Layout, boundaries
 from casimir_search.em.manybody import irreducible, orders
 
@@ -47,3 +47,45 @@ class MechanismTests(unittest.TestCase):
             self.assertAlmostEqual(info["gap"], gap)
         with self.assertRaises(ValueError):
             audit(Case("channel", 6), list(channel(reference(0.01), 38, True)))
+
+    def test_scaling(self):
+        from enclosure_field import mesh, rule
+        from scaling import designs
+
+        from casimir_search.em.basis import _edge_pairs
+        from casimir_search.em.counts import REGULAR
+
+        cases = dict(designs())
+        self.assertEqual(len(cases), 78)
+        for case in cases.values():
+            with self.subTest(case=case):
+                for cells in (30, 42):
+                    bodies, info = mesh(case, rule(cells), (1 << case.count) - 1)
+                    self.assertAlmostEqual(info["area"], 18.0)
+                    if case.family in REGULAR.values():
+                        self.assertGreater(
+                            len(_edge_pairs(bodies[0].triangles)),
+                            len(bodies[0].triangles),
+                        )
+
+    def test_evolution(self):
+        from enclosure_field import mesh, rule
+        from optimize_box import GENERATIONS, SIDES, Population
+
+        for index, side in enumerate(SIDES):
+            p = Population("A", index)
+            scores = {}
+            for gen in range(GENERATIONS):
+                batch = p.batch(gen)
+                for k, case in batch.items():
+                    scores[k] = {"mean": float(np.mean(case.params))}
+                    _, info = mesh(case, rule(24, 5, 16), 63)
+                    self.assertAlmostEqual(info["area"], 18.0)
+                    self.assertGreaterEqual(info["clearance"], 0.35 - 1e-10)
+                p.rank(scores)
+            self.assertEqual(len(p.ranked), 98)
+            ref = Case("walls", 6, tuple(p.genes[f"A{index}-0-00"]), side)
+            bodies, info = mesh(ref, rule(46), 63)
+            self.assertAlmostEqual(info["gap"], 0.1)
+            if not index:
+                self.assertAlmostEqual(area(bodies[0]), 6.28)
