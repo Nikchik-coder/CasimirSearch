@@ -14,7 +14,7 @@ from casimir_search.em.ring_tensor import term
 def job(t):
     root, hole, q = t
     rz = np.column_stack([np.linspace(0, hole / 2 - 1, 17), np.zeros(17)])
-    h, n, a, d, M = [(22, 16, 30, 2, 7), (14, 22, 44, 2, 10)][q]
+    h, n, a, d, M = [(22, 16, 30, 2, 7), (14, 22, 44, 2, 10), (10, 22, 44, 2, 12)][q]
     pts = contour("sphere", hole, h)
     fields = np.array([term(pts, rz, m, n, 14, a, d, 36) for m in range(M + 1)])
     arr = np.column_stack([rz, fields.sum(0), fields[-1]])
