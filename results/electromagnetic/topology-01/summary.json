@@ -1,0 +1,130 @@
+{
+  "rules": {
+    "screen": {
+      "cells": 32,
+      "grid": 6,
+      "order": 16,
+      "mode": "graded",
+      "flip": false,
+      "flux": false,
+      "cutoff": 32.0
+    },
+    "adaptive": {
+      "cells": 40,
+      "grid": 8,
+      "order": 24,
+      "mode": "adaptive",
+      "flip": false,
+      "flux": false,
+      "cutoff": 32.0
+    },
+    "fine": {
+      "cells": 46,
+      "grid": 10,
+      "order": 32,
+      "mode": "graded",
+      "flip": false,
+      "flux": false,
+      "cutoff": 32.0
+    },
+    "alternate": {
+      "cells": 44,
+      "grid": 10,
+      "order": 32,
+      "mode": "uniform",
+      "flip": true,
+      "flux": false,
+      "cutoff": 32.0
+    },
+    "flux": {
+      "cells": 28,
+      "grid": 10,
+      "order": 32,
+      "mode": "graded",
+      "flip": true,
+      "flux": true,
+      "cutoff": 32.0
+    },
+    "target": {
+      "cells": 50,
+      "grid": 20,
+      "order": 48,
+      "mode": "graded",
+      "flip": false,
+      "flux": false,
+      "cutoff": 48.0
+    }
+  },
+  "controls": 25,
+  "attempts": [
+    {
+      "revision": "302e397daa3e505c6a110521a9d997344689f087",
+      "wall_seconds": 494.77,
+      "exit": 1,
+      "peak_MiB": [
+        11043,
+        11121
+      ]
+    },
+    {
+      "revision": "302e397daa3e505c6a110521a9d997344689f087",
+      "wall_seconds": 7.45,
+      "exit": 1,
+      "peak_MiB": [
+        1815,
+        865
+      ]
+    },
+    {
+      "revision": "302e397daa3e505c6a110521a9d997344689f087",
+      "wall_seconds": 7.11,
+      "exit": 1,
+      "peak_MiB": [
+        1945,
+        1945
+      ]
+    },
+    {
+      "revision": "fc56d9db8d1142fae30ae3dd0a972ba8ef4d5e16",
+      "wall_seconds": 241.63,
+      "exit": 0,
+      "peak_MiB": [
+        13579,
+        14209
+      ]
+    }
+  ],
+  "calibration": {
+    "rwg": [
+      1.1379786002407855e-15,
+      1.1379786002407855e-15
+    ],
+    "flux": [
+      1.0130785099704553e-15,
+      1.0130785099704553e-15
+    ]
+  },
+  "devices": [
+    {
+      "solves": 325,
+      "seconds": 695.2817200208083
+    },
+    {
+      "solves": 316,
+      "seconds": 613.4848348568194
+    }
+  ],
+  "evaluations": 641,
+  "gpu_hours": 0.41719999999999996,
+  "evaluation_gpu_hours": 0.36354626524378547,
+  "requests": {
+    "screen": 537,
+    "fine": 35,
+    "fine_0": 7,
+    "fine_1": 7,
+    "alternate": 5,
+    "flux": 5,
+    "target": 5,
+    "adaptive": 48
+  }
+}
