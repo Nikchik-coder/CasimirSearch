@@ -63,3 +63,29 @@ class RadialTests(unittest.TestCase):
         np.testing.assert_allclose(
             np.sum([e + m for _, _, e, m in spec], axis=0), f.density
         )
+
+    def test_move_ports_and_seams(self):
+        for s in (
+            Shell(
+                0.15,
+                port=0.2,
+                local=True,
+                refit=True,
+                modes=("zones", 0.03, 0.01, 0.02),
+            ),
+            Shell(
+                0.15,
+                gap=0.02,
+                refit=True,
+                modes=("spline", *np.linspace(-0.9, 0.9, 125)),
+            ),
+        ):
+            bodies, info = build(s, 8)
+            self.assertAlmostEqual(
+                info["gap"] + info["diameter"], s.gap + s.port, places=8
+            )
+            if s.gap:
+                x, y = [bodies[i].triangles.reshape(-1, 3) for i in (0, 2)]
+                self.assertAlmostEqual(
+                    np.linalg.norm(x[:, None] - y[None], axis=-1).min(), 0.02, places=8
+                )

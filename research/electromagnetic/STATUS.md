@@ -4,11 +4,11 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 ## Clearance-matched shells
 
-Runs `controls-01`, `shells-01`, `sources-01` and `cuts-01` identified a closed
-uniform offset at −0.47075. The electric dipole control failed. Run
-`verify-01` tested a local port mesh and two current spaces. With identical
-curved walls the 0.05 port costs 0.00018 in the n=18 mesh. Proceed to
-`check-01` for one-sided sensitivities, superellipsoids and spectral checks.
+Runs `controls-01` through `verify-01` establish the offset benchmark. The
+electric-only dipole control failed. Local port remeshing removes most of
+the apparent penalty from small bores. Run `check-01` found a positive
+one-sided cost for all 98 bumps at n=10. Next run `free-01` searches
+closed, ported and segmented niches separately with seeds 72001–72007.
 
 ## Phase 6
 
