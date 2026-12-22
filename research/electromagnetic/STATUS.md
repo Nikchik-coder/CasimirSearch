@@ -4,13 +4,12 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 ## Smooth tunnels
 
-**tunnels-01 from 1fa99e3.** GPU tunnel-search-01, tunnel-refine-01,
-tunnel-twist-01 complete, allocation closed. CPU tunnel-grid-01,
-tunnel-pair-01, tunnel-modes-01 and tunnel-weak-01 complete. The coarse
-sharp-lip minimum reversed sign on refinement. Two periodic methods
-give C ≈ 1.001343 per weak ripple for a floor of 10 nJ/m². A single
-open period loses the negative stretch. Next run tunnel-limit-01
-and tunnel-coated-01 to test the gradient law and termination response.
+**tunnels-01 from 1fa99e3.** GPU tunnel-search-01, tunnel-refine-01
+and tunnel-twist-01 complete, both cards idle, allocation closed.
+CPU tunnel-grid-01, tunnel-pair-01, tunnel-modes-01, tunnel-weak-01
+and tunnel-limit-01 complete. The weak-ripple response approaches
+0.028456 times the dimensional curvature term. CPU tunnel-coated-01
+running. Audit clipped paths and compare sampling bounds next.
 
 ## Accessible null stress
 
