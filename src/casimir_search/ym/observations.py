@@ -90,3 +90,20 @@ def validate(backend):
         np.testing.assert_allclose(a, b, rtol=2e-10, atol=2e-10)
         diffs.append(float(np.max(abs(a - b))))
     return {"cpu_s": times[0], "first_probe_s": times[1], "errors": diffs}
+
+
+SMEAR = (0, 2, 10)
+
+
+def source_audit(sim, step=0.05, bins=5):
+    """Reuse identical gauge fields at three stout depths. Retain correlations."""
+    xp = sim.xp
+    stacks = xp.concatenate([sources(sim, RECTANGLES, n) for n in SMEAR])
+    u = sim.links
+    result = []
+    for _ in FLOW:
+        u = sim.smooth(u, round(0.2 / step), step)
+        _, h = sim.observe(u)
+        a = xp.stack([fold(sim, h, w, bins) for w in stacks])
+        result.append(a.reshape(len(SMEAR), len(RECTANGLES), bins + 1, 6))
+    return xp.stack(result, axis=1)

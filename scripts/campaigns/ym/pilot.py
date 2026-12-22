@@ -8,13 +8,24 @@ from pathlib import Path
 import numpy as np
 
 from casimir_search.ym.lattice import Backend, Lattice
-from casimir_search.ym.observations import diagnostics, flux, planes, validate
+from casimir_search.ym.observations import (
+    diagnostics,
+    flux,
+    planes,
+    source_audit,
+    validate,
+)
 
 
 def schedules(mode):
     # name, L, beta, seed, warmup, n, stride, block, walls, multiplier
     if mode == "cpu":
         return [("cold", 6, 5.8, 6110, 48, 64, 1, 8, (), None)]
+    if mode == "audit":
+        return [
+            ("operator", 12, 5.8, 6140, 240, 2048, 4, 16, (), None),
+            ("operator_fine", 16, 6.0, 6141, 240, 1280, 4, 16, (), None),
+        ]
     if mode == "probe":
         return [
             ("trial", 10, 5.8, 6111, 72, 48, 3, 4, (), None),
@@ -90,7 +101,13 @@ def chain(device, folder, mode, config):
         sim.sweep(stride)
         obs.append(device.host(diagnostics(sim)))
         if mode != "cpu":
-            val = planes(sim) if walls or mode == "walls" else flux(sim)
+            val = (
+                source_audit(sim)
+                if mode == "audit"
+                else planes(sim)
+                if walls or mode == "walls"
+                else flux(sim)
+            )
             total = val if i % block == 0 else total + val
         if (i + 1) % block == 0:
             if mode != "cpu":
@@ -119,7 +136,7 @@ def chain(device, folder, mode, config):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("cpu", "probe", "flux", "walls"))
+    parser.add_argument("mode", choices=("cpu", "probe", "flux", "walls", "audit"))
     parser.add_argument("folder", type=Path)
     args = parser.parse_args()
     args.folder.mkdir(exist_ok=True, parents=True)

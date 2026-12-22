@@ -112,3 +112,15 @@ class Orientation(unittest.TestCase):
                 ).ravel()
         np.testing.assert_allclose(f[-1], fold(sim, h, w, 5)[0], atol=1e-14)
         np.testing.assert_allclose(f[:, 0], w.mean(), atol=1e-14)
+
+    def test_square_rotation(self):
+        from casimir_search.ym.observations import fold, sources
+
+        sim = Lattice(Backend(), 4, 5.8, 6116)
+        sim.sweep(2)
+        _, h = sim.observe(sim.links)
+        w = sources(sim, ((2, 2), (4, 2), (2, 4)), 0)
+        a, b, c = [fold(sim, h, v, 3) for v in w]
+        np.testing.assert_allclose(a[[0, 1, -1], 1], a[[0, 1, -1], 2], atol=2e-14)
+        np.testing.assert_allclose(b[0, 1], c[0, 2], atol=2e-14)
+        np.testing.assert_allclose(b[0, 2], c[0, 1], atol=2e-14)
