@@ -19,7 +19,9 @@ def sources(sim, rectangles=RECTANGLES, stout=5):
 def fold(sim, h, w, bins):
     a = sim.xp.empty((sim.V, bins, 6))
     sim.backend.launch("profile", bins * sim.V, h, w, sim.nb, bins, a)
-    return a.mean(axis=0)
+    cross = sim.xp.empty((12 * sim.L**2, 6))
+    sim.backend.launch("section", len(cross), sim.L, h, w, cross)
+    return sim.xp.concatenate([a.mean(axis=0), cross.mean(axis=0, keepdims=True)])
 
 
 def flux(sim, rectangles=RECTANGLES, step=0.05, bins=9, stout=5):

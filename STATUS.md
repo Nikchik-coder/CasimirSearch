@@ -12,8 +12,11 @@ passed. 13,464 FP64 cases on one H100. No inference about unbounded
 space from the compact spectrum.
 fermions/flat-01 and ym/cpu-01 completed on 7e3707a. ym/probe-01
 stopped before compiling the CUDA module because of a non-ASCII
-comment under the cluster locale. Keep this failure. Queue
-ym/probe-02 with portable source encoding.
+comment under the cluster locale. Keep this failure. ym/probe-02 passed with the revised source on fdda808. Maximum
+CPU to GPU error 3.56e-15, 48 measurements per pilot chain.
+Proceed to ym/flux-01 with midpoint planes and ym/walls-01 with
+independent self and vacuum references. Measure N before attributing
+any string correction to a local field.
 
 ## Light propagation
 

@@ -91,3 +91,24 @@ class YangMills(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Orientation(unittest.TestCase):
+    def test_section(self):
+        from casimir_search.ym.observations import fold
+
+        sim = Lattice(Backend(), 4, 5.8, 6110)
+        rng = np.random.default_rng(42)
+        w = rng.normal(size=(4, sim.V, 3))
+        h = rng.normal(size=(sim.V, 10))
+        f = fold(sim, h, w, 5)
+        for t in range(4):
+            for j in range(3):
+                z = (t + 1 + j) % 4
+                axes = tuple(i for i in range(4) if i not in (t, z))
+                w[t, :, j] = np.broadcast_to(
+                    w[t, :, j].reshape((4,) * 4).mean(axis=axes, keepdims=True),
+                    (4,) * 4,
+                ).ravel()
+        np.testing.assert_allclose(f[-1], fold(sim, h, w, 5)[0], atol=1e-14)
+        np.testing.assert_allclose(f[:, 0], w.mean(), atol=1e-14)

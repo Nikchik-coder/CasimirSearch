@@ -24,15 +24,15 @@ def schedules(mode):
         return [
             (name, L, beta, seed, 240, n, 4, 16, (), None)
             for name, L, beta, seed, n in [
-                ("coarse", 12, 5.8, 6113, 1024),
-                ("hot", 12, 5.8, 6114, 1024),
-                ("wide", 16, 5.8, 6115, 768),
-                ("fine", 16, 6.0, 6116, 1024),
+                ("coarse", 12, 5.8, 6113, 1536),
+                ("hot", 12, 5.8, 6114, 1536),
+                ("wide", 16, 5.8, 6115, 1024),
+                ("fine", 16, 6.0, 6116, 1536),
             ]
         ]
     if mode == "walls":
         return [
-            ("w" + str(i), 12, 5.8, 6120 + i, 184, 640, 4, 16, walls, strength)
+            ("w" + str(i), 12, 5.8, 6120 + i, 240, 1280, 4, 16, walls, strength)
             for i, (walls, strength) in enumerate(
                 [
                     ((), None),

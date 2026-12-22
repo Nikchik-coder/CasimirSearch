@@ -213,3 +213,23 @@ K profile(int n,const double* h,const double* w,const int* nb,int count,double* 
         for(int i=0;i<6;i++)out[k*6+i]=v[i]/48.;
     }
 }
+// Mid-plane integral by translational invariance. Average W and H separately
+// over transverse coordinates, then multiply within each (time,z) slice.
+K section(int n,int L,const double* h,const double* w,double* out){
+    EACH(n){
+        int area=L*L,V=area*area,t=k/area/3,j=k/area%3,z=(t+1+j)%4;
+        int stride[4]={L*area,area,L,1};
+        int m=0;while(m==t||m==z)m++;
+        int b=6-m-t-z;
+        int base=(k%L)*stride[t]+(k/L%L)*stride[z];
+        double a=0,tt=0,zz=0,rr=0;
+        for(int p=0;p<area;p++){
+            int y=base+(p/L)*stride[m]+(p%L)*stride[b];
+            a+=w[(t*V+y)*3+j];tt+=h[10*y+t];zz+=h[10*y+z];rr+=h[10*y+m]+h[10*y+b];
+        }
+        a/=area;tt/=area;zz/=area;rr/=(2*area);
+        out[k*6]=a;out[k*6+1]=a*tt;out[k*6+2]=a*zz;
+        out[k*6+3]=out[k*6+4]=a*rr;
+        out[k*6+5]=tt;
+    }
+}
