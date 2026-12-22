@@ -4,13 +4,13 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 ## Cellular structures
 
-cellular-02 completed all 62 corrected cases. cellular-01 retained 36
-coarse records and three factorization failures at the first disordered
-pair. cell-cpu-01 completed all 60 controls. Both GPUs idle. voids-01,
-void-check-01, laminates-01 and nitride-01 completed. The 300 K normal
-metal stacks have positive means. Independent four-wave matching
-confirms negative means in central spherical masks for some diameters.
-Run assemblies-01 for material use, signs and scaling before archiving.
+All eight run folders are closed. cellular-02 completed 62 corrected
+cases. cellular-01 retained 36 cases and three factorization failures
+at the first disordered pair. cell-cpu-01 completed 60 controls. Both
+GPUs idle. voids-01, void-check-01, laminates-01 and nitride-01
+completed. Four-wave matching confirms negative central means for
+some 300 K spheres. assemblies-01 projected 1,575 designs at 1 cm.
+Audit the signed masks, finite channels and geometry comparisons.
 
 ## Variable clearance and accessible energy
 
