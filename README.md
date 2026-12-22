@@ -55,6 +55,29 @@ faster-than-light travel.
 
 ## Electromagnetic simulation
 
+[Phase 4 report](results/electromagnetic/evolve-01/README.md) ·
+[Interactive field explorer](results/electromagnetic/evolve-01/report.html) ·
+[Rankings](results/electromagnetic/evolve-01/leaderboards.csv) ·
+[Spline coefficients](results/electromagnetic/evolve-01/coefficients.json) ·
+[Trial 14020 STL](results/electromagnetic/evolve-01/stl/trial-14020.stl)
+
+**Both evolutionary runs favored a single shallow depression facing
+a flat sheet.** At fixed area, clearance, minimum gap and target volume,
+trial 14020 reached a mean of **−0.01182124342** with a central depth
+of 0.03399 minimum gaps. The two H100s screened 16,096 proposals plus
+ten controls. The 60 refined designs include every leading proposal
+and representatives of all five contact families.
+
+The mean was **1.788% more negative than flat plates** on the primary
+20³ calculation. That advantage survived seven paired checks. The extra
+**0.01943% over Phase 3 remains unresolved**. It changed sign on one
+independent mesh and was smaller than the paired numerical spread.
+Flat plates still led the mean null-stress ranking. Download the
+interactive report and open it locally to inspect the shapes, fields,
+history and numerical sensitivity.
+
+### Phase 3 fixed designs
+
 [Independent sheet results](results/electromagnetic/deform-01/README.md) ·
 [Explore the 45 geometries](results/electromagnetic/deform-01/report.html) ·
 [Interactive mesh and sign report](results/electromagnetic/quadrature-01/report.html) ·
@@ -79,8 +102,9 @@ The [two-sheet solver](src/casimir_search/em/pair.py) accepts independent
 6.6 × 10⁻¹⁵. The [fixed sweep](results/electromagnetic/deform-01/leaders.csv)
 tested 37 designs. [Eight additional depths](results/electromagnetic/deform-01/extended.csv)
 tested whether a fast screen preserves close rankings. The best neighboring
-depths are too close to declare a unique optimum. The isolated curved
-sheet needs an independent open-boundary calculation.
+depths are too close to declare a unique optimum. Phase 4 compared two
+current discretizations. They share the Green function and panel
+quadrature, so a separate open-boundary implementation would be valuable.
 
 In the first [equal-area comparison](results/electromagnetic/quadrature-01/README.md#first-comparison-at-equal-sheet-area),
 flat plates gave a negative mean 6.67 times as large in magnitude as one

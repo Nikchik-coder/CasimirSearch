@@ -1,6 +1,42 @@
 # Electromagnetic solver status
 
-Updated 2026-12-21. [Project status](../../STATUS.md) · [Campaign](../../scripts/campaigns/electromagnetic/README.md) · [Equations](METHOD.md) · [Map viewer](../../results/electromagnetic/compare.html)
+Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../scripts/campaigns/electromagnetic/README.md) · [Equations](METHOD.md) · [Map viewer](../../results/electromagnetic/compare.html)
+
+## Phase 4 evolution
+
+[Results and next experiments](../../results/electromagnetic/evolve-01/README.md) ·
+[Interactive maps and search history](../../results/electromagnetic/evolve-01/report.html) ·
+[Ranking tables](../../results/electromagnetic/evolve-01/leaderboards.csv) ·
+[Method](METHOD.md#evolution-of-two-sheets)
+
+Run `evolve-01` completed all five stages. Both scrambles settled near
+a depression of depth 0.034 in the lower sheet with the upper sheet
+flat. The projected widths of the two sheets adjust independently as
+their smooth areas remain fixed. All five stage E finalists remain
+numerically close. Keep the extra cross-check and Phase 3 controls.
+
+- The 32-case gate passed. Across the 60 refined geometries, the
+  4,096-face top five had zero overlap with the fine top five.
+  The 9,216-face and 12,544-face lists agreed on all five. Avoid
+  selecting a single coarse winner within this narrow basin.
+- The final 48-node mean for trial 14020 was −0.01182124342.
+  The [paired differences](../../results/electromagnetic/evolve-01/comparisons.csv)
+  support an advantage over flat plates, but the improvement over
+  Phase 3 remains unresolved. Flat plates led the null-stress score.
+- [Isolation tests](../../results/electromagnetic/evolve-01/contributions.csv)
+  show 97.9–99.6% cancellation of the change in the lower sheet between
+  the two depths. A different linear current space and assembly method
+  shifted the small residual. Both methods share the Green function and
+  panel integration. Prioritize a separate open-boundary solver and
+  re-ranking close proposals before expanding to additional bodies.
+- The first perturbation write failed when it matched five results
+  to eight rows. Commit `15bfa73` corrected the
+  alignment and resumed from cached evidence. The archived results
+  include both perturbation signs and timing for all attempts.
+- Exact CPU replay differed across machines at trial 18. The archived
+  [coefficient array](../../results/electromagnetic/evolve-01/screened.npz)
+  preserves every input and allows direct validation against the original
+  cache keys.
 
 ## Phase 3 independent sheets
 

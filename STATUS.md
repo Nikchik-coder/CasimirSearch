@@ -7,26 +7,31 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 | Objective | Status | Next test |
 | --- | --- | --- |
-| Negative vacuum energy density | Seven shallow depressions beat the flat pair on both energy metrics in the PEC model. | Independently compute the isolated open-boundary term. |
-| Null energy condition violation | Flat plates had the most negative mean null stress across 45 fixed designs. | Compare other directions and geometries separately from complete-ray integrals. |
-| Spatial scalability | The best depression and flat pair both had negative density at all 8,000 sampled midpoints. | Vary the target size while controlling clearance. |
+| Negative vacuum energy density | A 0.034-deep depression leads numerically. Its 1.788% gain over flat survives the checks. The extra 0.01943% over Phase 3 is unresolved. | Cross-check the open-rim field with a separate solver. |
+| Null energy condition violation | Flat plates led all 16,106 screens on the least mean null stress. | Run a dedicated null-stress search separately from complete-ray integrals. |
+| Spatial scalability | The eight designs in verification had negative density at all 8,000 sampled midpoints. | Vary target size while controlling clearance. |
 
 ## Phase 4
 
-Run `evolve-01` passed the 32-case withheld test. All three top-five sets
-matched at 4,096 and 12,544 faces. The worst top-five mean error scaled by
-the fine winner was 0.198%. The two-device search started from `2c47b1a`
-with two scrambles, ten DE populations and four CMA-ES starts. All 16,096
-proposals, ten controls and 60 two-mesh comparisons completed. Trial 14012
-led at 12,544 faces and 10³ points. Recheck five finalists and three
-controls at 20³ with the [second edge basis](src/casimir_search/bdm.py)
-before assessing the small difference from the Phase 3 depression.
-Verification began from `1c8ab35`. Both 20³ baselines reproduced the
-Phase 3 means. Trial 14020 leads the 48-node check by a narrow margin.
-The independent current basis reversed the comparison against Phase 3
-on its coarser mesh. The paired margin is unresolved. A writer error
-stopped verification when five perturbations were matched to eight rows.
-Recover the five cached solves and complete the other perturbation sign.
+**Run `evolve-01` completed.** [Research report](results/electromagnetic/evolve-01/README.md) ·
+[Interactive dashboard](results/electromagnetic/evolve-01/report.html) ·
+[Leaderboards](results/electromagnetic/evolve-01/leaderboards.csv) ·
+[Paired comparisons](results/electromagnetic/evolve-01/comparisons.csv) ·
+[Geometry archive](results/electromagnetic/evolve-01/coefficients.json).
+
+The two H100s completed 16,380 distinct solves including the 32-case gate,
+10 controls, 16,096 proposals, two meshes for 60 geometries, the five
+finalists and three paired controls, plus ten local perturbations.
+A checkpoint alignment fix recovered the final stage. No jobs remain active.
+
+Both scrambles found a shallow depression facing a flat sheet. Trial
+14020 gave −0.01182124342 at 20³ points and 48 frequency nodes. The
+[second current basis](src/casimir_search/bdm.py) confirmed the advantage
+over flat plates and changed the sign of the smaller Phase 3 comparison
+on its coarse mesh. Keep all near-ties. The 4,096-face ranking passed on
+the holdout but changed within the leading group. Re-rank a broader sample
+at 9,216 faces or higher and check the isolated-sheet contribution before
+expanding to more bodies and topology changes.
 
 ## Phase 3
 
