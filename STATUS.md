@@ -5,11 +5,12 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Strong hollow shell and convexity
 
-Planned cluster CPU runs `pressure-01` (Arb radial pressure integrals,
-88 modes, frequency variable up to 96) and `strong-01` (direct volume
-quadrature). Verify the larger target at inner radius 0.75. Then
-compare convex solids with nonconvex volumes and audit both shell
-limits. The previous GPU jobs are complete.
+CPU `pressure-01` certified a 20.57991% improvement for removal and
+19.53359% for halving the inner radius. CPU `strong-01` agreed at 40
+modes but overflowed at 60. Keep the failed FP64 rows. Next run
+`strong-02` with ratios, and `green-01` for the two shell limits,
+planar stress and the cubic coefficient. Plan two-device deterministic
+FP64 shape checks with durable pair checkpoints and a 30-minute cap.
 
 ## Uniform-offset principle
 

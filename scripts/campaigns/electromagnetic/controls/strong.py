@@ -6,7 +6,9 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from annulus import H, V, density_coeff, increment, rule, waves
+from annulus import H, V, rule, waves
+
+from casimir_search.em.radial_stress import response
 
 
 def dipole(q, n=160):
@@ -33,11 +35,15 @@ def case(job):
         raise ValueError("budget")
     r, w = rule(n, c, d)
     w = w * 4 * np.pi * r * r / V
-    outer = w @ [density_coeff(t / R, m, k, cut) / R**4 for t in r]
+
+    def field(a):
+        return response(a, R, r, m, k, cut)[:, 0] @ w
+
+    outer = field(a0)[0]
     C3 = w @ [dipole(R / t) / t**7 for t in r]
 
     def delta(a):
-        return increment(a, R, r, m, k, cut) @ w if a else np.zeros(2)
+        return field(a)[1:3] if a else np.zeros(2)
 
     ref = delta(a0)
     out = []
@@ -47,8 +53,12 @@ def case(job):
         else [a0, a0 / 2, 0]
     ):
         v = delta(a)
-        h = 1e-5
-        slope = ((delta(a + h) - delta(a - h)) / (2 * h)).sum() if a else 0
+        data = field(a) if a else np.zeros(6)
+        slope = data[-1]
+        if a:
+            np.testing.assert_allclose(
+                data[:3].sum(), data[3:5].sum(), atol=2e-12, rtol=0
+            )
         out.append(
             [
                 *job,
