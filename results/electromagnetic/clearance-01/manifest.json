@@ -1,4 +1,28 @@
 {
+  "physical-01": {
+    "revision": "a5e30179605b997ec6a7a9d196192612c370e976",
+    "command": ".venv/bin/python -u scripts/campaigns/electromagnetic/controls/physical.py runs/electromagnetic/physical-01",
+    "start": "Tue Dec 22 10:02:33 UTC 2026",
+    "end": "Tue Dec 22 10:02:35 UTC 2026",
+    "python": "Python 3.12.14",
+    "versions": [
+      "2.5.5",
+      "1.18.1"
+    ],
+    "exit": 0
+  },
+  "threshold-01": {
+    "revision": "a5e30179605b997ec6a7a9d196192612c370e976",
+    "command": ".venv/bin/python -u scripts/campaigns/electromagnetic/controls/threshold.py runs/electromagnetic/threshold-01",
+    "start": "Tue Dec 22 10:02:33 UTC 2026",
+    "end": "Tue Dec 22 10:02:35 UTC 2026",
+    "python": "Python 3.12.14",
+    "versions": [
+      "2.5.5",
+      "1.18.1"
+    ],
+    "exit": 0
+  },
   "clearance-01": {
     "revision": "6f1e3084580bcd515ac561554af8f7ada37c47c2",
     "command": ".venv/bin/python -u scripts/campaigns/electromagnetic/controls/clearance.py runs/electromagnetic/clearance-01",
