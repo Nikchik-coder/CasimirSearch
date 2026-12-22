@@ -1,0 +1,107 @@
+{
+  "rules": {
+    "screen": {
+      "cells": 32,
+      "grid": 6,
+      "order": 16,
+      "mode": "graded",
+      "flip": false,
+      "flux": false,
+      "cutoff": 32.0
+    },
+    "adaptive": {
+      "cells": 40,
+      "grid": 8,
+      "order": 24,
+      "mode": "adaptive",
+      "flip": false,
+      "flux": false,
+      "cutoff": 32.0
+    },
+    "fine": {
+      "cells": 46,
+      "grid": 10,
+      "order": 32,
+      "mode": "graded",
+      "flip": false,
+      "flux": false,
+      "cutoff": 32.0
+    },
+    "alternate": {
+      "cells": 44,
+      "grid": 10,
+      "order": 32,
+      "mode": "uniform",
+      "flip": true,
+      "flux": false,
+      "cutoff": 32.0
+    },
+    "flux": {
+      "cells": 28,
+      "grid": 10,
+      "order": 32,
+      "mode": "graded",
+      "flip": true,
+      "flux": true,
+      "cutoff": 32.0
+    },
+    "target": {
+      "cells": 50,
+      "grid": 20,
+      "order": 48,
+      "mode": "graded",
+      "flip": false,
+      "flux": false,
+      "cutoff": 48.0
+    }
+  },
+  "controls": 51,
+  "attempts": [
+    {
+      "revision": "88176fa1305e7a15b4c90c35d1fae80bc42fef9c",
+      "wall_seconds": 478.21,
+      "exit": 0,
+      "peak_MiB": [
+        13645,
+        13579
+      ]
+    }
+  ],
+  "calibration": {
+    "rwg": [
+      1.1379786002407855e-15,
+      1.1379786002407855e-15
+    ],
+    "flux": [
+      1.0130785099704553e-15,
+      1.0130785099704553e-15
+    ]
+  },
+  "devices": [
+    {
+      "solves": 79,
+      "seconds": 462.85775622399524
+    },
+    {
+      "solves": 74,
+      "seconds": 452.9427130012773
+    }
+  ],
+  "evaluations": 153,
+  "gpu_hours": 0.2656722222222222,
+  "evaluation_gpu_hours": 0.2543890192292424,
+  "requests": {
+    "screen": 51,
+    "fine": 51,
+    "adaptive": 6,
+    "alternate": 6,
+    "flux": 6,
+    "fine_0": 6,
+    "fine_1": 6,
+    "fine_2": 5,
+    "fine_3": 5,
+    "target": 6,
+    "fine_4": 3,
+    "fine_5": 2
+  }
+}

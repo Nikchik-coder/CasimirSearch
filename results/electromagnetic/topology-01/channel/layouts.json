@@ -1,0 +1,663 @@
+[
+  {
+    "id": "walls-4-0.1",
+    "family": "channel",
+    "count": 4,
+    "params": [
+      0.1,
+      2.6,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "walls-4-0.12",
+    "family": "channel",
+    "count": 4,
+    "params": [
+      0.12,
+      2.6,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "walls-4-0.15",
+    "family": "channel",
+    "count": 4,
+    "params": [
+      0.15,
+      2.6,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "walls-4-0.2",
+    "family": "channel",
+    "count": 4,
+    "params": [
+      0.2,
+      2.6,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "walls-4-0.25",
+    "family": "channel",
+    "count": 4,
+    "params": [
+      0.25,
+      2.6,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "walls-4-0.3",
+    "family": "channel",
+    "count": 4,
+    "params": [
+      0.3,
+      2.6,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "walls-5-0.1",
+    "family": "channel",
+    "count": 5,
+    "params": [
+      0.1,
+      2.6,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "walls-5-0.12",
+    "family": "channel",
+    "count": 5,
+    "params": [
+      0.12,
+      2.6,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "walls-5-0.15",
+    "family": "channel",
+    "count": 5,
+    "params": [
+      0.15,
+      2.6,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "walls-5-0.2",
+    "family": "channel",
+    "count": 5,
+    "params": [
+      0.2,
+      2.6,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "walls-5-0.25",
+    "family": "channel",
+    "count": 5,
+    "params": [
+      0.25,
+      2.6,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "walls-5-0.3",
+    "family": "channel",
+    "count": 5,
+    "params": [
+      0.3,
+      2.6,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "walls-6-0.1",
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "walls-6-0.12",
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.12,
+      2.6,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "walls-6-0.15",
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.15,
+      2.6,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "walls-6-0.2",
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.2,
+      2.6,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "walls-6-0.25",
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.25,
+      2.6,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "walls-6-0.3",
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.3,
+      2.6,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "out-0.55",
+    "family": "channel",
+    "count": 4,
+    "params": [
+      0.12,
+      2.6,
+      0.55
+    ],
+    "nets": []
+  },
+  {
+    "id": "out-0.65",
+    "family": "channel",
+    "count": 4,
+    "params": [
+      0.12,
+      2.6,
+      0.65
+    ],
+    "nets": []
+  },
+  {
+    "id": "out-0.8",
+    "family": "channel",
+    "count": 4,
+    "params": [
+      0.12,
+      2.6,
+      0.8
+    ],
+    "nets": []
+  },
+  {
+    "id": "out-1.0",
+    "family": "channel",
+    "count": 4,
+    "params": [
+      0.12,
+      2.6,
+      1.0
+    ],
+    "nets": []
+  },
+  {
+    "id": "out-1.3",
+    "family": "channel",
+    "count": 4,
+    "params": [
+      0.12,
+      2.6,
+      1.3
+    ],
+    "nets": []
+  },
+  {
+    "id": "out-1.6",
+    "family": "channel",
+    "count": 4,
+    "params": [
+      0.12,
+      2.6,
+      1.6
+    ],
+    "nets": []
+  },
+  {
+    "id": "strict",
+    "family": "channel",
+    "count": 4,
+    "params": [
+      0.12,
+      2.6,
+      2.3251415018781953
+    ],
+    "nets": []
+  },
+  {
+    "id": "span-1.0",
+    "family": "channel",
+    "count": 4,
+    "params": [
+      0.12,
+      1.0,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "span-1.5",
+    "family": "channel",
+    "count": 4,
+    "params": [
+      0.12,
+      1.5,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "span-2.0",
+    "family": "channel",
+    "count": 4,
+    "params": [
+      0.12,
+      2.0,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "span-2.4",
+    "family": "channel",
+    "count": 4,
+    "params": [
+      0.12,
+      2.4,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "span-2.8",
+    "family": "channel",
+    "count": 4,
+    "params": [
+      0.12,
+      2.8,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "span-3.0",
+    "family": "channel",
+    "count": 4,
+    "params": [
+      0.12,
+      3.0,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "paired-0.3-0.034",
+    "family": "dish",
+    "count": 2,
+    "params": [
+      0.034,
+      0.3,
+      2.0,
+      0.5,
+      0.0,
+      2.0,
+      0.5,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "paired-0.3-0.075",
+    "family": "dish",
+    "count": 2,
+    "params": [
+      0.075,
+      0.3,
+      2.0,
+      0.5,
+      0.0,
+      2.0,
+      0.5,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "paired-0.3-0.115",
+    "family": "dish",
+    "count": 2,
+    "params": [
+      0.115,
+      0.3,
+      2.0,
+      0.5,
+      0.0,
+      2.0,
+      0.5,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "paired-0.3-0.18",
+    "family": "dish",
+    "count": 2,
+    "params": [
+      0.18,
+      0.3,
+      2.0,
+      0.5,
+      0.0,
+      2.0,
+      0.5,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "paired-0.3-0.27",
+    "family": "dish",
+    "count": 2,
+    "params": [
+      0.27,
+      0.3,
+      2.0,
+      0.5,
+      0.0,
+      2.0,
+      0.5,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "paired-0.42-0.034",
+    "family": "dish",
+    "count": 2,
+    "params": [
+      0.034,
+      0.42,
+      2.0,
+      0.5,
+      0.0,
+      2.0,
+      0.5,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "paired-0.42-0.075",
+    "family": "dish",
+    "count": 2,
+    "params": [
+      0.075,
+      0.42,
+      2.0,
+      0.5,
+      0.0,
+      2.0,
+      0.5,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "paired-0.42-0.115",
+    "family": "dish",
+    "count": 2,
+    "params": [
+      0.115,
+      0.42,
+      2.0,
+      0.5,
+      0.0,
+      2.0,
+      0.5,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "paired-0.42-0.18",
+    "family": "dish",
+    "count": 2,
+    "params": [
+      0.18,
+      0.42,
+      2.0,
+      0.5,
+      0.0,
+      2.0,
+      0.5,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "paired-0.42-0.27",
+    "family": "dish",
+    "count": 2,
+    "params": [
+      0.27,
+      0.42,
+      2.0,
+      0.5,
+      0.0,
+      2.0,
+      0.5,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "paired-0.55-0.034",
+    "family": "dish",
+    "count": 2,
+    "params": [
+      0.034,
+      0.55,
+      2.0,
+      0.5,
+      0.0,
+      2.0,
+      0.5,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "paired-0.55-0.075",
+    "family": "dish",
+    "count": 2,
+    "params": [
+      0.075,
+      0.55,
+      2.0,
+      0.5,
+      0.0,
+      2.0,
+      0.5,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "paired-0.55-0.115",
+    "family": "dish",
+    "count": 2,
+    "params": [
+      0.115,
+      0.55,
+      2.0,
+      0.5,
+      0.0,
+      2.0,
+      0.5,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "paired-0.55-0.18",
+    "family": "dish",
+    "count": 2,
+    "params": [
+      0.18,
+      0.55,
+      2.0,
+      0.5,
+      0.0,
+      2.0,
+      0.5,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "paired-0.55-0.27",
+    "family": "dish",
+    "count": 2,
+    "params": [
+      0.27,
+      0.55,
+      2.0,
+      0.5,
+      0.0,
+      2.0,
+      0.5,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "paired-0.72-0.034",
+    "family": "dish",
+    "count": 2,
+    "params": [
+      0.034,
+      0.72,
+      2.0,
+      0.5,
+      0.0,
+      2.0,
+      0.5,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "paired-0.72-0.075",
+    "family": "dish",
+    "count": 2,
+    "params": [
+      0.075,
+      0.72,
+      2.0,
+      0.5,
+      0.0,
+      2.0,
+      0.5,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "paired-0.72-0.115",
+    "family": "dish",
+    "count": 2,
+    "params": [
+      0.115,
+      0.72,
+      2.0,
+      0.5,
+      0.0,
+      2.0,
+      0.5,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "paired-0.72-0.18",
+    "family": "dish",
+    "count": 2,
+    "params": [
+      0.18,
+      0.72,
+      2.0,
+      0.5,
+      0.0,
+      2.0,
+      0.5,
+      0.5
+    ],
+    "nets": []
+  },
+  {
+    "id": "paired-0.72-0.27",
+    "family": "dish",
+    "count": 2,
+    "params": [
+      0.27,
+      0.72,
+      2.0,
+      0.5,
+      0.0,
+      2.0,
+      0.5,
+      0.5
+    ],
+    "nets": []
+  }
+]
