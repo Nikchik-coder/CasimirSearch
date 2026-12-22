@@ -1,25 +1,39 @@
-"""Neutral zero-temperature vacuum stress between two homogeneous half-spaces in radius."""
+"""Neutral induced stress between two homogeneous half-spaces in radius."""
 
 import numpy as np
+from scipy.constants import Boltzmann, c, hbar
 
 from .films import dispersion
 from .interiors import unit_rule
 from .radial_stress import propagation
 
 
-def medium(a, R, r, length, model, modes, order, cutoff):
+def medium(a, R, r, length, model, modes, order, cutoff, *, temperature=0.0):
     """Rows are outer only, both interfaces and the opposite subtraction order."""
     r = np.atleast_1d(r)
     if not 0 <= a < r.min() <= r.max() < R or min(length, modes, order, cutoff) <= 0:
         raise ValueError("Check vacuum radii and physical unit")
-    x, w = unit_rule(order)
-    k = cutoff * x[:, None] ** 2
-    weight = w[:, None] * 2 * cutoff * x[:, None] / (8 * np.pi**2 * r**3)
+    if not np.isfinite(temperature) or temperature < 0:
+        raise ValueError("Invalid temperature")
+    if temperature:
+        step = 2 * np.pi * Boltzmann * temperature * length / (hbar * c)
+        if cutoff / step > 5000:
+            raise ValueError(
+                "Use a colder-limit quadrature or split the Matsubara rule"
+            )
+        k = np.arange(0, cutoff, step)[:, None]
+        w = np.full_like(k, step)
+        w[0] *= 0.5
+    else:
+        x, w = unit_rule(order)
+        k = cutoff * x[:, None] ** 2
+        w = w[:, None] * 2 * cutoff * x[:, None]
+    weight = w / (8 * np.pi**2 * r**3)
     X = k * r
     if model not in ("PEC", "vacuum"):
         z = dispersion(k, length, model)[0]
         km = np.sqrt(k * k + z)
-        inv = k * k / (k * k + z)
+        inv = np.divide(k * k, k * k + z, out=np.zeros_like(k), where=k > 0)
         top = modes + int(np.ceil(np.max(km) * a)) + 50
         T = top + 1 + km * a
         reg = []

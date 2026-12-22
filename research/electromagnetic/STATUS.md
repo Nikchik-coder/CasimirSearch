@@ -4,11 +4,11 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 ## Variable clearance and accessible energy
 
-Both GPU scans complete, 288 FP64 cases archived privately in gap-01
-and gap-check-01, 412 seconds per card. No GPU jobs remain. Independent
-formulations disagree on tight-gap gains. All CPU controls through
-profiles-01 and bound-01 completed except the preserved interior-01
-failure. Next check bulk-01 against both ideal and dispersive planes.
+Both GPU scans complete with 288 cases across gap-01 and gap-check-01.
+No GPU jobs remain. Independent formulations disagree on tight-gap gains.
+bulk-01 completed 756 zero-temperature spherical and 18 planar-limit
+checks. Next thermal-01 will search 24 radii including the ideal optimum,
+with and without the ambient radiation contribution.
 
 ## Strong hollow shell and convexity
 

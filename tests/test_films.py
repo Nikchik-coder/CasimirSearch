@@ -59,3 +59,14 @@ class SphericalTransfer(unittest.TestCase):
         np.testing.assert_allclose(
             u[0], medium(0, 1, r, 1e-6, "PEC", 40, 100, 60)[1], atol=2e-11
         )
+
+    def test_static_mode(self):
+        from casimir_search.em.radial_medium import medium
+
+        # With theta >> cutoff only the primed static term survives.
+        def induced(m, T):
+            return medium(0.2, 1.0, [0.5], 1.0e-3, m, 45, 10, 40, temperature=T)
+
+        np.testing.assert_allclose(induced("Au", 300), induced("Ag", 300))
+        np.testing.assert_allclose(induced("Drude", 600), 2 * induced("Drude", 300))
+        self.assertFalse(induced("vacuum", 300).any())
