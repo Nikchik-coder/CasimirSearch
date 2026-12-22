@@ -113,6 +113,21 @@ def flux_batch(devices, rows, rule):
     return [cache[k] for k in keys]
 
 
+def verify_perturbations(root, devices, rows):
+    """Only the five finalists get perturbations. Keep the controls unchanged."""
+    finalists = rows[:5]
+    for name, sign in (("minus", -1), ("plus", 1)):
+        requests = [
+            (r["chart"], perturb(r, sign), replace(TARGET, maps=False))
+            for r in finalists
+        ]
+        observations = devices.submit(requests)
+        for r, (_, h, _), obs in zip(finalists, requests, observations, strict=True):
+            r[name] = {**obs, "max_control_shift": float(abs(h - reconstruct(r)).max())}
+        checkpoint(root / "verified.json", rows)
+        print("E", name, "finished", flush=True)
+
+
 def verify(root, devices):
     rows = selected(json.loads((root / "refined.json").read_text()))
     # Both independent device implementations must first match the CPU.
@@ -136,13 +151,4 @@ def verify(root, devices):
             r[name] = obs
         checkpoint(root / "verified.json", rows)
         print("E", name, "leader", rows[0]["index"], rows[0][name]["mean"], flush=True)
-    for name, sign in (("minus", -1), ("plus", 1)):
-        requests = [
-            (r["chart"], perturb(r, sign), replace(TARGET, maps=False))
-            for r in rows[:5]
-        ]
-        observations = devices.submit(requests)
-        for r, (_, h, _), obs in zip(rows, requests, observations, strict=True):
-            r[name] = {**obs, "max_control_shift": float(abs(h - reconstruct(r)).max())}
-        checkpoint(root / "verified.json", rows)
-        print("E", name, "finished", flush=True)
+    verify_perturbations(root, devices, rows)

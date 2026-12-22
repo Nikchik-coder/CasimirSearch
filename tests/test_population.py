@@ -88,7 +88,10 @@ class PopulationTests(unittest.TestCase):
         self.assertEqual(counts, {"seed": 10, "A": 4096, "B": 10000, "C": 2000})
 
     def test_verification_membership_and_displacements(self):
-        from verify_stage import perturb, selected
+        import json
+        from unittest.mock import Mock, patch
+
+        from verify_stage import perturb, selected, verify_perturbations
 
         rows = [
             {
@@ -110,3 +113,18 @@ class PopulationTests(unittest.TestCase):
         for r in samples[:5]:
             certificate("pocket", perturb(r, -1))
             certificate("pocket", perturb(r, 1))
+        devices = Mock()
+        devices.submit.side_effect = lambda tasks: [
+            {"mean": float(i)} for i in range(len(tasks))
+        ]
+        with TemporaryDirectory() as d, patch("builtins.print"):
+            directory = Path(d)
+            verify_perturbations(directory, devices, samples)
+            stored = json.loads((directory / "verified.json").read_text())
+        self.assertEqual(len(stored), 8)
+        self.assertEqual(
+            [len(c.args[0]) for c in devices.submit.call_args_list], [5, 5]
+        )
+        for key in ("minus", "plus"):
+            self.assertEqual([r[key]["mean"] for r in stored[:5]], list(range(5)))
+            self.assertTrue(all(key not in r for r in stored[5:]))

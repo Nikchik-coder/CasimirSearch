@@ -23,7 +23,10 @@ controls at 20³ with the [second edge basis](src/casimir_search/bdm.py)
 before assessing the small difference from the Phase 3 depression.
 Verification began from `1c8ab35`. Both 20³ baselines reproduced the
 Phase 3 means. Trial 14020 leads the 48-node check by a narrow margin.
-The alternate mesh, flux calculations and perturbations are in progress.
+The independent current basis reversed the comparison against Phase 3
+on its coarser mesh. The paired margin is unresolved. A writer error
+stopped verification when five perturbations were matched to eight rows.
+Recover the five cached solves and complete the other perturbation sign.
 
 ## Phase 3
 
