@@ -5,12 +5,12 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Smooth tunnels
 
-**tunnels-01 from 1fa99e3.** GPU tunnel-search-01, tunnel-refine-01
-and tunnel-twist-01 complete, both cards idle, allocation closed.
-CPU tunnel-grid-01, tunnel-pair-01, tunnel-modes-01, tunnel-weak-01
-and tunnel-limit-01 complete. The weak-ripple response approaches
-0.028456 times the dimensional curvature term. CPU tunnel-coated-01
-running. Audit clipped paths and compare sampling bounds next.
+**tunnels-01 from 1fa99e3.** All three GPU runs and six CPU studies
+complete. GPU allocation closed at 268 s per card. Initial evidence
+1f51eb7. For 32 open PEC ripples at 2% modulation C ≈ 2.21, with
+roughly half the positive mass at the ends. Aluminum loses the
+negative stretches. Check the end correction with separate volume
+and periodic calculations in CPU tunnel-ends-01.
 
 ## Accessible null stress
 

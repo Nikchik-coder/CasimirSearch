@@ -118,6 +118,7 @@ def run(dst, base):
         ("modes", {"period": 72}),
         ("weak", {"weak": 132}),
         ("limit", {"harmonics": 28, "expansion": 18}),
+        ("ends", {"pitch": 9, "ends": 6}),
     ]:
         for name, num in datasets.items():
             rows = read(loc(tag) / (name + ".csv"))
