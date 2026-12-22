@@ -5,11 +5,11 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 ## Smooth tunnels
 
 **tunnels-01 from 1fa99e3.** CPU tunnel-grid-01 and GPU
-tunnel-search-01 completed. A coarse apparent negative complete
-ray at a knife edge reversed on refinement. Preserve the failures.
-GPU tunnel-refine-01 running with bounded port slopes. Start CPU
-tunnel-modes-01 for an independent periodic Maxwell solve,
-cylinder shape derivative and clamped bound.
+tunnel-search-01, tunnel-refine-01 complete. The unphysical
+coarse minimum reversed sign at all three finer levels. CPU
+tunnel-modes-01 completed. A weak periodic PEC ripple has a
+near-balanced per-period integral. Test the optimized finite
+profiles independently in CPU tunnel-pair-01.
 
 ## Accessible null stress
 
