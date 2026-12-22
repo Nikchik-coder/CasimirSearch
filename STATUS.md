@@ -5,11 +5,12 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Variable clearance and accessible energy
 
-interior-02 succeeded after interior-01 failed at mode 45. At h=0.20,
-a=0.490 improves on both removal and offset by more than 5%. The
-numerical optimum of transition-01 is near 0.49023. clearance-01
-completed. gap-01 is running, both GPUs passed calibration.
-plates-01 and an interval replay are ready for cluster CPUs.
+gap-01 finished 204 FP64 controls in 226 seconds per GPU. The rounded
+offset leads through h=0.10. Quarantine h<=0.05 from the shape ranking
+after resolution-dependent reversals. gap-check-01 prepared for 84
+independent and finer checks. The interior-02 interval replay matched
+byte for byte. plates-01 completed 560 planar controls. CPU clearance-01
+and transition-01 complete, failed interior-01 preserved.
 
 ## Strong hollow shell and convexity
 

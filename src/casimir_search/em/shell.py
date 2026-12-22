@@ -198,7 +198,9 @@ def assemble(s, n, flip, grade):
     return mesh
 
 
-def build(s, n, flip=False, grade=0.0):
+def build(s, n, flip=False, grade=0.0, *, unit_length=1.0):
+    if not np.isfinite(unit_length) or unit_length <= 0:
+        raise ValueError("Invalid physical length of chart unit")
     t = s.side / 2
     cut = s
     if s.matched:
@@ -256,7 +258,7 @@ def build(s, n, flip=False, grade=0.0):
     a, b, c = mesh.transpose(1, 0, 2)
     size = float(np.linalg.norm(np.cross(b - a, c - a), axis=1).sum() / 2)
     distance = lower(scale)
-    if size > 18 + 1e-10 or distance < H - 1e-9:
+    if size * unit_length**2 > 18 + 1e-10 or distance < H - 1e-9:
         raise ValueError("Infeasible shell")
     info = {
         "area": size,

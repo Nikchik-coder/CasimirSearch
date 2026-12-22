@@ -71,14 +71,14 @@ def profile(ratio, taper, n, grid):
     return *revolve(build, az), probes.reshape(-1, 3), (weights / weights.sum()).ravel()
 
 
-def revolve(build, az):
+def revolve(build, az, minimum_gap=H):
     """Closed surface from one pole to the other. The last dimension is z."""
-    h = H
+    h = minimum_gap
     for _ in range(20):
         curve, lower = build(h)
-        if lower >= H:
+        if lower >= minimum_gap:
             break
-        h += (H - lower) * 1.03 + 1e-10
+        h += (minimum_gap - lower) * 1.03 + 1e-10
     else:
         raise ArithmeticError("Clearance correction")
     if min(curve[1:-1, 0]) <= 0 or max(abs(curve[[0, -1], 0])) > 1e-10:
@@ -109,7 +109,7 @@ def layer_grid(c, d, angle, grid):
     return p.reshape(-1, 3), (weights / weights.sum()).ravel()
 
 
-def bowl(degrees, n, grid, shift=0):
+def bowl(degrees, n, grid, shift=0, *, gap=H):
     """Hollow layer with a missing polar cap. Positive shift recesses the inner pole."""
     c = 0.70
     alpha = np.deg2rad(degrees)
@@ -156,11 +156,11 @@ def bowl(degrees, n, grid, shift=0):
 
         # Lock the padding to that of the undeformed parent.
         ref = minimum(np.vstack([outer, lip[1:-1], base]))
-        if shift and ref >= H and minimum(path) < H:
+        if shift and ref >= gap and minimum(path) < gap:
             raise ValueError("Recess violates clearance")
-        return path, min(ref, minimum(path)) if ref >= H else ref
+        return path, min(ref, minimum(path)) if ref >= gap else ref
 
-    wall, lower = revolve(build, az)
+    wall, lower = revolve(build, az, gap)
     return Surface(wall.triangles[:, ::-1]), lower, *layer_grid(c, d, alpha, grid)
 
 
