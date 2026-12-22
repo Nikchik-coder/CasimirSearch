@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Magnetic confinement • Dirac fields</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 16px/1.5 system-ui;
+      color: #e3eff7;
+      background: #0a1927;
+    }
+    body {
+      max-width: 980px;
+      margin: 3rem auto;
+      padding: 0 1rem;
+    }
+    header {
+      color: #7bdbc9;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      font-size: 0.75rem;
+    }
+    h1,
+    h2 {
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+    h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+    }
+    section {
+      background: #102436;
+      border-radius: 20px;
+      margin-top: 1.5rem;
+      padding: 1.35rem;
+    }
+    p,
+    label {
+      color: #b4cde1;
+    }
+    select {
+      display: block;
+      font: inherit;
+      color: white;
+      padding: 0.45rem;
+      background: #1a374d;
+      border: 1px solid #426379;
+      border-radius: 7px;
+      min-width: 100px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      margin-top: 1rem;
+    }
+    b {
+      color: #72e7cf;
+    }
+    strong {
+      color: #ffbe72;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+    td,
+    th {
+      font-size: 0.92rem;
+      padding: 0.5rem;
+      text-align: right;
+      border-bottom: 1px solid #355165;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+  </style>
+  <header>Fermions &nbsp; / &nbsp; Magnetic fields</header>
+  <h1>What closes the loop?</h1>
+  <p>
+    Explore how the boundary condition controls the sign of the vacuum stress.
+    The second test removes the spatial identification and follows the field
+    energy too.
+  </p>
+  <section>
+    <h2>01 &nbsp; A compact spatial direction</h2>
+    <p>
+      The spinor repeats with a phase after one circuit of length L. Select
+      dimensionless field, mass and temperature. Densities use units of ℏc / L⁴.
+    </p>
+    <div class="row">
+      <label>Field b<select id="b"></select></label
+      ><label>Mass M<select id="m"></select></label
+      ><label>Temperature τ<select id="t"></select></label
+      ><label>Twist in turns<select id="a"></select></label>
+    </div>
+    <svg
+      viewBox="0 0 760 270"
+      id="chart"
+      role="img"
+      aria-label="Density and axial stress versus twist"
+    ></svg>
+    <div class="row"><b id="rho"></b><strong id="nz"></strong></div>
+    <p id="thermal"></p>
+    <p>
+      The chart subtracts the infinite line at the same field and temperature.
+      Zero twist means periodic, half a turn means antiperiodic. Negative values
+      here require assumptions about the fermion spectrum.
+    </p>
+  </section>
+  <section>
+    <h2>02 &nbsp; Magnetic structures in open space</h2>
+    <p>
+      Only the magnetic background repeats. The fermion loop uses continuous
+      momenta. Columns show the cell-average axial null stress in J/m³ for a 1 T
+      RMS field.
+    </p>
+    <div class="row">
+      <label>Width in reduced Compton lengths<select id="width"></select></label
+      ><label>Period in widths<select id="box"></select></label
+      ><label>Fourier cutoff<select id="cut"></select></label>
+    </div>
+    <div style="overflow: auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Background</th>
+            <th>Electron sea</th>
+            <th>Maxwell</th>
+            <th>Sum</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p>
+      The correction includes terms quadratic in field. Cell averages cannot
+      locate a negative region along a ray. Generators and supporting matter are
+      excluded.
+    </p>
+  </section>
+  <script>
+    const grid = __COMPACT__,
+      flat = __FLAT__,
+      get = (id) => document.getElementById(id),
+      fmt = (x) => (x === 0 ? "0" : x.toExponential(4));
+    function init(id, values, value) {
+      const select = get(id);
+      for (const x of new Set(values)) select.add(new Option(x, x));
+      select.value = value;
+      select.onchange = draw;
+    }
+    ["b", "m", "t", "a"].forEach((id, j) =>
+      init(
+        id,
+        grid.map((row) => row[j]),
+        [100, 0, 0, 0.5][j],
+      ),
+    );
+    init(
+      "width",
+      flat.map((r) => r.width_compton),
+      1,
+    );
+    init(
+      "box",
+      flat.map((r) => r.period_widths),
+      16,
+    );
+    init(
+      "cut",
+      flat.map((r) => r.cutoff),
+      24,
+    );
+    function draw() {
+      const active = grid.filter((r) =>
+        ["b", "m", "t"].every((id, i) => r[i] === +get(id).value),
+      );
+      const pt = active.find((r) => r[3] === +get("a").value);
+      const cap =
+        Math.max(...active.flatMap((r) => [Math.abs(r[4]), Math.abs(r[5])])) ||
+        1;
+      const x = (a) => 103 + 1240 * a,
+        y = (q) => 126 - (104 * q) / cap;
+      const labels = [cap, 0, -cap]
+        .map(
+          (q) =>
+            `<path stroke="#3d586a" d="M103,${y(q)}h620"/><text x="0" y="${y(q) + 5}" fill="#b4cde1">${fmt(q)}</text>`,
+        )
+        .join("");
+      const ticks = [0, 0.125, 0.25, 0.375, 0.5]
+        .map(
+          (a) =>
+            `<text x="${x(a)}" y="259" text-anchor="middle" fill="#b4cde1">${a}</text>`,
+        )
+        .join("");
+      get("chart").innerHTML =
+        labels +
+        ticks +
+        `<path stroke="white" opacity=".5" stroke-dasharray="4,4" d="M${x(pt[3])},20v210"/>` +
+        [4, 5]
+          .map((j, i) => {
+            const color = i ? "#ffbe72" : "#72e7cf";
+            return `<polyline stroke="${color}" stroke-width="3" fill="none" points="${active.map((r) => [x(r[3]), y(r[j])].join(",")).join(" ")}"/><circle fill="${color}" cx="${x(pt[3])}" cy="${y(pt[j])}" r="6"/>`;
+          })
+          .join("");
+      get("rho").textContent = "Energy density ρ   " + fmt(pt[4]);
+      get("nz").textContent = "Axial null stress N   " + fmt(pt[5]);
+      get("thermal").textContent =
+        "Thermal line N   " +
+        fmt(pt[6]) +
+        "   ·   Absolute step change of compact N   " +
+        fmt(pt[7]);
+      get("rows").replaceChildren();
+      for (const r of flat.filter(
+        (r) =>
+          r.width_compton === get("width").value &&
+          r.period_widths === get("box").value &&
+          r.cutoff === get("cut").value,
+      )) {
+        const q = +r.sea_Nz_J_m3,
+          f = +r.field_Nz_J_m3,
+          tr = get("rows").insertRow();
+        for (const v of [r.shape, fmt(q), fmt(f), fmt(q + f)])
+          tr.insertCell().textContent = v;
+      }
+    }
+    draw();
+  </script>
+</html>
