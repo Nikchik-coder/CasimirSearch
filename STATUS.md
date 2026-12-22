@@ -5,16 +5,11 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Phase 6
 
-`mechanism-01` is running on two GPUs. The first mesh gives a
-pair term of −0.16765 and a positive sum for orders three through
-six. Wait for mesh comparisons. Next run the closed control,
-`scaling-01` and `box-01` at four target sizes.
-
-The study starts with all 63 subsets of the Phase 5 six-body
-winner at three discretizations. The seven-gap comparison uses
-fixed area 18, a 0.30 target and 0.35 clearance. Follow with surface
-counts, two searches and an independent Maxwell check. Keep the
-study numerical and omit novelty and manuscript work.
+`mechanism-01` finished 221 distinct solves. The pair term ranges
+from −0.16872 to −0.16765. Higher orders together oppose it on all
+three meshes. `closed-01` finished the CPU reference. `scaling-01`
+is running 78 designs on two grids. Next run the target-size
+searches, the independent volume solver and matched edge controls.
 
 ## Phase 5
 
