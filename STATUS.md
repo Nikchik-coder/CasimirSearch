@@ -20,8 +20,11 @@ negative midpoint estimator at R=T=4. An unsmeared square must
 give zero by symmetry. ym/audit-01 completed
 3,328 measurements across three source widths on 89a22da.
 ym/pack-01 and ym/reduce-01 passed on ad2bfcf. Portable evidence
-8a46e6c. Queue ym/checks-01 on CPU for the core and exterior split
-and the mirror mass test. All GPU launches are complete.
+8a46e6c. ym/checks-01 on 2228c62 completed. The exterior sign is
+unresolved in the reference measurement. The mirror series cannot
+identify a mass. Evidence aa55a5e. Queued ym/ward-01 for an independent
+NumPy conditional-action test and a stress versus force diagnostic.
+All GPU launches are complete.
 
 ## Light propagation
 
