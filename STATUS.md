@@ -3,6 +3,11 @@
 Updated 2026-12-22. [Research objective and formulation](README.md) ·
 [Repository map](MAP.md) · [3D study log](research/shapes_3d/STATUS.md)
 
+## Uniform-offset principle
+
+Preparing CPU control `annulus-01` for the spherical derivative and nested
+PEC boundary test. Next compare boundary traces with paired deformations.
+
 ## Clearance-matched shells
 
 [Report](results/electromagnetic/shells-01/README.md) · [Interactive map](results/electromagnetic/shells-01/report.html) · [Operator comparison](research/electromagnetic/ENCLOSURES.md)
