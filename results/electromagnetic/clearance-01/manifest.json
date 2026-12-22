@@ -1,0 +1,191 @@
+{
+  "clearance-01": {
+    "revision": "6f1e3084580bcd515ac561554af8f7ada37c47c2",
+    "command": ".venv/bin/python -u scripts/campaigns/electromagnetic/controls/clearance.py runs/electromagnetic/clearance-01",
+    "start": "Tue Dec 22 09:45:30 UTC 2026",
+    "end": "Tue Dec 22 09:45:39 UTC 2026",
+    "python": "Python 3.12.14",
+    "versions": [
+      "2.5.5",
+      "1.18.1"
+    ],
+    "exit": 0
+  },
+  "transition-01": {
+    "revision": "261bd352136f77f086976b6860ecf8071215dd1a",
+    "command": ".venv/bin/python -u scripts/campaigns/electromagnetic/controls/transition.py runs/electromagnetic/transition-01",
+    "start": "Tue Dec 22 09:47:01 UTC 2026",
+    "end": "Tue Dec 22 09:47:09 UTC 2026",
+    "python": "Python 3.12.14",
+    "versions": [
+      "2.5.5",
+      "1.18.1"
+    ],
+    "exit": 0
+  },
+  "interior-01": {
+    "revision": "261bd352136f77f086976b6860ecf8071215dd1a",
+    "command": ".venv/bin/python -u scripts/campaigns/electromagnetic/controls/interior_proof.py runs/electromagnetic/interior-01",
+    "start": "Tue Dec 22 09:47:01 UTC 2026",
+    "end": "Tue Dec 22 09:49:15 UTC 2026",
+    "python": "Python 3.12.14",
+    "versions": [
+      "2.5.5",
+      "1.18.1"
+    ],
+    "exit": 1
+  },
+  "interior-02": {
+    "revision": "d698ba6031bd24320d3feb1dd51d14e87d8e653c",
+    "command": ".venv/bin/python -u scripts/campaigns/electromagnetic/controls/interior_proof.py runs/electromagnetic/interior-02",
+    "start": "Tue Dec 22 09:49:37 UTC 2026",
+    "end": "Tue Dec 22 09:50:06 UTC 2026",
+    "python": "Python 3.12.14",
+    "versions": [
+      "2.5.5",
+      "1.18.1"
+    ],
+    "exit": 0
+  },
+  "interior-audit-01": {
+    "revision": "df794d8920924972e4adb95d6ddcd3c788661b03",
+    "command": ".venv/bin/python -u scripts/campaigns/electromagnetic/controls/interior_proof.py runs/electromagnetic/interior-audit-01",
+    "start": "Tue Dec 22 09:51:03 UTC 2026",
+    "end": "Tue Dec 22 09:51:33 UTC 2026",
+    "python": "Python 3.12.14",
+    "versions": [
+      "2.5.5",
+      "1.18.1"
+    ],
+    "exit": 0
+  },
+  "plates-01": {
+    "revision": "df794d8920924972e4adb95d6ddcd3c788661b03",
+    "command": ".venv/bin/python -u scripts/campaigns/electromagnetic/controls/material.py runs/electromagnetic/plates-01",
+    "start": "Tue Dec 22 09:51:03 UTC 2026",
+    "end": "Tue Dec 22 09:51:04 UTC 2026",
+    "python": "Python 3.12.14",
+    "versions": [
+      "2.5.5",
+      "1.18.1"
+    ],
+    "exit": 0
+  },
+  "capacity-01": {
+    "revision": "a7b64452c2809a9477e854d9caf279c2409dd5af",
+    "command": ".venv/bin/python -u scripts/campaigns/electromagnetic/controls/capacity.py runs/electromagnetic/capacity-01",
+    "start": "Tue Dec 22 09:54:29 UTC 2026",
+    "end": "Tue Dec 22 09:54:34 UTC 2026",
+    "python": "Python 3.12.14",
+    "versions": [
+      "2.5.5",
+      "1.18.1"
+    ],
+    "exit": 0
+  },
+  "dipole-cross-01": {
+    "revision": "a7b64452c2809a9477e854d9caf279c2409dd5af",
+    "command": ".venv/bin/python -u scripts/campaigns/electromagnetic/controls/dipole_crossing.py runs/electromagnetic/dipole-cross-01",
+    "start": "Tue Dec 22 09:54:29 UTC 2026",
+    "end": "Tue Dec 22 09:54:31 UTC 2026",
+    "python": "Python 3.12.14",
+    "versions": [
+      "2.5.5",
+      "1.18.1"
+    ],
+    "exit": 0
+  },
+  "bound-01": {
+    "revision": "e9dc2ea0c7eab848417b9cc08aa7190a3d759572",
+    "command": ".venv/bin/python -u scripts/campaigns/electromagnetic/controls/distance_bound.py runs/electromagnetic/bound-01",
+    "start": "Tue Dec 22 09:55:45 UTC 2026",
+    "end": "Tue Dec 22 09:55:46 UTC 2026",
+    "python": "Python 3.12.14",
+    "versions": [
+      "2.5.5",
+      "1.18.1"
+    ],
+    "exit": 0
+  },
+  "profiles-01": {
+    "revision": "e9dc2ea0c7eab848417b9cc08aa7190a3d759572",
+    "command": ".venv/bin/python -u scripts/campaigns/electromagnetic/controls/layer_profiles.py runs/electromagnetic/profiles-01",
+    "start": "Tue Dec 22 09:55:45 UTC 2026",
+    "end": "Tue Dec 22 09:55:49 UTC 2026",
+    "python": "Python 3.12.14",
+    "versions": [
+      "2.5.5",
+      "1.18.1"
+    ],
+    "exit": 0
+  },
+  "bulk-01": {
+    "revision": "2a3f7e65bdd77c07be72d54096c9478dee639089",
+    "command": ".venv/bin/python -u scripts/campaigns/electromagnetic/controls/coatings.py runs/electromagnetic/bulk-01",
+    "start": "Tue Dec 22 09:57:19 UTC 2026",
+    "end": "Tue Dec 22 09:57:24 UTC 2026",
+    "python": "Python 3.12.14",
+    "versions": [
+      "2.5.5",
+      "1.18.1"
+    ],
+    "exit": 0
+  },
+  "thermal-01": {
+    "revision": "b14e6479912e9f765baa5b2689618cfef09729a4",
+    "command": ".venv/bin/python -u scripts/campaigns/electromagnetic/controls/thermal.py runs/electromagnetic/thermal-01",
+    "start": "Tue Dec 22 09:58:43 UTC 2026",
+    "end": "Tue Dec 22 09:58:53 UTC 2026",
+    "python": "Python 3.12.14",
+    "versions": [
+      "2.5.5",
+      "1.18.1"
+    ],
+    "exit": 0
+  },
+  "flint": "0.8.0",
+  "gap-01": {
+    "revision": "ca64f08f02fe4819c833f15bdfe76caa5b6ae705",
+    "command": "CUDA_VISIBLE_DEVICES=0,1 bash scripts/campaigns/electromagnetic/topology.sh gap-01 gap_scan 1450",
+    "python": "Python 3.12.14",
+    "versions": [
+      "2.5.5",
+      "1.18.1",
+      "13.6.0"
+    ],
+    "start": "Tue Dec 22 09:48:26 UTC 2026",
+    "end": "Tue Dec 22 09:52:12 UTC 2026",
+    "seconds": 226.0,
+    "calibration": {
+      "dual": [
+        1.7763568394002505e-15,
+        1.7763568394002505e-15
+      ]
+    },
+    "count": 204
+  },
+  "gap-check-01": {
+    "revision": "993a4e76e17c67d64eaa0563e0d103b117e889ad",
+    "command": "CUDA_VISIBLE_DEVICES=0,1 bash scripts/campaigns/electromagnetic/topology.sh gap-check-01 gap_validate 1520",
+    "python": "Python 3.12.14",
+    "versions": [
+      "2.5.5",
+      "1.18.1",
+      "13.6.0"
+    ],
+    "start": "Tue Dec 22 09:53:07 UTC 2026",
+    "end": "Tue Dec 22 09:56:12 UTC 2026",
+    "seconds": 185.0,
+    "calibration": {
+      "rwg": [
+        4.218847493575595e-15,
+        4.218847493575595e-15
+      ],
+      "dual": [
+        1.7763568394002505e-15,
+        1.7763568394002505e-15
+      ]
+    },
+    "count": 84
+  }
+}
