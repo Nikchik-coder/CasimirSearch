@@ -5,11 +5,21 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Variable clearance and accessible energy
 
-Reviewed clearance-01 archive at 94d8fb3. All 288 GPU fields replayed.
-thermal-01 finished 2,928 concentric cases. All room-temperature
-Au, Ag and Al means were positive on this grid. physical-01 and
-threshold-01 will check signed stresses, interaction loads and the
-smallest threshold volumes. The GPU allocation is closed.
+[Results](results/electromagnetic/clearance-01/README.md) · [Interactive explorer](results/electromagnetic/clearance-01/report.html) · [Artifact checks](results/electromagnetic/clearance-01/floor.csv)
+
+Completed clearance-01, transition-01, capacity-01, threshold-01 and
+profiles-01. The ideal cube mean is unbounded below as clearance
+vanishes. At positive clearance the new distance bound flags 13
+underresolved GPU cases. In the hollow layer at h=0.20, a=0.490 beats
+both endpoint designs by over 5%. interior-02 and interior-audit-01
+agree. Preserve the failed interior-01. dipole-cross-01 and bound-01
+passed. The small-body sign changes at h≈0.266444575.
+
+gap-01 and gap-check-01 finished 288 cases in 411 recorded seconds
+per GPU. No jobs remain. plates-01, bulk-01, thermal-01 and physical-01
+show that material and temperature alter the ranking. The tested
+room-temperature metal cases have positive means. Resolve h≤0.10
+freeform and h≤0.15 bowl disagreements before expanding topology.
 
 ## Strong hollow shell and convexity
 

@@ -543,6 +543,7 @@ The packer targets these five IDs and writes the portable archive. Keep independ
 | multiplier-01 | Backend, mesh or collocation n, target rule, Gauss order, cutoff |
 
 Keys are labels. Use each record's parameters for the actual resolution. For instance, the extra current maps ending in `-8` change the target rule at fixed n = 18. The torus uses a periodic grid. All other original targets use 12n² triangles for the current solutions and six n-by-n patches for the source collocation. The source evaluation grid for the nine main targets has 9,600 points. The gradient arrays contain signed electric and magnetic columns, physical positions, normals, area weights and signed energy contributions per quadrature node. The standalone viewer uses FP32 copies for drawing only. The archive and solves use FP64.
+
 ## Radial and convex controls
 
 See the [run manifest](../../../results/electromagnetic/convex-01/manifest.json) for exact arguments and revisions. Use the proof extra with Python 3.12 and keep cuda12 on GPU workers. Run each control in a fresh directory on cluster CPUs with one BLAS thread per worker. Preserve `strong-01` from `28d56a1` as the overflow control. Use scaled `strong.py` from `4c8514d` or later for production.
@@ -556,3 +557,24 @@ em=scripts/campaigns/electromagnetic
 ```
 
 Create the directories first and log the command, revision, versions and exit status. For approved GPU runs use `topology.sh` with modules `convex_study` and `bowl_check`, fresh IDs and the remaining time limit in seconds. `pack_convex.py` is the archival check against the original private paths and paired manifests. `tests/test_convex_archive.py` checks portable evidence without CUDA.
+
+## Variable clearance
+
+[Study](../../../results/electromagnetic/clearance-01/README.md) · [Manifest](../../../results/electromagnetic/clearance-01/manifest.json) · [Certificate](../../../research/electromagnetic/TRANSITIONS.md) · [Material assumptions](../../../research/electromagnetic/DISPERSION.md)
+
+The manifest gives each recorded command, immutable revision and start/end times. Run the study on the cluster with FP64, Python 3.12 and the proof extra. Keep cuda12 on GPU hosts. Set OpenBLAS, MKL and OpenMP thread counts to one. Each CPU script takes one existing fresh output directory. For example, on an authorized CPU allocation,
+
+```bash
+em=scripts/campaigns/electromagnetic
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+out=runs/electromagnetic/interior-replay
+mkdir "$out" && (ulimit -v 6291456 && timeout -k 5s 900s .venv/bin/python -u "$em/controls/interior_proof.py" "$out") >"$out/log" 2>&1
+```
+
+Preserve the manifest and exit code for each run. The private CPU archive uses lines for revision, start UTC, command, Python version, NumPy and SciPy versions, end UTC. See `pack_gap.py` for the recorded directory names. Do not overwrite the original jobs. BLAS limits apply per process. Most CPU drivers use eight processes, `material.py`, `physical.py` and `threshold.py` use six, and the short scalar proofs run serially.
+
+* `clearance.py` computes image and partial-wave references, the hollow radius grid and independent fixed-wall exclusions. `transition.py` brackets stationary points. `interior_proof.py` supersedes the failed run at `261bd35`. `dipole_crossing.py` and `distance_bound.py` give separate interval checks.
+* `capacity.py` and `threshold.py` optimize fixed-exclusion volumes on size grids. `layer_profiles.py` measures both signs and the stresses of selected designs.
+* `material.py` uses planar limits. `coatings.py` transfers to optically thick spheres. `thermal.py` searches radii at specified temperatures. `physical.py` reads the committed `thermal.csv` to verify the selected finalists.
+* Check GPU inputs with `.venv/bin/python scripts/campaigns/electromagnetic/gap_scan.py . --check` and repeat with `gap_validate.py`. Use the existing `topology.sh` wrapper only with a fresh approved allocation. Pass a new run ID, the module name without extension and remaining seconds. Each launch calibrates both cards, stores fields and checkpoints pairs. The two recorded runs consumed 411 seconds per card in the manifests. The allocation has ended.
+* `pack_gap.py` audits the private directories against their plans and exports portable evidence. From a normal checkout regenerate the dashboard, rejection table and vector figures with `.venv/bin/python scripts/campaigns/electromagnetic/gap_report.py`. Open `results/electromagnetic/clearance-01/report.html` in a web browser. It works offline. Tests in `tests/test_gap_archive.py` use only portable files.

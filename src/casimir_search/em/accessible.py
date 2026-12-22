@@ -74,3 +74,15 @@ def physical(mean, negative, length):
         "negative_J": energy,
         "equiv_kg": energy / c**2,
     }
+
+
+def pec_floor(distance):
+    """Conservative neutral zero-temperature PEC floor at a guaranteed distance.
+
+    See research/electromagnetic/CLEARANCE.md and clearance-01/bound.csv.
+    This is a rejection test only. Passing it cannot establish convergence.
+    """
+    d = np.asarray(distance, float)
+    if not np.isfinite(d).all() or np.any(d <= 0):
+        raise ValueError("A positive certified clearance is required")
+    return -0.068022183815 / d**4

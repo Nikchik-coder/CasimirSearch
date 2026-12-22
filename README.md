@@ -4,9 +4,23 @@
 theory. [Project status](STATUS.md) · [Repository map](MAP.md) · [Architecture](ARCHITECTURE.md) ·
 [Electromagnetic study](research/electromagnetic/STATUS.md) · [Scalar study](research/shapes_3d/STATUS.md)
 
+[Variable-clearance results](results/electromagnetic/clearance-01/README.md) · [Interactive 3D explorer](results/electromagnetic/clearance-01/report.html) · [Distance bounds](research/electromagnetic/CLEARANCE.md) · [Material models](research/electromagnetic/DISPERSION.md)
+
+**Clearance changes the optimum.** At 0.20 L, a concentric inner wall
+of radius 0.490 L beats the uniform offset by 5.799% and complete
+removal by 5.027% on the hollow target. Both comparisons have interval
+certificates for perfect conductors at zero temperature. The optimal
+radius shifts with dispersion. None of the tested Au, Ag or Al spherical
+designs had a negative target mean at 300 K.
+
+Allowing arbitrarily small clearances gives an unbounded ideal-conductor
+objective even for the simple cube. Compare physical designs at fixed
+distance, material, temperature and observation region. Download the HTML
+and open it in a browser to rotate the cutaway and explore the data.
+
 [Certified hollow layers and bowl checks](results/electromagnetic/convex-01/README.md) · [Radial theorem](research/electromagnetic/RADIAL.md) · [Convex targets](research/electromagnetic/CONVEXITY.md)
 
-Removing the inner wall at inner target radius 0.75 increases the negative
+At clearance 0.35 L and inner target radius 0.75 L, removing the inner wall increases the negative
 mean magnitude by **20.58%**. The open bowl gains about 2.4% numerically
 while keeping one connected wall.
 
@@ -15,7 +29,7 @@ while keeping one connected wall.
 **A hollow target defeats the universal offset rule.** Shrinking its inner
 conductor lowers the mean energy even at fixed wall count. The filled ball
 has the opposite first-order sign. For the original cube, the offset remains
-the best tested design. Convex-target optimality is open.
+the best tested design at 0.35 L. Convex-target optimality is open.
 
 [Enclosure results](results/electromagnetic/shells-01/README.md) · [3D sensitivity map](results/electromagnetic/shells-01/report.html) · [Maxwell comparison argument](research/electromagnetic/ENCLOSURES.md)
 

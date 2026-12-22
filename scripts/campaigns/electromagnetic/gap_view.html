@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CasimirSearch · Clearance and concentration</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f7;color:#162d40;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1160px,94%);margin:auto}header{padding:42px 0 16px}h1{font-size:clamp(29px,4vw,47px);letter-spacing:-.043em;margin:8px 0}h2{font-size:23px;margin:0 0 10px;letter-spacing:-.03em}p{margin:8px 0 18px;max-width:79ch}
+small,.hint{color:#486276;font-size:14px}strong,output{font-variant-numeric:tabular-nums}
+.kicker{font-weight:750;color:#00685d;text-transform:uppercase;letter-spacing:.15em;font-size:12px}
+section,.box{background:#fff;border:1px solid #d5e0e6;border-radius:17px;padding:24px;margin:14px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:24px}.scene{background:#102638;color:white;border-radius:13px;padding:15px;position:relative}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.key{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;justify-content:center}.key span:before{content:'●';color:var(--c);padding-right:5px}
+.controls{display:flex;gap:16px;flex-wrap:wrap;margin:17px 0}label{display:flex;align-items:flex-start;flex-direction:column;gap:6px;color:#42596b;font-size:14px;font-weight:600}
+select,button{font:inherit;color:#132f43;background:#f7fafb;border:1px solid #b6c8d2;border-radius:7px;padding:9px;cursor:pointer}button{position:absolute;top:14px;right:14px;background:#1a3e53;color:#fff;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:10px 6px;border-bottom:1px solid #dde7ea}td:first-child,th:first-child{text-align:left}
+.hot{background:#e2f5ee;color:#005947}svg{width:100%;height:auto;display:block}input{accent-color:#03695e;width:100%}.metric{font-size:25px;font-weight:700;color:#07695e;margin:13px 0}footer{margin:30px 0 40px;color:#435c6e}#banner{position:absolute;bottom:40px;left:18px;color:#bdd1db;font-size:12px;pointer-events:none}
+@media(max-width:850px){.pair{grid-template-columns:1fr}.scene{max-width:530px;margin:auto}section{padding:16px}table{font-size:13px}td,th{padding:8px 3px}}
+</style>
+<main><header><div class=kicker>CasimirSearch &nbsp; / &nbsp; Electromagnetic vacuum</div>
+<h1>When should the inner wall move?</h1>
+<p>Keep the hollow target fixed. At clearance 0.20 L, a smaller inner conductor beats both the closest admissible wall and an empty center. The preferred radius changes with clearance and material.</p></header>
+<section class=pair>
+<div class=scene><button id=reset>Reset view</button><canvas id=world width=960 height=850 aria-label="Rotatable spherical cavity with front section removed"></canvas>
+<div id=banner>Drag to rotate the cutaway</div>
+<div class=key><span style="--c:#87bce8">Outer conductor</span><span style="--c:#5ae7bc">Vacuum target</span><span style="--c:#ffb260">Inner conductor</span></div></div>
+<div><div class=kicker>01 &nbsp; / &nbsp; Ideal conductors · 0 K</div><h2>Three designs, one target</h2>
+<div class=controls><label>Minimum clearance<select id=gap><option>0.35</option><option>0.25</option><option selected>0.20</option><option>0.15</option><option>0.10</option></select></label>
+<label>Show in 3D<select id=design><option value=1>Best found</option><option value=0>Uniform offset</option><option value=2>Removed</option></select></label></div>
+<table><thead><tr><th>Design</th><th>Radius / L</th><th>Mean ρ</th><th>Radial null</th></tr></thead><tbody id=compare></tbody></table>
+<div id=gain class=metric></div><p id=detail></p>
+<div class=hint>The green layer spans 0.7500–0.7538 L and has volume 0.027 L³. The surface colors identify the geometry. The missing wedge is a viewing cut. Both shells are closed when present.</div></div>
+</section>
+<section class=pair><div><!--RADIUS--></div><div><h2>Three distinct transitions</h2>
+<p>Decreasing the clearance first makes a tiny inserted wall beneficial near 0.266445 L. The offset then beats removal near 0.197708 L. Finally its radius derivative changes sign near 0.140271 L.</p>
+<p class=hint>The first transition has an interval bracket. The next two are numerical. Lines connect sampled radii. At 0.20 L the interval comparison uses radius 0.490 L. The displayed optimum is a separate numerical estimate.</p></div></section>
+<section><div class=kicker>02 &nbsp; / &nbsp; Fixed conductors</div><h2>Where is the negative energy?</h2>
+<p>Compare a cube of side L and a sphere of radius 0.5 L. Changing the exclusion moves the edge of the observed vacuum region and leaves both walls fixed. The cavities have different areas and volumes.</p>
+<div class=pair><div><!--EXCLUSION--><p class=hint>Multiplying by δ² exposes the leading divergence. These integrals have no finite limit as the ideal wall is approached.</p></div>
+<div><div class=controls><label>Wall exclusion δ / L<select id=cut></select></label><label style="flex:1">Threshold magnitude <output id=level></output><input id=threshold type=range min=0 max=320 value=120></label></div>
+<svg viewBox="0 0 500 215" role=img aria-label="Negative volume versus threshold on a logarithmic density axis" id=steps></svg>
+<table><thead><tr><th>Fixed wall</th><th>Negative integral</th><th>Volume below −t</th></tr></thead><tbody id=occupancy></tbody></table>
+<p class=hint>Volumes are in L³. Samples use weighted quadrature. A zero estimate may miss very small corner regions. See threshold.csv for refined size comparisons.</p></div></div></section>
+<section><div class=kicker>03 &nbsp; / &nbsp; Dispersive materials</div><h2>Does the ideal design survive?</h2>
+<p>At fixed clearance 0.20 L, compare 24 inner radii for bulk materials. The temperature control includes equilibrium radiation. Oscillator fits stay fixed across temperatures.</p>
+<div class=controls><label>Physical L in μm<select id=size></select></label><label>Temperature<select id=temp><option value=0>0 K</option><option value=4>4 K · gold only</option><option value=300>300 K</option></select></label></div>
+<table><thead><tr><th>Model</th><th>Best radius / L</th><th>Induced ρ</th><th>With bath</th></tr></thead><tbody id=metals></tbody></table>
+<div class=hint>These are model predictions. The grid optimum can lie between samples. A positive minimum means none of the tested radii produced a negative mean in this model.</div></section>
+<footer>Densities and null projections use ℏc / L⁴. Integrated energies use ℏc / L. All path results are finite. Material, support and apparatus energies are excluded. Data from clearance-01 are embedded for offline use.</footer></main>
+<script>
+const data=/*DATA*/,by=id=>document.getElementById(id),num=(x,p=5)=>x.toFixed(p).replace('-','−');
+let angle=-.64,tilt=.32,radius=.49,R=.95;
+const canvas=by('world'),c=canvas.getContext('2d');
+function point(r,a,b){
+ let x=r*Math.cos(a)*Math.cos(b),z=r*Math.sin(a)*Math.cos(b),y=r*Math.sin(b);
+ let u=x*Math.cos(angle)-z*Math.sin(angle),v=x*Math.sin(angle)+z*Math.cos(angle);
+ return [480+346*u,408-346*(y*Math.cos(tilt)-v*Math.sin(tilt)),y*Math.sin(tilt)+v*Math.cos(tilt)]
+}
+function render(){
+ c.clearRect(0,0,960,850);let faces=[];
+ for(let [r,col] of [[R,[104,164,218]],[.752,[46,219,179]],[radius,[252,155,56]]]){
+  if(r<.0001)continue;
+  const n=48;
+  for(let i=0;i<2*n;i++)for(let j=0;j<n;j++){
+    const a=i*Math.PI/n,b=(j/n-.5)*Math.PI,d=Math.PI/n;
+    if(i>n*.04 && i<n*.82 && j>n*.29)continue;
+    let ps=[point(r,a,b),point(r,a+d,b),point(r,a+d,b+d),point(r,a,b+d)],z=ps.reduce((s,p)=>s+p[2],0)/4;
+    faces.push({z,ps,col,r,i,j});
+  }
+ }
+ faces.sort((a,b)=>a.z-b.z);
+ for(let f of faces){
+   let brightness=.48+.35*Math.abs(f.z/f.r)+.20*(f.j/48);
+   c.beginPath();for(let p of f.ps)c.lineTo(p[0],p[1]);c.closePath();
+   c.fillStyle='rgb('+f.col.map(v=>Math.min(255,Math.round(v*brightness))).join(',')+')';c.fill();
+   c.strokeStyle=c.fillStyle;c.lineWidth=1.5;c.stroke();
+   if(f.i%6===0||f.j%6===0){c.beginPath();c.moveTo(...f.ps[0].slice(0,2));c.lineTo(...f.ps[f.i%6===0?3:1].slice(0,2));c.strokeStyle='rgba(255,255,255,.24)';c.stroke()}
+ }
+}
+let held=null;canvas.onpointerdown=e=>{held=e;canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(held){angle+=(e.clientX-held.clientX)/100;tilt=Math.max(-1.5,Math.min(1.5,tilt+(e.clientY-held.clientY)/100));held=e;render()}};
+canvas.onpointerup=canvas.onpointercancel=()=>held=null;
+by('reset').onclick=()=>{angle=-.64;tilt=.32;render()};
+function update(){
+ const h=Number(by('gap').value),opt=data.opt.find(r=>r.h===h),pr=data.pr.filter(r=>r.h===h&&r.delta===0),i=Number(by('design').value);
+ const rows=[.75-h,opt.a,0].map(a=>pr.find(r=>Math.abs(r.a-a)<1e-7));
+ R=.7538004284314485+h;radius=rows[i].a;
+ by('compare').innerHTML=rows.map((r,j)=>'<tr class="'+(j===i?'hot':'')+'"><td>'+['Offset','Best found','Removed'][j]+'</td><td>'+num(r.a,4)+'</td><td>'+num(r.mean)+'</td><td>'+num(r.radial_mean)+'</td></tr>').join('');
+ by('gain').textContent=num(opt.gain,2)+'% gain over offset';
+ by('detail').textContent='Showing outer radius '+num(R,4)+' L and '+(radius?'inner radius '+num(radius,4)+' L.':'an empty center.')+' The selected design has a target negative integral of '+num(rows[i].negative,6)+'.';
+ render();
+}
+for(let id of ['gap','design'])by(id).onchange=update;
+const selection=(xs,s)=>xs.map(x=>'<option '+(x===s?'selected':'')+'>'+x+'</option>').join('');
+by('cut').innerHTML=selection(data.vol.filter(r=>r.kind==='cube-fixed').map(r=>r.h),.025);
+function volume(){
+ const delta=Number(by('cut').value),j=+by('threshold').value,level=10**(j/40-2),st=by('steps');
+ by('level').value=Number(level.toPrecision(4)).toLocaleString('en-US');
+ const sets=['cube','ball'].map(k=>[data.curves[k+'-fixed-'+delta],data.vol.find(r=>r.kind===k+'-fixed'&&r.h===delta)]);
+ let top=Math.max(...sets.map(([s])=>s[0])),parts='<path d="M63 14V169H482" stroke="#718493" fill="none"/>';
+ for(let a=0;a<=8;a+=2)parts+='<text x="'+(63+a*52)+'" y="188" text-anchor="middle" fill="#364f61" font-size="12">'+10**(a-2)+'</text>';
+ parts+='<text x="275" y="210" font-size="13" text-anchor="middle">Threshold t (log scale)</text><text x="54" y="22" text-anchor="end" font-size="13">'+top.toPrecision(3)+'</text><text x="54" y="170" text-anchor="end" font-size="13">0</text>';
+ const colors=['#00685d','#c04917'];
+ by('occupancy').innerHTML=sets.map(([s,r],i)=>{
+  let points=s.map((v,k)=>(63+k*1.3)+','+(169-151*v/top)).join(' ');
+  parts+='<polyline stroke="'+colors[i]+'" stroke-width="2.8" points="'+points+'" fill="none"/>';
+  return '<tr><td style="color:'+colors[i]+'">'+['Cube','Sphere'][i]+'</td><td>'+r.negative.toPrecision(5)+'</td><td>'+s[j].toPrecision(5)+'</td></tr>';
+ }).join('');
+ st.innerHTML=parts+'<path stroke="#203850" stroke-dasharray="4 3" d="M'+(63+j*1.3)+' 14v155"/>';
+}
+by('cut').onchange=by('threshold').oninput=volume;
+function material(){
+ const T=+by('temp').value,sel=by('size'),size=+sel.value||10,all=data.mat.filter(r=>r.T===T),sizes=[...new Set(all.map(r=>r.nm/1000))];
+ sel.innerHTML=selection(sizes,sizes.includes(size)?size:sizes[0]);
+ by('metals').innerHTML=[...new Set(all.map(r=>r.model))].map(m=>{
+  let r=all.filter(r=>r.model===m&&r.nm===+sel.value*1000).sort((a,b)=>a.total-b.total)[0];
+  return '<tr><td>'+({PEC:'Ideal',Au:'Gold',Ag:'Silver',Al:'Aluminum'})[m]+'</td><td>'+num(r.a,4)+'</td><td>'+num(r.induced)+'</td><td>'+num(r.total)+'</td></tr>';
+ }).join('');
+}
+by('temp').onchange=by('size').onchange=material;update();volume();material();
+</script></html>
