@@ -9,8 +9,9 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 passage-chains-01 (56), passage-evolve-01 (438) and passage-check-01
 (94) completed. Exclude exterior residuals from length scoring. GPU
 passage-surface-01 (124), passage-de-01 (851) and passage-field-01 (227)
-completed. All four compactified integrals are positive. Start CPU
-passage-limit-01 for finer volume meshes, infinite guides and disk areas.
+completed. All four compactified integrals are positive. CPU
+passage-limit-01 is checking finer meshes and infinite guides. Add
+passage-area-01 for independent disk scores at wider openings.
 The two-card allocation is closed.
 
 ## Whole-device optimization
