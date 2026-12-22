@@ -1,0 +1,702 @@
+{
+  "mask-01": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-02": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-04": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-08": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-16": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-32": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-03": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-05": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-06": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-09": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-10": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-12": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-17": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-18": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-20": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-24": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-33": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-34": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-36": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-40": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-48": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-07": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-11": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-13": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-14": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-19": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-21": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-22": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-25": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-26": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-28": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-35": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-37": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-38": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-41": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-42": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-44": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-49": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-50": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-52": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-56": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-15": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-23": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-27": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-29": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-30": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-39": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-43": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-45": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-46": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-51": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-53": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-54": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-57": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-58": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-60": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-31": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-47": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-55": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-59": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-61": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-62": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "mask-63": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "gap-0.3": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.3,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.3
+  },
+  "gap-0.2": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.2,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.2
+  },
+  "gap-0.1": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.1,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "gap-0.075": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.075,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.075
+  },
+  "gap-0.05": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.05,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.05
+  },
+  "gap-0.025": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.025,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.025
+  },
+  "gap-0.01": {
+    "family": "channel",
+    "count": 6,
+    "params": [
+      0.01,
+      2.6
+    ],
+    "side": 0.3,
+    "floor": 0.01
+  }
+}

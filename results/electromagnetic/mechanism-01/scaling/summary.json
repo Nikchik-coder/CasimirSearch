@@ -1,0 +1,62 @@
+{
+  "id": "scaling-01",
+  "script": "scaling",
+  "rules": {
+    "low": {
+      "cells": 30,
+      "grid": 6,
+      "order": 20,
+      "mode": "graded",
+      "flip": false,
+      "flux": false,
+      "cutoff": 32.0
+    },
+    "high": {
+      "cells": 42,
+      "grid": 8,
+      "order": 28,
+      "mode": "graded",
+      "flip": false,
+      "flux": false,
+      "cutoff": 32.0
+    }
+  },
+  "calibration": {
+    "rwg": [
+      1.1379786002407855e-15,
+      1.1379786002407855e-15
+    ],
+    "flux": [
+      1.0130785099704553e-15,
+      1.0130785099704553e-15
+    ]
+  },
+  "attempts": [
+    {
+      "revision": "c9c7879730dd00ad798f86bb713da71f847024e8",
+      "wall_seconds": 200.98,
+      "exit": 0,
+      "peak_MiB": [
+        10205,
+        10265
+      ]
+    }
+  ],
+  "devices": [
+    {
+      "solves": 78,
+      "seconds": 188.2059273030609
+    },
+    {
+      "solves": 78,
+      "seconds": 187.30160677572712
+    }
+  ],
+  "evaluations": 156,
+  "gpu_hours": 0.11165555555555555,
+  "evaluation_gpu_hours": 0.1043076483552189,
+  "requests": {
+    "low": 78,
+    "high": 78
+  }
+}

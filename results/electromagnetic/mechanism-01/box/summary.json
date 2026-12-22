@@ -1,0 +1,92 @@
+{
+  "id": "box-01",
+  "script": "optimize_box",
+  "rules": {
+    "screen": {
+      "cells": 24,
+      "grid": 5,
+      "order": 16,
+      "mode": "graded",
+      "flip": false,
+      "flux": false,
+      "cutoff": 32.0
+    },
+    "medium": {
+      "cells": 38,
+      "grid": 8,
+      "order": 24,
+      "mode": "adaptive",
+      "flip": false,
+      "flux": false,
+      "cutoff": 32.0
+    },
+    "fine": {
+      "cells": 46,
+      "grid": 10,
+      "order": 32,
+      "mode": "graded",
+      "flip": false,
+      "flux": false,
+      "cutoff": 32.0
+    },
+    "edge": {
+      "cells": 50,
+      "grid": 10,
+      "order": 32,
+      "mode": "adaptive",
+      "flip": true,
+      "flux": false,
+      "cutoff": 32.0
+    },
+    "target": {
+      "cells": 48,
+      "grid": 14,
+      "order": 40,
+      "mode": "graded",
+      "flip": false,
+      "flux": false,
+      "cutoff": 40.0
+    }
+  },
+  "calibration": {
+    "rwg": [
+      1.1379786002407855e-15,
+      1.1379786002407855e-15
+    ],
+    "flux": [
+      1.0130785099704553e-15,
+      1.0130785099704553e-15
+    ]
+  },
+  "attempts": [
+    {
+      "revision": "9b49d8dc57b1ad2578a61eb42fcf76b64479701e",
+      "wall_seconds": 497.36,
+      "exit": 0,
+      "peak_MiB": [
+        13499,
+        16733
+      ]
+    }
+  ],
+  "devices": [
+    {
+      "solves": 428,
+      "seconds": 477.3365075937472
+    },
+    {
+      "solves": 427,
+      "seconds": 476.96357298083603
+    }
+  ],
+  "evaluations": 855,
+  "gpu_hours": 0.2763111111111111,
+  "evaluation_gpu_hours": 0.265083355715162,
+  "requests": {
+    "screen": 784,
+    "medium": 43,
+    "fine": 20,
+    "edge": 12,
+    "target": 12
+  }
+}

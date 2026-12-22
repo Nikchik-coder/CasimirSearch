@@ -1,0 +1,130 @@
+{
+  "id": "yee-01",
+  "script": "yee_study",
+  "rules": {
+    "uniform10": {
+      "density": 10,
+      "count": 6,
+      "period": 8.0,
+      "order": 28,
+      "cutoff": 32.0,
+      "spacing": 0.32,
+      "grading": 0.0,
+      "mask": null
+    },
+    "uniform14": {
+      "density": 14,
+      "count": 6,
+      "period": 8.0,
+      "order": 28,
+      "cutoff": 32.0,
+      "spacing": 0.32,
+      "grading": 0.0,
+      "mask": null
+    },
+    "uniform18": {
+      "density": 18,
+      "count": 6,
+      "period": 8.0,
+      "order": 28,
+      "cutoff": 32.0,
+      "spacing": 0.32,
+      "grading": 0.0,
+      "mask": null
+    },
+    "graded14": {
+      "density": 14,
+      "count": 6,
+      "period": 8.0,
+      "order": 28,
+      "cutoff": 32.0,
+      "spacing": 0.32,
+      "grading": 0.55,
+      "mask": null
+    },
+    "graded18": {
+      "density": 18,
+      "count": 6,
+      "period": 8.0,
+      "order": 28,
+      "cutoff": 32.0,
+      "spacing": 0.32,
+      "grading": 0.55,
+      "mask": null
+    },
+    "period": {
+      "density": 18,
+      "count": 6,
+      "period": 10.0,
+      "order": 28,
+      "cutoff": 32.0,
+      "spacing": 0.32,
+      "grading": 0.55,
+      "mask": null
+    },
+    "frequency": {
+      "density": 18,
+      "count": 6,
+      "period": 8.0,
+      "order": 40,
+      "cutoff": 40.0,
+      "spacing": 0.26,
+      "grading": 0.55,
+      "mask": null
+    },
+    "probes": {
+      "density": 18,
+      "count": 8,
+      "period": 8.0,
+      "order": 28,
+      "cutoff": 32.0,
+      "spacing": 0.32,
+      "grading": 0.55,
+      "mask": null
+    }
+  },
+  "calibration": {
+    "weld": [
+      1.7763568394002505e-15,
+      1.7763568394002505e-15
+    ],
+    "open": [
+      7.993605777301127e-15,
+      7.993605777301127e-15
+    ]
+  },
+  "attempts": [
+    {
+      "revision": "88858348746832c729f5eb881573618a84f4d9ec",
+      "wall_seconds": 53.54,
+      "exit": 0,
+      "peak_MiB": [
+        5801,
+        5991
+      ]
+    }
+  ],
+  "devices": [
+    {
+      "solves": 26,
+      "seconds": 37.15271437074989
+    },
+    {
+      "solves": 26,
+      "seconds": 44.47139034792781
+    }
+  ],
+  "evaluations": 52,
+  "gpu_hours": 0.029744444444444445,
+  "evaluation_gpu_hours": 0.022673362421854918,
+  "requests": {
+    "uniform10": 8,
+    "uniform14": 8,
+    "uniform18": 8,
+    "graded14": 8,
+    "graded18": 8,
+    "period": 4,
+    "frequency": 4,
+    "probes": 4
+  }
+}

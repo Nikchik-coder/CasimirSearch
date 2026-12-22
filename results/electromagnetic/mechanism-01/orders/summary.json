@@ -1,0 +1,64 @@
+{
+  "id": "yee-orders-01",
+  "script": "yee_orders",
+  "rules": {
+    "uniform14": {
+      "density": 14,
+      "count": 6,
+      "period": 8.0,
+      "order": 28,
+      "cutoff": 32.0,
+      "spacing": 0.32,
+      "grading": 0.0,
+      "mask": null
+    },
+    "graded18": {
+      "density": 18,
+      "count": 6,
+      "period": 8.0,
+      "order": 28,
+      "cutoff": 32.0,
+      "spacing": 0.32,
+      "grading": 0.55,
+      "mask": null
+    }
+  },
+  "calibration": {
+    "weld": [
+      1.7763568394002505e-15,
+      1.7763568394002505e-15
+    ],
+    "open": [
+      7.993605777301127e-15,
+      7.993605777301127e-15
+    ]
+  },
+  "attempts": [
+    {
+      "revision": "88858348746832c729f5eb881573618a84f4d9ec",
+      "wall_seconds": 57.36,
+      "exit": 0,
+      "peak_MiB": [
+        5751,
+        5513
+      ]
+    }
+  ],
+  "devices": [
+    {
+      "solves": 64,
+      "seconds": 44.75579632539302
+    },
+    {
+      "solves": 62,
+      "seconds": 43.92553092772141
+    }
+  ],
+  "evaluations": 126,
+  "gpu_hours": 0.03186666666666667,
+  "evaluation_gpu_hours": 0.024633702014754007,
+  "requests": {
+    "uniform14": 63,
+    "graded18": 63
+  }
+}

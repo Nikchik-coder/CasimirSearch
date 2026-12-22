@@ -1,0 +1,254 @@
+{
+  "mask-01": {
+    "side": 0.3,
+    "included": 1
+  },
+  "mask-02": {
+    "side": 0.3,
+    "included": 2
+  },
+  "mask-03": {
+    "side": 0.3,
+    "included": 3
+  },
+  "mask-04": {
+    "side": 0.3,
+    "included": 4
+  },
+  "mask-05": {
+    "side": 0.3,
+    "included": 5
+  },
+  "mask-06": {
+    "side": 0.3,
+    "included": 6
+  },
+  "mask-07": {
+    "side": 0.3,
+    "included": 7
+  },
+  "mask-08": {
+    "side": 0.3,
+    "included": 8
+  },
+  "mask-09": {
+    "side": 0.3,
+    "included": 9
+  },
+  "mask-10": {
+    "side": 0.3,
+    "included": 10
+  },
+  "mask-11": {
+    "side": 0.3,
+    "included": 11
+  },
+  "mask-12": {
+    "side": 0.3,
+    "included": 12
+  },
+  "mask-13": {
+    "side": 0.3,
+    "included": 13
+  },
+  "mask-14": {
+    "side": 0.3,
+    "included": 14
+  },
+  "mask-15": {
+    "side": 0.3,
+    "included": 15
+  },
+  "mask-16": {
+    "side": 0.3,
+    "included": 16
+  },
+  "mask-17": {
+    "side": 0.3,
+    "included": 17
+  },
+  "mask-18": {
+    "side": 0.3,
+    "included": 18
+  },
+  "mask-19": {
+    "side": 0.3,
+    "included": 19
+  },
+  "mask-20": {
+    "side": 0.3,
+    "included": 20
+  },
+  "mask-21": {
+    "side": 0.3,
+    "included": 21
+  },
+  "mask-22": {
+    "side": 0.3,
+    "included": 22
+  },
+  "mask-23": {
+    "side": 0.3,
+    "included": 23
+  },
+  "mask-24": {
+    "side": 0.3,
+    "included": 24
+  },
+  "mask-25": {
+    "side": 0.3,
+    "included": 25
+  },
+  "mask-26": {
+    "side": 0.3,
+    "included": 26
+  },
+  "mask-27": {
+    "side": 0.3,
+    "included": 27
+  },
+  "mask-28": {
+    "side": 0.3,
+    "included": 28
+  },
+  "mask-29": {
+    "side": 0.3,
+    "included": 29
+  },
+  "mask-30": {
+    "side": 0.3,
+    "included": 30
+  },
+  "mask-31": {
+    "side": 0.3,
+    "included": 31
+  },
+  "mask-32": {
+    "side": 0.3,
+    "included": 32
+  },
+  "mask-33": {
+    "side": 0.3,
+    "included": 33
+  },
+  "mask-34": {
+    "side": 0.3,
+    "included": 34
+  },
+  "mask-35": {
+    "side": 0.3,
+    "included": 35
+  },
+  "mask-36": {
+    "side": 0.3,
+    "included": 36
+  },
+  "mask-37": {
+    "side": 0.3,
+    "included": 37
+  },
+  "mask-38": {
+    "side": 0.3,
+    "included": 38
+  },
+  "mask-39": {
+    "side": 0.3,
+    "included": 39
+  },
+  "mask-40": {
+    "side": 0.3,
+    "included": 40
+  },
+  "mask-41": {
+    "side": 0.3,
+    "included": 41
+  },
+  "mask-42": {
+    "side": 0.3,
+    "included": 42
+  },
+  "mask-43": {
+    "side": 0.3,
+    "included": 43
+  },
+  "mask-44": {
+    "side": 0.3,
+    "included": 44
+  },
+  "mask-45": {
+    "side": 0.3,
+    "included": 45
+  },
+  "mask-46": {
+    "side": 0.3,
+    "included": 46
+  },
+  "mask-47": {
+    "side": 0.3,
+    "included": 47
+  },
+  "mask-48": {
+    "side": 0.3,
+    "included": 48
+  },
+  "mask-49": {
+    "side": 0.3,
+    "included": 49
+  },
+  "mask-50": {
+    "side": 0.3,
+    "included": 50
+  },
+  "mask-51": {
+    "side": 0.3,
+    "included": 51
+  },
+  "mask-52": {
+    "side": 0.3,
+    "included": 52
+  },
+  "mask-53": {
+    "side": 0.3,
+    "included": 53
+  },
+  "mask-54": {
+    "side": 0.3,
+    "included": 54
+  },
+  "mask-55": {
+    "side": 0.3,
+    "included": 55
+  },
+  "mask-56": {
+    "side": 0.3,
+    "included": 56
+  },
+  "mask-57": {
+    "side": 0.3,
+    "included": 57
+  },
+  "mask-58": {
+    "side": 0.3,
+    "included": 58
+  },
+  "mask-59": {
+    "side": 0.3,
+    "included": 59
+  },
+  "mask-60": {
+    "side": 0.3,
+    "included": 60
+  },
+  "mask-61": {
+    "side": 0.3,
+    "included": 61
+  },
+  "mask-62": {
+    "side": 0.3,
+    "included": 62
+  },
+  "mask-63": {
+    "side": 0.3,
+    "included": 63
+  }
+}

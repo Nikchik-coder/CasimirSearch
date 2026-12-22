@@ -1,0 +1,548 @@
+{
+  "nested-2-0.1": {
+    "family": "nested",
+    "count": 2,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "asymmetric-2-0.1": {
+    "family": "asymmetric",
+    "count": 2,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "segments-2-0.1": {
+    "family": "segments",
+    "count": 2,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "nested-3-0.1": {
+    "family": "nested",
+    "count": 3,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "asymmetric-3-0.1": {
+    "family": "asymmetric",
+    "count": 3,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "segments-3-0.1": {
+    "family": "segments",
+    "count": 3,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "nested-4-0.1": {
+    "family": "nested",
+    "count": 4,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "asymmetric-4-0.1": {
+    "family": "asymmetric",
+    "count": 4,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "segments-4-0.1": {
+    "family": "segments",
+    "count": 4,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "tetrahedron-4-0.1": {
+    "family": "tetrahedron",
+    "count": 4,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "nested-5-0.1": {
+    "family": "nested",
+    "count": 5,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "asymmetric-5-0.1": {
+    "family": "asymmetric",
+    "count": 5,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "segments-5-0.1": {
+    "family": "segments",
+    "count": 5,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "nested-6-0.1": {
+    "family": "nested",
+    "count": 6,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "asymmetric-6-0.1": {
+    "family": "asymmetric",
+    "count": 6,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "segments-6-0.1": {
+    "family": "segments",
+    "count": 6,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "cube-6-0.1": {
+    "family": "cube",
+    "count": 6,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "nested-8-0.1": {
+    "family": "nested",
+    "count": 8,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "asymmetric-8-0.1": {
+    "family": "asymmetric",
+    "count": 8,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "segments-8-0.1": {
+    "family": "segments",
+    "count": 8,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "octahedron-8-0.1": {
+    "family": "octahedron",
+    "count": 8,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "nested-12-0.1": {
+    "family": "nested",
+    "count": 12,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "asymmetric-12-0.1": {
+    "family": "asymmetric",
+    "count": 12,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "segments-12-0.1": {
+    "family": "segments",
+    "count": 12,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "concentric-12-0.1": {
+    "family": "concentric",
+    "count": 12,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "dodecahedron-12-0.1": {
+    "family": "dodecahedron",
+    "count": 12,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "nested-16-0.1": {
+    "family": "nested",
+    "count": 16,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "asymmetric-16-0.1": {
+    "family": "asymmetric",
+    "count": 16,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "segments-16-0.1": {
+    "family": "segments",
+    "count": 16,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "concentric-16-0.1": {
+    "family": "concentric",
+    "count": 16,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "nested-20-0.1": {
+    "family": "nested",
+    "count": 20,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "asymmetric-20-0.1": {
+    "family": "asymmetric",
+    "count": 20,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "segments-20-0.1": {
+    "family": "segments",
+    "count": 20,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "concentric-20-0.1": {
+    "family": "concentric",
+    "count": 20,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "icosahedron-20-0.1": {
+    "family": "icosahedron",
+    "count": 20,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "nested-32-0.1": {
+    "family": "nested",
+    "count": 32,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "asymmetric-32-0.1": {
+    "family": "asymmetric",
+    "count": 32,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "segments-32-0.1": {
+    "family": "segments",
+    "count": 32,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "concentric-32-0.1": {
+    "family": "concentric",
+    "count": 32,
+    "params": [],
+    "side": 0.3,
+    "floor": 0.1
+  },
+  "nested-2-1.0": {
+    "family": "nested",
+    "count": 2,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "asymmetric-2-1.0": {
+    "family": "asymmetric",
+    "count": 2,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "segments-2-1.0": {
+    "family": "segments",
+    "count": 2,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "nested-3-1.0": {
+    "family": "nested",
+    "count": 3,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "asymmetric-3-1.0": {
+    "family": "asymmetric",
+    "count": 3,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "segments-3-1.0": {
+    "family": "segments",
+    "count": 3,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "nested-4-1.0": {
+    "family": "nested",
+    "count": 4,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "asymmetric-4-1.0": {
+    "family": "asymmetric",
+    "count": 4,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "segments-4-1.0": {
+    "family": "segments",
+    "count": 4,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "tetrahedron-4-1.0": {
+    "family": "tetrahedron",
+    "count": 4,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "nested-5-1.0": {
+    "family": "nested",
+    "count": 5,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "asymmetric-5-1.0": {
+    "family": "asymmetric",
+    "count": 5,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "segments-5-1.0": {
+    "family": "segments",
+    "count": 5,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "nested-6-1.0": {
+    "family": "nested",
+    "count": 6,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "asymmetric-6-1.0": {
+    "family": "asymmetric",
+    "count": 6,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "segments-6-1.0": {
+    "family": "segments",
+    "count": 6,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "cube-6-1.0": {
+    "family": "cube",
+    "count": 6,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "nested-8-1.0": {
+    "family": "nested",
+    "count": 8,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "asymmetric-8-1.0": {
+    "family": "asymmetric",
+    "count": 8,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "segments-8-1.0": {
+    "family": "segments",
+    "count": 8,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "octahedron-8-1.0": {
+    "family": "octahedron",
+    "count": 8,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "nested-12-1.0": {
+    "family": "nested",
+    "count": 12,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "asymmetric-12-1.0": {
+    "family": "asymmetric",
+    "count": 12,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "segments-12-1.0": {
+    "family": "segments",
+    "count": 12,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "concentric-12-1.0": {
+    "family": "concentric",
+    "count": 12,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "dodecahedron-12-1.0": {
+    "family": "dodecahedron",
+    "count": 12,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "nested-16-1.0": {
+    "family": "nested",
+    "count": 16,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "asymmetric-16-1.0": {
+    "family": "asymmetric",
+    "count": 16,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "segments-16-1.0": {
+    "family": "segments",
+    "count": 16,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "concentric-16-1.0": {
+    "family": "concentric",
+    "count": 16,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "nested-20-1.0": {
+    "family": "nested",
+    "count": 20,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "asymmetric-20-1.0": {
+    "family": "asymmetric",
+    "count": 20,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "segments-20-1.0": {
+    "family": "segments",
+    "count": 20,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "concentric-20-1.0": {
+    "family": "concentric",
+    "count": 20,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "icosahedron-20-1.0": {
+    "family": "icosahedron",
+    "count": 20,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "nested-32-1.0": {
+    "family": "nested",
+    "count": 32,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "asymmetric-32-1.0": {
+    "family": "asymmetric",
+    "count": 32,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "segments-32-1.0": {
+    "family": "segments",
+    "count": 32,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  },
+  "concentric-32-1.0": {
+    "family": "concentric",
+    "count": 32,
+    "params": [],
+    "side": 0.3,
+    "floor": 1.0
+  }
+}
