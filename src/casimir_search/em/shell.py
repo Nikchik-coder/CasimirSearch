@@ -1,0 +1,228 @@
+"""Conforming cubed-sphere charts and geometric certificates for the PEC shells."""
+
+from dataclasses import dataclass
+from itertools import product
+
+import numpy as np
+from scipy.optimize import brentq
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+
+from .mesh import Surface
+from .rounded_family import area, radius, sdf
+
+H = 0.35
+
+
+@dataclass(frozen=True)
+class Shell:
+    k: float
+    side: float = 0.30
+    port: float = 0.0
+    gap: float = 0.0
+    modes: tuple = ()
+    refit: bool = False
+
+    @property
+    def kind(self):
+        return "C" if self.gap else "B" if self.port else "A"
+
+    def __post_init__(self):
+        radius(self.k, self.side)
+        if not (0 <= self.port <= 0.20 and 0 <= self.gap <= 0.10) or (
+            self.port and self.gap
+        ):
+            raise ValueError("Choose ports or segmentation")
+
+
+def dot(x, y):
+    return np.einsum("...i,...i->...", x, y)
+
+
+def clearance(mesh, t):
+    """Minimum distance between exterior triangles and the axis-aligned cube.
+
+    A closest pair either includes a triangle edge or projects a supporting
+    box corner to a face interior. For parallel features with overlap one
+    of these two cases attains the same distance. Reject intersections by
+    requiring a separating coordinate on every input triangle.
+    """
+    lower = np.maximum(np.maximum(mesh.min(1), -mesh.max(1)), 0.0)
+    if np.any(lower.max(1) <= t):
+        raise ValueError("Chart does not separate from target")
+    p = mesh.reshape(-1, 3)
+    best = np.linalg.norm(np.maximum(abs(p) - t, 0), axis=1).min()
+    mesh = mesh[np.linalg.norm(np.maximum(lower - t, 0), axis=1) < best]
+    if not len(mesh):
+        return float(best)
+    a, b, c = mesh.transpose(1, 0, 2)
+    n = np.cross(b - a, c - a)
+    n /= np.linalg.norm(n, axis=1)[:, None]
+    n *= np.sign(dot(n, a))[:, None]
+    corner = t * np.sign(n)
+    d = dot(n, a - corner)
+    p = corner + n * d[:, None]
+    inside = np.logical_and.reduce(
+        [
+            dot(np.cross(y - x, p - x), n) * np.sign(dot(np.cross(b - a, c - a), n))
+            >= -1e-14
+            for x, y in ((a, b), (b, c), (c, a))
+        ]
+    )
+    best = np.min(d[inside & (d > 0)], initial=best)
+    x = mesh.reshape(-1, 3)
+    delta = (np.roll(mesh, 1, axis=1) - mesh).reshape(-1, 3)
+    # Each active coordinate set gives one stationary point of the
+    # convex piecewise quadratic. A constant interval is attained at a
+    # breakpoint, covered by one of the adjacent active sets or endpoints.
+    for sign in product((-1, 0, 1), repeat=3):
+        if not any(sign):
+            continue
+        s = np.array(sign)
+        valid = np.all((s == 0) | (np.maximum(s * x, s * (x + delta)) > t), axis=1)
+        if not valid.any():
+            continue
+        u = x[valid]
+        v = delta[valid]
+        w = v * (s != 0)
+        q = np.clip(dot(t * s - u, w) / np.maximum(dot(w, w), 1e-30), 0.0, 1.0)
+        nearest = np.maximum(abs(u + q[:, None] * v) - t, 0.0)
+        best = min(best, np.sqrt(dot(nearest, nearest).min()))
+    return float(best)
+
+
+def topology(faces):
+    vertices, i = np.unique(faces.reshape(-1, 3), axis=0, return_inverse=True)
+    ids = i.reshape(-1, 3)
+    pairs = np.column_stack([ids.ravel(), np.roll(ids, 1, axis=1).ravel()])
+    edges, counts = np.unique(np.sort(pairs, axis=1), axis=0, return_counts=True)
+    if counts.max() > 2 or len(np.unique(pairs, axis=0)) != len(pairs):
+        raise ValueError("Inconsistent winding or non-manifold mesh")
+    matrix = coo_matrix((np.ones(len(edges)), edges.T), shape=(len(vertices),) * 2)
+    return (
+        int(connected_components(matrix, directed=False, return_labels=False)),
+        int((counts == 1).sum()),
+        len(vertices) - len(edges) + len(faces),
+    )
+
+
+def chart(s, n, grade=0.0):
+    """Shared outer coordinates. On a segmented patch x−|y| and x−|z| ≥ gap/√2."""
+    u = np.linspace(-1, 1, n + 1)
+    if grade:
+        u = np.tanh(grade * u) / np.tanh(grade)
+    u = np.tan(u * np.pi / 4)
+    y, z = np.meshgrid(u, u, indexing="ij")
+    a = s.gap / np.sqrt(2)
+
+    def points(x):
+        return np.stack([x, y * (x - a), z * (x - a)], axis=-1)
+
+    lo = np.full_like(y, a)
+    hi = np.full_like(y, 2.0)
+    for _ in range(50):
+        mid = (lo + hi) / 2
+        keep = sdf(points(mid), s.k, s.side) < 0
+        lo = np.where(keep, mid, lo)
+        hi = np.where(keep, hi, mid)
+    return points((lo + hi) / 2)
+
+
+def grid_faces(nodes, flip=False):
+    a, b, c, d = nodes[:-1, :-1], nodes[1:, :-1], nodes[1:, 1:], nodes[:-1, 1:]
+    i, j = np.indices(a.shape[:2])
+    # Mirror-related diagonals and consistent orientation.
+    alt = ((i < len(a) // 2) ^ (j < a.shape[1] // 2)) ^ flip
+    p = np.stack([a, b, c, a, c, d], axis=2)
+    q = np.stack([a, b, d, b, c, d], axis=2)
+    return np.where(alt[:, :, None, None], q, p).reshape(-1, 3, 3)
+
+
+def assemble(s, n, flip, grade):
+    if n % 2 or n < 2 or n > 18:
+        raise ValueError("Expected an even shell resolution in [2,18]")
+    nodes = chart(s, n, grade)
+    base = grid_faces(nodes, flip)
+    bodies = []
+    for axis, sign in product(range(3), (-1, 1)):
+        tri = base.copy()
+        if axis == 2 and s.port:
+            tri = bored(nodes, s, n, flip)
+        tri[:, :, 0] *= sign
+        if sign == -1:
+            tri = tri[:, ::-1]
+        bodies.append(np.roll(tri, axis, axis=2))
+    mesh = (
+        np.round(np.array(bodies), 12)
+        if not s.port
+        else [np.round(v, 12) for v in bodies]
+    )
+    if s.modes:
+        from .radial import deform
+
+        mesh = deform(mesh, s)
+    return mesh
+
+
+def build(s, n, flip=False, grade=0.0):
+    pieces = assemble(s, n, flip, grade)
+    mesh = np.concatenate(pieces)
+    t = s.side / 2
+    raw = clearance(mesh, t)
+    scale = 1.0
+    if raw < H - 1e-11 or (s.refit and raw > H + 1e-11):
+        # A shrink is only allowed where the seam or bore permits it.
+        lower = max(0.85, H / raw) if raw > H else 1.0
+        scale = brentq(
+            lambda f: clearance(mesh * f, t) - H,
+            lower,
+            max(1.0, H / raw) + 1e-10,
+            xtol=1.0e-12,
+        )
+    if scale < 1.0 - 1e-9 and (s.gap or s.port):
+        raise ValueError("Refit requires oversizing the cut")
+    pieces = [v * scale for v in pieces]
+    mesh = np.concatenate(pieces)
+    count, rim, chi = topology(mesh)
+    if (count, chi) != {"A": (1, 2), "B": (1, 0), "C": (6, 6)}[s.kind] or bool(rim) != (
+        s.kind != "A"
+    ):
+        raise ValueError("Unexpected topology")
+    a, b, c = mesh.transpose(1, 0, 2)
+    size = float(np.linalg.norm(np.cross(b - a, c - a), axis=1).sum() / 2)
+    distance = clearance(mesh, t)
+    if size > 18 + 1e-10 or distance < H - 1e-9:
+        raise ValueError("Infeasible shell")
+    info = {
+        "area": size,
+        "parent_area": area(s.k, s.side),
+        "clearance": distance,
+        "chord_clearance": raw,
+        "scale": scale,
+        "components": count,
+        "rim": rim,
+        "faces": len(mesh),
+        "gap": s.gap * scale,
+        "diameter": s.port * scale,
+    }
+    return [Surface(v) for v in (pieces if s.gap else [mesh])], info
+
+
+def bored(nodes, s, n, flip):
+    """Cylinder-conforming annulus. Its inner polygon circumscribes the requested bore."""
+    ring = np.vstack([nodes[:-1, 0], nodes[-1, :-1], nodes[:0:-1, -1], nodes[0, :0:-1]])
+    angle = -0.75 * np.pi + np.arange(4 * n) * np.pi / (2 * n)
+    radius0 = s.port / (2 * np.cos(np.pi / (4 * n)))
+    inner = radius0 * np.stack([np.cos(angle), np.sin(angle)], axis=1)
+    rings = [ring]
+    for f in np.linspace(0, 1, n // 2 + 1)[1:]:
+        yz = (1 - f) * ring[:, 1:] + f * inner
+        rem = radius(s.k, s.side) ** 2 - np.sum(
+            np.maximum(abs(yz) - s.k, 0.0) ** 2, axis=1
+        )
+        x = s.k + np.sqrt(np.maximum(rem, 0.0))
+        rings.append(np.column_stack([x, yz]))
+    nodes = np.array(rings)
+    return grid_faces(
+        np.concatenate([nodes, nodes[:, :1]], axis=1).transpose(1, 0, 2), flip
+    )

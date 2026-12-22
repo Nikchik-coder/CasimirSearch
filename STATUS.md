@@ -5,7 +5,7 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Clearance-matched shells
 
-Run `controls-01` will recompute the kit references. First field test
+Run `controls-01` reproduced the references and crossing at 0.32898343. First field test in `shells-01`
 is the uniformly offset shell followed by both endpoints. Area ≤ 18 L².
 
 ## Phase 6
