@@ -1,0 +1,123 @@
+{
+  "device-check-01": {
+    "revision": "2a1c8e98237ae664141a9745627b224c2e648ccf",
+    "exit": 0,
+    "start": "Tue Dec 22 11:54:06 UTC 2026",
+    "end": "Tue Dec 22 11:54:07 UTC 2026",
+    "seconds": 1.0,
+    "python": "Python 3.12.14",
+    "numpy_scipy": "2.5.5 1.18.1",
+    "exports": []
+  },
+  "device-search-01": {
+    "revision": "2a1c8e98237ae664141a9745627b224c2e648ccf",
+    "exit": 0,
+    "start": "Tue Dec 22 11:54:06 UTC 2026",
+    "end": "Tue Dec 22 11:54:10 UTC 2026",
+    "seconds": 4.0,
+    "python": "Python 3.12.14",
+    "numpy_scipy": "2.5.5 1.18.1",
+    "exports": [
+      "grid",
+      "polished"
+    ]
+  },
+  "device-final-01": {
+    "revision": "2a1c8e98237ae664141a9745627b224c2e648ccf",
+    "exit": 0,
+    "start": "Tue Dec 22 11:54:31 UTC 2026",
+    "end": "Tue Dec 22 11:54:32 UTC 2026",
+    "seconds": 1.0,
+    "python": "Python 3.12.14",
+    "numpy_scipy": "2.5.5 1.18.1",
+    "exports": []
+  },
+  "device-final-02": {
+    "revision": "2a1c8e98237ae664141a9745627b224c2e648ccf",
+    "exit": 0,
+    "start": "Tue Dec 22 11:55:30 UTC 2026",
+    "end": "Tue Dec 22 11:55:35 UTC 2026",
+    "seconds": 5.0,
+    "python": "Python 3.12.14",
+    "numpy_scipy": "2.5.5 1.18.1",
+    "exports": [
+      "verified",
+      "zeros",
+      "profiles"
+    ]
+  },
+  "device-material-01": {
+    "revision": "7ca1231984388d1c8faa10f6ba003c39f1599d64",
+    "exit": 1,
+    "start": "Tue Dec 22 12:00:05 UTC 2026",
+    "end": "Tue Dec 22 12:00:06 UTC 2026",
+    "seconds": 1.0,
+    "python": "Python 3.12.14",
+    "numpy_scipy": "2.5.5 1.18.1",
+    "exports": []
+  },
+  "device-material-02": {
+    "revision": "8c7f3e9e22fb3bb97222b2ad9a3db799c20f2cc6",
+    "exit": 0,
+    "start": "Tue Dec 22 12:01:32 UTC 2026",
+    "end": "Tue Dec 22 12:01:44 UTC 2026",
+    "seconds": 12.0,
+    "python": "Python 3.12.14",
+    "numpy_scipy": "2.5.5 1.18.1",
+    "exports": [
+      "films",
+      "roughness",
+      "thermal_films",
+      "tolerance"
+    ]
+  },
+  "device-audit-01": {
+    "revision": "da6b40eaefddd0ede47cc32b965067a17fb1b2ff",
+    "exit": 0,
+    "start": "Tue Dec 22 12:06:46 UTC 2026",
+    "end": "Tue Dec 22 12:06:50 UTC 2026",
+    "seconds": 4.0,
+    "python": "Python 3.12.14",
+    "numpy_scipy": "2.5.5 1.18.1",
+    "exports": [
+      "wide",
+      "independent",
+      "packing",
+      "fixed",
+      "tails",
+      "cpu_bloch"
+    ]
+  },
+  "device-lattice-01": {
+    "cases": 68,
+    "attempts": [
+      {
+        "revision": "5460c8ae8772bdaf0a50328efa6fa97b48ddc22f",
+        "start": "Tue Dec 22 11:58:30 UTC 2026",
+        "end": "Tue Dec 22 11:59:03 UTC 2026",
+        "seconds": 33.0,
+        "peak_MiB": [
+          2181.0,
+          2181.0
+        ],
+        "versions": "['2.5.5', '1.18.1', '13.6.0']"
+      }
+    ]
+  },
+  "device-cells-01": {
+    "cases": 335,
+    "attempts": [
+      {
+        "revision": "bed1189658b6364ff25ee75f7dc61930f6554ef7",
+        "start": "Tue Dec 22 12:04:33 UTC 2026",
+        "end": "Tue Dec 22 12:06:18 UTC 2026",
+        "seconds": 105.0,
+        "peak_MiB": [
+          3213.0,
+          3103.0
+        ],
+        "versions": "['2.5.5', '1.18.1', '13.6.0']"
+      }
+    ]
+  }
+}
