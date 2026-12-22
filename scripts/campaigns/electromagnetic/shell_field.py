@@ -42,7 +42,9 @@ def probes(side, grid):
 
 
 def evaluate(s, level, rt, spectrum=None):
-    bodies, info = build(s, level.n, level.flip, level.grade)
+    # Only the analytic collocation grid can exceed the dense panel limit.
+    mesh_n = min(18, level.n) if level.solver == "dual" else level.n
+    bodies, info = build(s, mesh_n, level.flip, level.grade)
     if s.target == "cube":
         points, w = probes(s.side, level.grid)
     else:

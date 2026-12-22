@@ -45,8 +45,11 @@ def lift(u, modes):
     """Signed controls are squared for a smooth nonnegative displacement."""
     tag, *values = modes
     if tag in ("bump", "pit"):
-        amp, i = values
-        z = np.maximum(0.0, 1.0 - (1 - u @ unit(SITES[int(i)])) / 0.14) ** 3
+        amp, i, *radius = values
+        width = radius[0] if radius else 0.14
+        if not 0 < width < 1:
+            raise ValueError("Invalid cap")
+        z = np.maximum(0.0, 1.0 - (1 - u @ unit(SITES[int(i)])) / width) ** 3
         return amp * (z if tag == "bump" else 1 - z)
     if tag == "zones":
         # Cubic invariants, independent weights at face, edge and corner.

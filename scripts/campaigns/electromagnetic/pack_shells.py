@@ -13,7 +13,17 @@ from shell_field import probes, summarize
 from casimir_search.em.shell import Shell, build
 from casimir_search.em.targets import sample
 
-RUNS = ("shells", "sources", "cuts", "verify", "check", "free", "targets", "bridges")
+RUNS = (
+    "shells",
+    "sources",
+    "cuts",
+    "verify",
+    "check",
+    "free",
+    "targets",
+    "bridges",
+    "local",
+)
 BOUNDS = ("relaxation", "clipped", "skew", "envelope_trace")
 
 

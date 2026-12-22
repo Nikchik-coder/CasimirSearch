@@ -5,12 +5,12 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Clearance-matched shells
 
-Runs `controls-01` through `verify-01` establish the controls. Keep the
-failed electric dipole control. Run `check-01` found 98 positive bump costs.
-Run `free-01` finished. A mesh gain reversed with analytic geometry.
-Run `limits-01` found −0.56334146 for a spherical target at equal volume.
-Run `targets-01` is checking eight targets. Next use `bridges-01` for
-a common scale, topology probes and a Maxwell operator relaxation.
+Runs `controls-01` through `targets-01` passed field replay. Preserve
+the failed electric dipole control, early port artifact and reversals
+between mesh and source rankings. All nine targets favored their offsets
+in high-accuracy source comparisons. Run `bridges-01` tests matched
+meshes and the operator relaxation. Next `local-01` narrows the cap
+support and increases the collocation resolution through n=22.
 
 ## Phase 6
 

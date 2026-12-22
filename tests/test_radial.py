@@ -190,3 +190,13 @@ class RadialTests(unittest.TestCase):
             x = build(test, 12)[1]
             self.assertAlmostEqual(build(s, 12)[1]["scale"], x["scale"])
             self.assertAlmostEqual(x["diameter"], d)
+
+    def test_support(self):
+        from casimir_search.em.radial import lift
+
+        u = unit(SITES)
+        narrow = lift(u, ("bump", 0.0025, 0, 0.035))
+        wide = lift(u, ("bump", 0.0025, 0))
+        self.assertAlmostEqual(narrow[0], 0.0025)
+        self.assertTrue(np.all(narrow <= wide + 1e-14))
+        self.assertGreater(wide.sum(), narrow.sum())
