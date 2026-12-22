@@ -776,3 +776,111 @@ data do not require a browser or external library to inspect.
   In `disks.csv`, `saturated` indicates a radius limited by the sampling
   edge. `leaders.csv` ranks the four finalists at fixed access for the
   four axial metrics and the variable-diameter disks separately.
+## Smooth tunnels
+
+[Evidence](../../../results/electromagnetic/tunnels-01/README.md) ·
+[Maxwell response and bounds](../../../research/electromagnetic/TUNNELS.md) ·
+[Manifest](../../../results/electromagnetic/tunnels-01/manifest.json)
+
+To reanalyze the published tables, run the following in a clean checkout.
+The second script embeds the traces in a standalone interactive HTML file.
+
+```bash
+em=scripts/campaigns/electromagnetic
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+.venv/bin/python "$em/tunnel_analysis.py"
+.venv/bin/python "$em/tunnel_report.py"
+```
+
+For a fresh campaign use a separate clean checkout with an empty
+`runs/electromagnetic` tree. Preserve existing runs. The names below
+are used by downstream scripts to read finalists. The original GPU
+allocation is closed. Schedule GPU commands only within a new approved
+allocation on idle cards. CPU jobs use 6–12 single-threaded workers.
+The recorded revisions and versions are in the manifest.
+
+```bash
+set -eu
+py=.venv/bin/python
+base=runs/electromagnetic
+mkdir -p "$base"
+run_tunnel_cpu() (
+    export CUDA_VISIBLE_DEVICES=""
+    ulimit -v 6291456
+    out="$base/tunnel-$1-01"
+    job="$em/controls/tunnel_$1.py"
+    mkdir "$out"
+    {
+        git rev-parse HEAD
+        date -u
+        echo "$py -u $job $out"
+        "$py" -V
+        "$py" -c 'import numpy,scipy; print(numpy.__version__,scipy.__version__)'
+        rc=0
+        timeout -k 5s 900s "$py" -u "$job" "$out" > "$out/log" 2>&1 || rc=$?
+        echo "$rc" > "$out/exit"
+        date -u
+    } > "$out/manifest"
+    exit "$rc"
+)
+run_tunnel_cpu grid
+run_tunnel_cpu modes
+run_tunnel_cpu weak
+run_tunnel_cpu limit
+run_tunnel_cpu coated
+run_tunnel_cpu ends
+# Example launch caps in seconds. Enforce the shared allocation separately.
+CUDA_VISIBLE_DEVICES=0,1 bash "$em/topology.sh" tunnel-search-01 tunnel_gpu 500
+CUDA_VISIBLE_DEVICES=0,1 bash "$em/topology.sh" tunnel-refine-01 tunnel_refine 500
+run_tunnel_cpu pair
+CUDA_VISIBLE_DEVICES=0,1 bash "$em/topology.sh" tunnel-twist-01 tunnel_twist 600
+mkdir "$base/pack-tunnels-01"
+"$py" "$em/pack_tunnels.py" "$base/pack-tunnels-01" "$base"
+```
+
+Review the portable CSVs and JSON before admitting them to a new result
+directory. The packer asserts counts from this run. Checkpoint order,
+software versions and near-tied rankings can change across hardware.
+Review differences rather than replacing historical results.
+The reporting scripts target `tunnels-01`. To analyze a distinct replay,
+point `ROOT` in `tunnel_analysis.py` at its new archive and check that
+the selected trajectory labels still identify the same finalists.
+
+### Geometry and resolution
+
+[Profiles](../../../src/casimir_search/em/tunnels.py) use
+$t=z/L+1/2$. The circular outer wall of each solid is at 215 nm.
+Inner walls start at 40 nm plus 115 nm times a dimensionless function
+for the parabolic flare $4t(1-t)$, cosine $\sin^2(\pi t)$, double
+wave $\sin^2(2\pi t)$, asymmetric drift
+$\sin^2(\pi t)(1+0.55\sin(2\pi t))$, waist $(2t-1)^2$ and monotone
+ramp $t^2(3-2t)$. The straight control is at 40 nm. The default cubic
+spline uses `40_117_185_158_188_128_40` nm. Nonnegative B-spline
+weights and one pinned end enforce the clear radius. The refined
+proposals limit both endpoint slopes to three. [Helical walls](../../../src/casimir_search/em/helical.py)
+use a thin open sheet of radius
+$d[1+(0.83+0.36\cos(\phi-2\pi n t))\sin^2(\pi t)]$.
+Divide vertex radii by the cosine of half a facet angle. Projection
+onto each sector bisector certifies clearance across every triangle.
+The fixed-axis ray is never twisted.
+
+* [Surface currents](tunnel_gpu.py) use target panel spacings 20, 11,
+  6 and 3.5 nm, frequency orders 14, 22, 30 and 40, angular orders
+  34, 44, 54 and 70, and panel degrees 2, 3, 3 and 3. Long graded
+  profiles place facets by arc length divided by local radius with
+  caps on panel count. [Search refinement](tunnel_refine.py) uses a
+  separate population per material. [Helix controls](tunnel_twist.py)
+  use 12, 18 and 24 angular facets with 14, 20 and 26 frequency nodes.
+* [Grid sweep](controls/tunnel_grid.py), [finalists](controls/tunnel_pair.py)
+  and [films](controls/tunnel_coated.py) use the volume propagator at
+  nominal radial steps of 12, 8, 5 and 3.5 nm and 14, 21, 29 and 32
+  frequency nodes, with adaptive axial clustering for long guides.
+  [Termination checks](controls/tunnel_ends.py) refine close to the
+  small ripple and repeat the same section four times.
+* [Periodic scan](controls/tunnel_modes.py) uses 3, 5 and 7 sidebands
+  per side, 28, 40 and 54 nodes in each polar coordinate, and cutoffs
+  17, 22 and 28 in mean-radius units. [Floor scan](controls/tunnel_weak.py)
+  adds the Cartesian wall expansion. [Replay](controls/tunnel_limit.py)
+  uses 9 sidebands per side, 66 nodes per coordinate and cutoff 33.
+  All production paths use real FP64 or complex numbers with two FP64
+  components. Compare the finite and periodic definitions separately.

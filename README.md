@@ -4,6 +4,17 @@
 theory. [Project status](STATUS.md) · [Repository map](MAP.md) · [Architecture](ARCHITECTURE.md) ·
 [Electromagnetic study](research/electromagnetic/STATUS.md) · [Scalar study](research/shapes_3d/STATUS.md)
 
+[Smooth tunnel dashboard](results/electromagnetic/tunnels-01/report.html) · [Results and uncertainties](results/electromagnetic/tunnels-01/README.md) · [Maxwell bound and curvature response](research/electromagnetic/TUNNELS.md)
+
+**Where does the positive stress return?** In a gently varying ideal
+guide, wider crests contribute negative axial null stress and narrower
+throats contribute more positive stress. A weak periodic ripple came
+within 0.135% of balance. Open ends added large positive peaks. No
+complete-ray violation survived the checks. The independent methods
+still disagree on the size of the finite effect. Run
+`xdg-open results/electromagnetic/tunnels-01/report.html` on Linux
+to explore 128 trajectories offline.
+
 [Open-channel dashboard](results/electromagnetic/passages-01/report.html) · [Results and signed integrals](results/electromagnetic/passages-01/README.md) · [Conditional strength–length bound](research/electromagnetic/PASSAGES.md)
 
 **An open vacuum passage can have a negative central stretch in both

@@ -5,12 +5,21 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Smooth tunnels
 
-**tunnels-01 from 1fa99e3.** All three GPU runs and six CPU studies
-complete. GPU allocation closed at 268 s per card. Initial evidence
-1f51eb7. For 32 open PEC ripples at 2% modulation C ≈ 2.21, with
-roughly half the positive mass at the ends. Aluminum loses the
-negative stretches. Check the end correction with separate volume
-and periodic calculations in CPU tunnel-ends-01.
+**tunnels-01 completed from 1fa99e3.** [Measurements](results/electromagnetic/tunnels-01/README.md) · [Interactive trajectory map](results/electromagnetic/tunnels-01/report.html) · [Fits](results/electromagnetic/tunnels-01/fits.csv) · [Run record](results/electromagnetic/tunnels-01/manifest.json)
+
+In an ideal periodic guide C reached 1.001343 at a 10 nJ/m² floor.
+A different, 2% modulation in a 32-period open PEC tunnel gave 2.21.
+The added pitches match the periodic prediction within 0.4%, with a
+large positive contribution from the ends. Independent volume and
+surface estimates still disagree on the finite ratio. The Al ripple
+lost the negative interval. No negative complete ray survived checks.
+
+CPU tunnel-grid-01, tunnel-pair-01, tunnel-modes-01, tunnel-weak-01,
+tunnel-limit-01, tunnel-coated-01 and tunnel-ends-01 complete. GPU
+tunnel-search-01, tunnel-refine-01 and tunnel-twist-01 complete in
+268 manifest seconds per card. Allocation closed. Portable measurements
+1f51eb7 and 044fb17. Next check the curvature coefficients analytically
+and resolve the entrances on a conforming independent mesh.
 
 ## Accessible null stress
 
