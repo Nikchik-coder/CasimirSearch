@@ -4,6 +4,16 @@
 theory. [Project status](STATUS.md) · [Repository map](MAP.md) · [Architecture](ARCHITECTURE.md) ·
 [Electromagnetic study](research/electromagnetic/STATUS.md) · [Scalar study](research/shapes_3d/STATUS.md)
 
+[Open-channel dashboard](results/electromagnetic/passages-01/report.html) · [Results and signed integrals](results/electromagnetic/passages-01/README.md) · [Conditional strength–length bound](research/electromagnetic/PASSAGES.md)
+
+**An open vacuum passage can have a negative central stretch in both
+Maxwell models.** For an 80 nm through-hole at zero temperature, the drilled
+sphere averages −0.43 to −0.51 J/m³ of axial null stress over the central
+100 nm. The complete integral is positive in every tested case. Repeating
+chambers adds separated negative stretches and stronger positive peaks.
+Run `xdg-open results/electromagnetic/passages-01/report.html` on Linux
+to compare the four finalists offline.
+
 [Whole-device study](results/electromagnetic/devices-01/README.md) · [Interactive dashboard](results/electromagnetic/devices-01/report.html) · [Leaderboards](results/electromagnetic/devices-01/leaders.csv) · [Mathematical notes](research/electromagnetic/DEVICE.md)
 
 **A small change in shape lets more chambers fit.** At 300 K and
@@ -16,7 +26,7 @@ more than the geometry. A separate connected block with 34 nm webs
 gives −5.655 mJ/m³ but uses about twice as much Al. The device's total
 energy is unknown.
 
-Open the new dashboard in a browser with
+Open the whole-device dashboard in a browser with
 `xdg-open results/electromagnetic/devices-01/report.html` on Linux.
 Choose **FCC layer** to see how the cells fit together, or **Radial fields**
 to inspect the sign changes in spherical chambers.

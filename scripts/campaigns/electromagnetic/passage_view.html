@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>CasimirSearch • Open channels</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #dce7ed;
+      background: #0a141c;
+      font:
+        14px/1.48 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      max-width: 1340px;
+      margin: auto;
+      padding: 24px 4vw 50px;
+    }
+    header,
+    .row,
+    .tools,
+    nav,
+    .metrics {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    small,
+    .small,
+    th {
+      font: 600 11px/1.5 system-ui;
+      letter-spacing: 1.55px;
+      text-transform: uppercase;
+      color: #92aec0;
+    }
+    .accent,
+    a {
+      color: #5ce8ce;
+    }
+    .warm {
+      color: #ffb286;
+    }
+    header {
+      padding-bottom: 18px;
+      border-bottom: 1px solid #293c48;
+    }
+    h1 {
+      font-size: clamp(28px, 3vw, 42px);
+      line-height: 1.1;
+      letter-spacing: -1.6px;
+      margin: 24px 0 7px;
+      font-weight: 560;
+    }
+    h2 {
+      font-size: 18px;
+      font-weight: 560;
+      letter-spacing: -0.4px;
+      margin: 0 0 6px;
+    }
+    p {
+      color: #acbfcd;
+      margin: 5px 0 14px;
+      max-width: 82ch;
+    }
+    button,
+    select {
+      background: #172936;
+      border: 1px solid #36505e;
+      border-radius: 7px;
+      color: inherit;
+      padding: 10px 14px;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover,
+    select:hover {
+      border-color: #5ce8ce;
+    }
+    select {
+      font-weight: 550;
+      min-width: 192px;
+    }
+    input {
+      accent-color: #58dec6;
+    }
+    .metrics {
+      margin: 19px 0 18px;
+      gap: 12px;
+    }
+    .metrics div {
+      flex: 1;
+      background: #101f2a;
+      border: 1px solid #253844;
+      padding: 16px;
+      border-radius: 10px;
+      min-width: 180px;
+    }
+    .metrics b {
+      font-size: 27px;
+      font-weight: 520;
+      display: block;
+      margin: 4px 0 0;
+    }
+    .metrics span,
+    .hint {
+      color: #9db6c6;
+      font-size: 12px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.33fr 1fr;
+      gap: 14px;
+    }
+    article {
+      border-radius: 11px;
+      padding: 20px;
+      min-width: 0;
+      background: #101f2a;
+      border: 1px solid #293d49;
+    }
+    .stage {
+      background: radial-gradient(ellipse at 50% 48%, #1b3646, #0d1b26 77%);
+    }
+    canvas,
+    svg {
+      display: block;
+      width: 100%;
+    }
+    canvas {
+      height: 375px;
+      touch-action: none;
+      cursor: grab;
+    }
+    canvas:active {
+      cursor: grabbing;
+    }
+    .tools {
+      gap: 10px;
+      justify-content: flex-start;
+    }
+    .tools button {
+      padding: 5px 10px;
+      font-size: 12px;
+      margin-left: auto;
+    }
+    label {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+    }
+    nav {
+      justify-content: flex-start;
+      gap: 22px;
+      border-bottom: 1px solid #2e444f;
+      margin: 18px 0;
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: #a6bbc9;
+      padding: 10px 0;
+      border-radius: 0;
+      border-bottom: 2px solid transparent;
+    }
+    nav button[aria-selected="true"] {
+      color: #60edd0;
+      border-bottom-color: #60edd0;
+    }
+    svg {
+      overflow: visible;
+      margin: 9px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      white-space: nowrap;
+    }
+    th,
+    td {
+      text-align: right;
+      border-bottom: 1px solid #293e49;
+      padding: 9px 6px;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    th {
+      font-size: 10px;
+      letter-spacing: 0.7px;
+    }
+    article p:last-child {
+      margin-bottom: 0;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    .side {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .panel {
+      display: none;
+    }
+    .active {
+      display: block;
+    }
+    footer {
+      margin-top: 24px;
+      color: #99b0c1;
+      font-size: 13px;
+    }
+    a {
+      text-decoration: none;
+      border-bottom: 1px solid #3b746c;
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+    @media (max-width: 890px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .metrics div {
+        min-width: 42%;
+      }
+      canvas {
+        height: 330px;
+      }
+      nav {
+        gap: 12px;
+      }
+      nav button {
+        font-size: 12px;
+      }
+    }
+    @media (max-width: 520px) {
+      main {
+        padding: 14px;
+      }
+      .metrics div {
+        padding: 12px 9px;
+      }
+      .metrics b {
+        font-size: 22px;
+      }
+      small {
+        font-size: 10px;
+        letter-spacing: 0.6px;
+      }
+      article {
+        padding: 14px;
+      }
+      canvas {
+        height: 265px;
+      }
+      nav {
+        gap: 10px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <div>
+        <strong>Casimir<span class="accent">Search</span></strong
+        >　<small>Electromagnetic fields</small>
+      </div>
+      <small>Passages 01　 /　Aluminum　·　0 K</small>
+    </header>
+    <div class="row">
+      <div>
+        <h1>Negative null stress in open channels</h1>
+        <p>
+          Four geometries with an 80 nm through-hole. Every complete axial
+          integral is positive.
+        </p>
+      </div>
+      <label
+        >Geometry
+        <select id="design"></select
+      ></label>
+    </div>
+    <div class="metrics" id="metrics"></div>
+    <div class="layout">
+      <article class="stage">
+        <div class="row">
+          <h2 id="label"></h2>
+          <small>369 nm long　·　cutaway</small>
+        </div>
+        <div class="tools">
+          <label
+            ><input id="iso" type="checkbox" checked />
+            <span class="accent">Negative energy</span></label
+          >
+          <label><input id="ray" type="checkbox" checked />Axial ray</label
+          ><label><input id="wall" type="checkbox" checked />Metal</label
+          ><button id="reset">Reset view</button>
+        </div>
+        <canvas
+          id="model"
+          aria-label="Rotatable half section of the metal body with a continuous vacuum passage"
+        ></canvas>
+        <p class="hint">
+          Drag to rotate · Scroll to zoom · Copper color marks aluminum. The
+          turquoise surface traces the sampled boundary of negative energy
+          density. Gaps at the map edge are unsampled.
+        </p>
+      </article>
+      <article class="side">
+        <div>
+          <h2>Along the centerline</h2>
+          <p id="desc"></p>
+        </div>
+        <div>
+          <div class="row">
+            <small>Axial null stress · J/m³</small
+            ><span class="hint">Central 180 nm</span>
+          </div>
+          <div id="line"></div>
+        </div>
+        <label
+          >Probe
+          <input
+            style="flex: 1"
+            id="probe"
+            type="range"
+            min="-90"
+            max="90"
+            value="0"
+            step="1.5" /><output id="read"></output
+        ></label>
+        <p class="hint">
+          The dot follows the probe. The highlighted ray segment has negative
+          axial null stress. The energy surface uses a separate observable.
+        </p>
+      </article>
+    </div>
+    <nav id="tabs">
+      <button>Whole ray</button><button>Direction &amp; area</button
+      ><button>Long chains</button><button>Checks &amp; materials</button>
+    </nav>
+    <section class="panel">
+      <div class="layout">
+        <article>
+          <h2>Cumulative contributions</h2>
+          <p>
+            The orange curve includes the positive peaks at both openings. The
+            green curve shows how much the negative region subtracts.
+          </p>
+          <div id="cumul"></div>
+          <div class="row">
+            <span class="warm" id="plus"></span
+            ><span class="accent" id="minus"></span>
+          </div>
+          <p class="hint">
+            Each curve is normalized to its own final magnitude. The horizontal
+            axis expands the center and compresses the far exterior.
+          </p>
+        </article>
+        <article>
+          <h2>Balance along the ray</h2>
+          <div id="balance"></div>
+          <p id="trade"></p>
+          <label
+            >Position
+            <input
+              type="range"
+              min="0"
+              max="1000"
+              value="500"
+              id="integrate"
+              style="flex: 1"
+          /></label>
+          <p class="accent" id="partial"></p>
+          <p class="hint">
+            The slider integrates the plotted samples. The table uses an
+            independent quadrature for both tails. The surface calculation
+            extends 40 μm past each end. Independent checks use compactified
+            leads and an infinite waveguide continuation. All retain both signs.
+          </p>
+        </article>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="layout">
+        <article>
+          <h2>Local direction of light</h2>
+          <p>
+            The colored section shows the null projection in a plane through the
+            axis. Rotating the direction changes the projection of the same
+            stress tensor.
+          </p>
+          <label
+            >Direction
+            <input
+              id="angle"
+              type="range"
+              min="0"
+              max="180"
+              step="1"
+              value="0"
+              style="flex: 1" /><output id="degrees"></output
+          ></label>
+          <div id="map"></div>
+          <div class="row">
+            <span class="accent">Negative</span
+            ><span class="hint">White arrow · light direction</span
+            ><span class="warm">Positive</span>
+          </div>
+          <p id="where"></p>
+        </article>
+        <article>
+          <h2>Accessible area at the midplane</h2>
+          <p>
+            Drilled spheres with variable aperture diameter. The radius stops at
+            the first zero of axial stress or 1 nm inside the passage.
+          </p>
+          <div id="disk"></div>
+          <div class="row">
+            <span class="accent">Surface currents</span
+            ><span class="warm">Volume grid</span>
+          </div>
+          <p>
+            The methods favor openings around 120–132 nm. The area and exact
+            location of the peak remain uncertain.
+          </p>
+        </article>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="layout">
+        <article>
+          <h2>Repeated chambers</h2>
+          <p>
+            The pitch and amount of aluminum per cell stay fixed within each
+            series. Values here use the same coarse grid for all lengths.
+          </p>
+          <div id="growth"></div>
+          <p class="hint">
+            Green shows the negative magnitude accumulated along the ray. Orange
+            shows the signed total. The vertical axis is logarithmic.
+          </p>
+        </article>
+        <article>
+          <h2>Length versus compensation</h2>
+          <div id="chains" class="scroll"></div>
+          <p>
+            Longer chains add separate pockets of negative stress. The positive
+            peaks between chambers keep those pockets apart.
+          </p>
+        </article>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="layout">
+        <article>
+          <h2>Two Maxwell formulations</h2>
+          <div id="compare" class="scroll"></div>
+          <p>
+            The surface calculation resolves curved boundaries directly. The
+            volume grid approximates them with radial layers. Differences exceed
+            some ranking margins.
+          </p>
+          <p id="mass"></p>
+        </article>
+        <article>
+          <h2>Material response</h2>
+          <div class="scroll" id="materials"></div>
+          <p>
+            Surface formulation at one refinement below the headline. At finite
+            temperature the first column includes the bath. The last column
+            subtracts it from the entire ray.
+          </p>
+          <p class="hint">
+            The physical infinite thermal integral diverges. The free-space bath
+            contributes 4u/3 to the local null projection.
+          </p>
+        </article>
+      </div>
+    </section>
+    <footer>
+      FP64 numerical models · Local NEC violation alone does not establish
+      negative total mass or wormhole support.
+      <a href="README.md">Study notes</a> · <a href="leaders.csv">Rankings</a> ·
+      <a href="manifest.json">Run record</a>
+    </footer>
+  </main>
+  <script>
+    const data = "PASSAGE_DATA",
+      $ = (id) => document.getElementById(id),
+      num = (x, n = 2) =>
+        x.toLocaleString("en-US", {
+          minimumFractionDigits: n,
+          maximumFractionDigits: n,
+        }),
+      mint = "#52e4c6",
+      warm = "#ffac78",
+      muted = "#96b1c2",
+      white = "#e4f2f7";
+    let d,
+      yaw = -0.62,
+      pitch = 0.32,
+      zoom = 1,
+      tri = [],
+      area = [],
+      edges = [],
+      cursor = 0;
+    function table(head, rows) {
+      return (
+        "<table><thead><tr>" +
+        head.map((t) => "<th>" + t + "</th>").join("") +
+        "</tr></thead><tbody>" +
+        rows
+          .map(
+            (r) =>
+              "<tr>" + r.map((x) => "<td>" + x + "</td>").join("") + "</tr>",
+          )
+          .join("") +
+        "</tbody></table>"
+      );
+    }
+    function text(x, y, t, col = muted, a = "middle") {
+      return (
+        '<text x="' +
+        x +
+        '" y="' +
+        y +
+        '" text-anchor="' +
+        a +
+        '" fill="' +
+        col +
+        '" font-size="12">' +
+        t +
+        "</text>"
+      );
+    }
+    function plot(id, sets, xt, yt, xname, marker, log = false) {
+      const W = 490,
+        H = 205,
+        x = (u) => 58 + (421 * (u - xt[0][0])) / (xt.at(-1)[0] - xt[0][0]),
+        F = (v) => (log ? Math.asinh(v / 0.35) : v),
+        y = (v) => 164 - (146 * (F(v) - F(yt[0]))) / (F(yt.at(-1)) - F(yt[0]));
+      let s = '<svg viewBox="0 0 ' + W + " " + H + '">';
+      for (let v of yt)
+        s +=
+          '<path d="M58 ' +
+          y(v) +
+          'h421" stroke="' +
+          (v === 0 ? "#7091a3" : "#243b4b") +
+          '"/>' +
+          text(
+            50,
+            y(v) + 4,
+            num(v, Math.abs(v) < 2 && v % 1 ? 2 : 0),
+            muted,
+            "end",
+          );
+      for (let [u, t] of xt) s += text(x(u), 182, t);
+      if (log) {
+        let low = y(0);
+        s +=
+          '<rect x="58" y="' +
+          low +
+          '" width="421" height="' +
+          (164 - low) +
+          '" fill="#52e4c61a"/>';
+      }
+      for (let [p, col, dots] of sets) {
+        s +=
+          '<polyline fill="none" stroke="' +
+          col +
+          '" stroke-width="2.4" points="' +
+          p.map(([u, v]) => [x(u), y(v)].join(",")).join(" ") +
+          '"/>';
+        if (dots)
+          for (let [u, v] of p)
+            s +=
+              '<circle cx="' +
+              x(u) +
+              '" cy="' +
+              y(v) +
+              '" r="3" fill="' +
+              col +
+              '"/>';
+      }
+      if (marker) {
+        let [u, v] = marker;
+        s +=
+          '<path d="M' +
+          x(u) +
+          ' 18V164" stroke="#90aebc" stroke-dasharray="3 4"/><circle cx="' +
+          x(u) +
+          '" cy="' +
+          y(v) +
+          '" r="5" fill="white" stroke="#135963"/>';
+      }
+      $(id).innerHTML = s + text(270, 202, xname) + "</svg>";
+    }
+    function slice(r) {
+      let [z, x, a, b, c, h] = r;
+      return (a + b + c) / 2;
+    }
+    function surface() {
+      tri = [];
+      area = [];
+      edges = [];
+      const polar = (z, r, a) => [z, r * Math.cos(a), r * Math.sin(a)];
+      function band(a, b, kind, full = false) {
+        const n = full ? 36 : 32,
+          step = ((full ? 2 : 1) * Math.PI) / n;
+        for (let j = 0; j < n; j++) {
+          let t = j * step + (full ? 0 : Math.PI),
+            u = t + step;
+          let pts = [
+            polar(...a, t),
+            polar(...a, u),
+            polar(...b, u),
+            polar(...b, t),
+          ];
+          let lighting =
+            0.5 +
+            0.38 * Math.cos(t + 0.43) +
+            0.11 * Math.sin(t * 2) +
+            0.13 * Math.sin(a[0] / 42);
+          let rgb =
+            kind == 2
+              ? [54, 224, 190]
+              : kind == 1
+                ? [91 + 68 * lighting, 52 + 54 * lighting, 36 + 39 * lighting]
+                : [148 + 83 * lighting, 86 + 75 * lighting, 50 + 51 * lighting];
+          (kind == 2 ? area : tri).push([
+            pts,
+            "rgb(" + rgb.map(Math.round).join(",") + ")",
+          ]);
+        }
+      }
+      let shape = d.geom;
+      for (let i = 1; i < shape.length; i++) {
+        let a = shape[i - 1],
+          b = shape[i];
+        band(a, b, 1);
+        band([a[0], 215], [b[0], 215], 0);
+      }
+      for (let a of [shape[0], shape.at(-1)]) band(a, [a[0], 215], 0);
+      for (let sign of [1, -1]) {
+        let pts = shape.map((p) => [p[0], sign * p[1], 0]);
+        pts.push([184.5, sign * 215, 0], [-184.5, sign * 215, 0]);
+        edges.push(pts);
+      }
+      let vals = new Map(d.vectors.map((r) => [r[0] + " " + r[1], slice(r)]));
+      for (let z = -84; z < 84; z += 6)
+        for (let r = 0; r < 84; r += 4) {
+          let c = [
+              [z, r],
+              [z + 6, r],
+              [z + 6, r + 4],
+              [z, r + 4],
+            ],
+            f = c.map(([t, x]) => vals.get(t + " " + x));
+          if (f.some((x) => x == null)) continue;
+          let p = [];
+          for (let i = 0; i < 4; i++) {
+            let j = (i + 1) % 4;
+            if (f[i] < 0 != f[j] < 0)
+              p.push(
+                c[i].map((x, k) => x + (f[i] / (f[i] - f[j])) * (c[j][k] - x)),
+              );
+          }
+          if (p.length == 2) band(p[0], p[1], 2, true);
+        }
+    }
+    function model() {
+      let c = $("model"),
+        g = c.getContext("2d"),
+        w = c.clientWidth,
+        h = c.clientHeight,
+        scale = Math.min(w / 645, h / 520) * zoom;
+      c.width = w * 2;
+      c.height = h * 2;
+      g.scale(2, 2);
+      function project([x, y, z]) {
+        let i = x * Math.cos(yaw) - z * Math.sin(yaw),
+          j = x * Math.sin(yaw) + z * Math.cos(yaw);
+        return [
+          w / 2 + i * scale,
+          h / 2 + scale * (j * Math.sin(pitch) - y * Math.cos(pitch)),
+          j * Math.cos(pitch) + y * Math.sin(pitch),
+        ];
+      }
+      function poly(pts, color, edge, l = 0.65) {
+        g.beginPath();
+        for (let [x, y] of pts) g.lineTo(x, y);
+        g.closePath();
+        g.fillStyle = color;
+        g.fill();
+        g.strokeStyle = edge || color;
+        g.lineWidth = l;
+        g.stroke();
+      }
+      function layer(parts) {
+        let a = parts.map(([p, col]) => {
+          let v = p.map(project);
+          return [v, col, v.reduce((s, u) => s + u[2], 0)];
+        });
+        a.sort((x, y) => x[2] - y[2]);
+        for (let [v, col] of a) poly(v, col);
+      }
+      function line(a, b, col, l) {
+        g.strokeStyle = col;
+        g.lineWidth = l;
+        g.beginPath();
+        g.moveTo(...project([a, 0, 0]).slice(0, 2));
+        g.lineTo(...project([b, 0, 0]).slice(0, 2));
+        g.stroke();
+      }
+      if ($("wall").checked) {
+        layer(tri);
+        for (let pts of edges) {
+          let grad = g.createLinearGradient(
+            w * 0.25,
+            h * 0.12,
+            w * 0.75,
+            h * 0.8,
+          );
+          grad.addColorStop(0, "#efb581");
+          grad.addColorStop(0.55, "#a76747");
+          grad.addColorStop(1, "#d49662");
+          poly(pts.map(project), grad, "#ffcc9e", 1.2);
+        }
+      }
+      if ($("iso").checked) {
+        g.globalAlpha = 0.24;
+        layer(area);
+        g.globalAlpha = 1;
+      }
+      if ($("ray").checked) {
+        line(-305, 305, "#dbeef1", 1.5);
+        for (let i = 1; i < d.path.length; i++)
+          if (d.path[i][1] < 0 && Math.abs(d.path[i][0]) < 185)
+            line(d.path[i - 1][0], d.path[i][0], "#14ffe1", 6);
+        let [x, y] = project([cursor, 0, 0]);
+        g.fillStyle = "white";
+        g.beginPath();
+        g.arc(x, y, 5, 0, Math.PI * 2);
+        g.fill();
+        let end = project([305, 0, 0]);
+        g.fillStyle = white;
+        g.font = "12px system-ui";
+        g.fillText("+z", end[0] - 7, end[1] - 10);
+      }
+    }
+    function probe() {
+      cursor = +$("probe").value;
+      let v = d.path.filter((p) => Math.abs(p[0]) <= 90.001),
+        k = v.reduce((a, b) =>
+          Math.abs(a[0] - cursor) < Math.abs(b[0] - cursor) ? a : b,
+        )[1];
+      let bot = Math.floor(d.best.local * 2) / 2,
+        top = Math.ceil(Math.max(...v.map((p) => p[1])) * 2) / 2;
+      let Y =
+        top > 10
+          ? [bot, 0, 1, 10, top]
+          : top > 2
+            ? [bot, 0, 1, top]
+            : [bot, 0, top];
+      plot(
+        "line",
+        [[v, mint]],
+        [-90, -45, 0, 45, 90].map((t) => [t, t]),
+        Y,
+        "Axial position (nm)  ·  nonlinear stress scale",
+        [cursor, k],
+        true,
+      );
+      $("read").textContent =
+        num(cursor, 1) + " nm   ·   " + num(k, 3) + " J/m³";
+      model();
+    }
+    function map() {
+      let angle = (+$("angle").value * Math.PI) / 180,
+        u = Math.sin(angle),
+        v = Math.cos(angle);
+      $("degrees").value = $("angle").value + "°";
+      let s = '<svg viewBox="0 0 490 286">',
+        minimum = Infinity;
+      for (let [z, x, a, b, c, h] of d.vectors)
+        if (x != 39.5)
+          for (let sign of [1, -1]) {
+            let val =
+              a + b + c - (a * u * u + c * v * v + sign * 2 * h * u * v);
+            let i = 245 + 2.35 * z,
+              j = 135 - sign * x * 1.41;
+            s +=
+              '<rect x="' +
+              (i - 7.15) +
+              '" y="' +
+              (j - 2.95) +
+              '" width="14.3" height="5.9" fill="' +
+              (val < 0 ? mint : warm) +
+              '" opacity="' +
+              (0.25 + 0.75 * Math.tanh(Math.abs(val) * 1.6)) +
+              '"/>';
+            if (x < 40) minimum = Math.min(minimum, val);
+          }
+      s +=
+        '<path stroke="white" fill="none" d="M38 135H452M38 79H452M38 191H452" stroke-dasharray="4 5" opacity=".6"/><path d="M195 135h90l-12 -7m12 7l-12 7" transform="rotate(' +
+        -$("angle").value +
+        ' 245 135)" stroke="white" stroke-width="2.5" fill="none"/>';
+      $("map").innerHTML =
+        s +
+        text(245, 279, "−84 nm                 z = 0                 +84 nm") +
+        "</svg>";
+      $("where").textContent =
+        "Most negative sample in the clear tube on this slice is " +
+        num(minimum, 3) +
+        " J/m³. Dashed lines mark the axis and ±40 nm. Blank areas are outside the sampling mask.";
+    }
+    function balance() {
+      let z =
+        140 *
+        Math.sinh(
+          (+$("integrate").value / 500 - 1) * Math.asinh(40184.5 / 140),
+        );
+      let a = d.path.reduce((a, b) =>
+        Math.abs(a[0] - z) < Math.abs(b[0] - z) ? a : b,
+      );
+      $("partial").textContent =
+        "At " +
+        num(a[0], 1) +
+        " nm, cumulative I = " +
+        num(a[2] - a[3], 2) +
+        " nJ/m²";
+    }
+    $("integrate").oninput = balance;
+    function update() {
+      d = data.designs[$("design").selectedIndex];
+      let a = d.best,
+        b = d.grid;
+      $("label").textContent = d.label;
+      $("metrics").innerHTML = [
+        ["Minimum on axis", num(a.local, 3), "J/m³ · null stress"],
+        ["Negative stretch", num(a.longest, 1), "nm · longest interval"],
+        ["100 nm average", num(a.window, 3), "J/m³ · centered path"],
+        [
+          "Whole ray",
+          "+" + num(a.complete / 1000, 2),
+          "μJ/m² · signed integral",
+        ],
+      ]
+        .map(
+          ([t, v, u]) =>
+            "<div><small>" +
+            t +
+            '</small><b class="' +
+            (v.startsWith("+") ? "warm" : v.startsWith("-") ? "accent" : "") +
+            '">' +
+            v +
+            "</b><span>" +
+            u +
+            "</span></div>",
+        )
+        .join("");
+      $("desc").textContent = [
+        "The deepest local dip lasts only part of the 100 nm window. Positive stress at either end makes the window average positive.",
+        "The largest negative contribution among these four candidates still leaves a positive centered 100 nm average.",
+        "A gentler central depression lasts longer. Its advantage in length is close to the uncertainty between methods.",
+        "The spherical chamber has the most negative 100 nm average of these four finalists.",
+      ][data.designs.indexOf(d)];
+      surface();
+      probe();
+      map();
+      balance();
+      let X = (z) => Math.asinh(z / 140),
+        p = d.path,
+        l = p.at(-1);
+      plot(
+        "cumul",
+        [
+          [p.map((r) => [X(r[0]), (r[2] / l[2]) * 100]), warm],
+          [p.map((r) => [X(r[0]), (r[3] / l[3]) * 100]), mint],
+        ],
+        [-40184.5, -1000, -185, 0, 185, 1000, 40184.5].map((x) => [
+          X(x),
+          Math.abs(x) > 10000 ? Math.sign(x) * 40 + "k" : x,
+        ]),
+        [0, 25, 50, 75, 100],
+        "Position (nm)  ·  % of each final contribution",
+      );
+      $("plus").textContent = "Positive  +" + num(a.positive, 1);
+      $("minus").textContent = "Negative  −" + num(a.negative, 1);
+      $("balance").innerHTML = table(
+        ["Region", "nJ/m²"],
+        [
+          ["Before entry", num(a.left)],
+          ["Inside device", num(a.path)],
+          ["Beyond exit", num(a.right)],
+          ["Complete ray", num(a.complete)],
+        ],
+      );
+      $("trade").textContent =
+        "Positive contributions are " +
+        num(a.positive / a.negative, 0) +
+        " times the negative magnitude. The signed integral stays positive in both models.";
+      plot(
+        "growth",
+        [
+          [
+            d.chain.map((r) => [Math.log2(r.N), Math.log10(r.negative)]),
+            mint,
+            true,
+          ],
+          [
+            d.chain.map((r) => [Math.log2(r.N), Math.log10(r.complete)]),
+            warm,
+            true,
+          ],
+        ],
+        d.chain.map((r) => [Math.log2(r.N), r.N]),
+        [1, 2, 3, 4, 5, 6, 7],
+        "Chambers  ·  log₁₀ of integral in nJ/m²",
+      );
+      $("chains").innerHTML =
+        table(
+          ["Cells", "Longest nm", "− part¹", "Signed¹"],
+          d.chain.map((r) => [
+            r.N,
+            num(r.longest, 1),
+            num(r.negative, 1),
+            num(r.complete, 0),
+          ]),
+        ) + "<small>¹ nJ/m² · magnitudes for the negative part</small>";
+      $("compare").innerHTML = table(
+        ["Quantity", "Surface", "Grid"],
+        [
+          ["Min J/m³", num(a.local, 3), num(b.local, 3)],
+          ["Length nm", num(a.longest, 1), num(b.longest, 1)],
+          ["100 nm J/m³", num(a.window, 3), num(b.window, 3)],
+          ["Ray μJ/m²", num(a.complete / 1000), num(b.complete / 1000)],
+        ],
+      );
+      $("materials").innerHTML = table(
+        ["Model", "Min J/m³", "Δ ray μJ/m²"],
+        d.thermal.map((r) => [
+          r.metal + " · " + r.T + " K",
+          num(r.local + r.bath, 3),
+          num(r.complete / 1000),
+        ]),
+      );
+      $("mass").textContent =
+        "Aluminum alone contributes " +
+        num(d.gravity.rest_J) +
+        " J of rest energy. The calculation does not establish repulsive gravity or negative mass.";
+    }
+    let drag = null;
+    $("model").onpointerdown = (e) => {
+      drag = [e.clientX, e.clientY, yaw, pitch];
+      e.target.setPointerCapture(e.pointerId);
+    };
+    $("model").onpointermove = (e) => {
+      if (drag) {
+        yaw = drag[2] + (e.clientX - drag[0]) * 0.012;
+        pitch = drag[3] + (e.clientY - drag[1]) * 0.012;
+        model();
+      }
+    };
+    $("model").onpointerup = $("model").onpointercancel = () => (drag = null);
+    $("model").onwheel = (e) => {
+      e.preventDefault();
+      zoom = Math.max(0.55, Math.min(3, zoom * Math.exp(-e.deltaY * 0.001)));
+      model();
+    };
+    $("reset").onclick = () => {
+      yaw = -0.62;
+      pitch = 0.32;
+      zoom = 1;
+      model();
+    };
+    for (let id of ["wall", "iso", "ray"]) $(id).onchange = model;
+    $("design").innerHTML = data.designs
+      .map((d) => "<option>" + d.label + "</option>")
+      .join("");
+    $("design").onchange = update;
+    $("angle").oninput = map;
+    $("probe").oninput = probe;
+    function tab(i) {
+      document
+        .querySelectorAll(".panel")
+        .forEach((el, j) => el.classList.toggle("active", i === j));
+      document
+        .querySelectorAll("nav button")
+        .forEach((el, j) => el.setAttribute("aria-selected", i === j));
+    }
+    document
+      .querySelectorAll("nav button")
+      .forEach((el, i) => (el.onclick = () => tab(i)));
+    plot(
+      "disk",
+      ["surface", "grid"].map((x, i) => [
+        data.areas
+          .filter((s) => s.method == x && s.hole <= 220)
+          .sort((a, b) => a.hole - b.hole)
+          .map((s) => [s.hole, s.value]),
+        i ? warm : mint,
+        true,
+      ]),
+      [80, 100, 120, 140, 160, 180, 200, 220].map((t) => [t, t]),
+      [0, 3500, 7000, 10500, 14000],
+      "Diameter (nm)  ·  negative area (nm²)",
+    );
+    tab(0);
+    update();
+    window.addEventListener("resize", model);
+  </script>
+</html>

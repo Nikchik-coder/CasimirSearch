@@ -4,14 +4,21 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 ## Accessible null stress
 
-**passages-01 from abba4d6.** CPU passage-scan-01 (84 profiles),
-passage-chains-01 (56), passage-evolve-01 (438) and passage-check-01
-(94) completed. Exclude exterior residuals from length scoring. GPU
-passage-surface-01 (124), passage-de-01 (851) and passage-field-01 (227)
-completed. All four compactified integrals are positive. CPU
-passage-limit-01 (44), passage-area-01 (18) and passage-peak-01 (28)
-finished. The two-card allocation is closed. Audit the signed sums,
-transverse disks and independent comparisons before publication.
+**passages-01 complete from abba4d6.** [Report](../../results/electromagnetic/passages-01/README.md) · [Interactive cutaway](../../results/electromagnetic/passages-01/report.html) · [Five leaderboards](../../results/electromagnetic/passages-01/leaders.csv) · [Run record](../../results/electromagnetic/passages-01/manifest.json)
+
+Both formulations find a negative central interval at 80 nm aperture.
+The drilled sphere leads the 100 nm average at −0.43 to −0.51 J/m³.
+The strongest local profiles have unresolved ordering. Every complete
+axial integral is positive at zero temperature. Chaining to 64 cells
+adds separated negative intervals and larger positive contributions.
+
+CPU passage-scan-01, passage-chains-01, passage-evolve-01,
+passage-check-01, passage-limit-01, passage-area-01 and passage-peak-01
+completed. GPU passage-surface-01, passage-de-01 and passage-field-01
+completed in 136 manifest seconds per card. Allocation closed. The
+archive retains the initial periodic endpoint estimates alongside the
+wrapped correction. The next comparison should reduce interface
+staircasing and integrate off-axis rays at fixed clearance.
 
 ## Whole-device optimization
 

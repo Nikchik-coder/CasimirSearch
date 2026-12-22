@@ -670,3 +670,109 @@ All new calculations use FP64, with pairs of doubles for Bloch phases. `q` in th
 
 
 The connected-host study uses a 5 nm bulk diameter grid, 200–600 nm, crossed with 34, 35, 50 and 118 nm minimum metal thickness. It sets target diameter by the single-void energy zero. In `web.csv` the angular orders 4, 6, 8 and 10 use 3, 3, 4 and 4 points per reciprocal axis and 15, 19, 24 and 28 positive-frequency nodes. The first uses the nearest neighbor shell, the rest include translations within 1.5 pitches. In `web_check.csv` q=0 uses order 7, q=1 uses 10 and q=2 repeats order 10 with a full positive Matsubara sum up to 23. `unpaired` and `signed` refer to bulk-reference and periodic mJ/m³. `pair`, `TE`, `TM`, `shift` refer to core J/m³. The latter three resolve the full periodic correction. The dashboard comparison uses the main web table, while the local refinement table reports the additional checks.
+## Open passages
+
+[Portable study](../../../results/electromagnetic/passages-01/README.md) · [Maxwell and bound calculations](../../../research/electromagnetic/PASSAGES.md) · [Manifest](../../../results/electromagnetic/passages-01/manifest.json)
+
+Regenerate the offline interactive comparison from the CSVs without CUDA.
+
+```bash
+em=scripts/campaigns/electromagnetic
+.venv/bin/python "$em/passage_report.py" results/electromagnetic/passages-01
+OPENBLAS_NUM_THREADS=1 .venv/bin/python -m unittest discover -s tests -p 'test_passage*.py'
+```
+
+### Replaying the numerical work
+
+Use a fresh checkout with no pre-existing run IDs for exact replay. The
+private parent is `runs/electromagnetic`. The GPU jobs refer to completed
+sibling runs by the historical names. Preserve existing runs. Use the
+manifest source revision for each step, the project virtual environment and
+the CPU thread settings at the top of this document. The original FP64
+environment used Python 3.12.14, NumPy 2.5.5, SciPy 1.18.1 and CuPy 13.6.0.
+Run from the root. CPU jobs used 9–12 processes with one BLAS thread each
+and a 900 s timeout. The helper below records the input version, times and
+exit status for the exporter.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+em=scripts/campaigns/electromagnetic
+base=runs/electromagnetic
+mkdir -p "$base"
+run_passage_cpu() {
+    local output="$base/passage-$1-01" script="$em/controls/passage_$2.py" rc=0
+    shift 2
+    mkdir "$output" || return 1
+    (
+        export CUDA_VISIBLE_DEVICES=""
+        ulimit -v 6291456
+        git rev-parse HEAD
+        LC_ALL=C date -u
+        echo "$script $output $*"
+        timeout -k 5s 900s .venv/bin/python -u "$script" "$output" "$@" >"$output/log" 2>&1 || rc=$?
+        echo "$rc" >"$output/exit"
+        LC_ALL=C date -u
+        exit "$rc"
+    ) >"$output/manifest" 2>&1
+}
+```
+
+Run each step only after checking its dependencies. The previous GPU
+allocation is closed. For a separately authorized two-card replay, each
+GPU row uses `CUDA_VISIBLE_DEVICES=0,1 bash "$em/topology.sh" passage-TAG-01 SELECTOR SECONDS`.
+Replace TAG with the row tag, SELECTOR with the script stem and SECONDS
+with a limit within the remaining allocation. The historical limits were
+600, 500 and 950 seconds against 1,800 active seconds per card total.
+Actual manifest times were 22, 81 and 33 seconds. Each selector disables
+internal retry. Both workers compare against a CPU solve, use disjoint
+IDs, one CPU thread each, a 24 GiB CuPy pool, 16 GiB process data and a
+durable paired checkpoint. Caps and deadlines apply across attempts.
+
+| Tag | CPU command or GPU selector | Purpose |
+| --- | --- | --- |
+| scan | `run_passage_cpu scan scan scan` | Apertures, controls and analytic checks |
+| chains | `run_passage_cpu chains scan chains` | Finite chains, two mesh levels |
+| evolve | `run_passage_cpu evolve evolve` | Four DE populations, seed 413, 10 members and 10 batches each |
+| surface | `passage_gpu` | Verify the previous survivors with the ring integral equation |
+| de | `passage_de` | Four new DE populations, seed 814, 12 members and 16 batches, promote 15, 6, 3 and 1 per objective before deduplication |
+| check | `run_passage_cpu check check` | Grid, PEC, oxide, longitudinal, temperature, tolerances and chain tests |
+| field | `passage_field` | Two-sided compactification, aperture threshold and Fourier tensors |
+| limit | `run_passage_cpu limit limit` | Finest volume rays, periodic limits and wider disks |
+| area | `run_passage_cpu area area` | Integral-equation disk sweep |
+| peak | `run_passage_cpu peak peak` | Adaptive sampling at 124–148 nm, narrow-hole controls |
+
+Use exporter revision `8e75c52` or later. Make a fresh output directory,
+then run `.venv/bin/python "$em/pack_passages.py" "$output" "$base"` and
+`.venv/bin/python "$em/passage_report.py" "$output"`. The exporter
+checks the ten manifests and array counts, keeps an earlier periodic
+interpolation for comparison and recomputes the original screen's
+length inside the device. Raw arrays remain with the run. The signed
+data do not require a browser or external library to inspect.
+
+### Column conventions
+
+- `name` is a string, including the underscores separating spline values.
+  `hole` is the through-diameter in nm. `N` counts cells and `T` is kelvin.
+  Geometry uses nm, volume uses nm³ and disk area uses nm².
+- `q` indexes that script's refinement rule. Grid nominal spacings are
+  13, 9, 6, 4 and 2.8 nm radially. Surface panels target 20, 11, 6, 4
+  and 3 nm. The tensor and disk experiments use distinct local indices.
+  Read [the rules](passage_gpu.py), [spatial mask](passage_field.py)
+  and [grid generator](../../../src/casimir_search/em/bore.py) for exact values.
+- `local`, `center` and `window` are axial null stresses in J/m³. `longest`
+  is in nm. `negative` is a magnitude. `positive`, `path`, `left`,
+  `right` and `complete` are the positive part, signed interior, both
+  exterior integrals and signed sum, all in nJ/m². `closure` compares
+  the sum with the interpolated finite range. In `periodic.csv` the
+  path covers one pitch and `path_unwrapped` uses one-sided interpolation.
+- All field values at finite T give changes from the bath. `bath` is
+  $4u_b/3$ in J/m³, `physical` is the signed finite path including the
+  bath in nJ/m². `profiles.csv` records axial stress change at `z`.
+  `shift` in the grid tables is radial displacement in nm or `hydro`
+  for the hydrodynamic sensitivity approximation.
+- In `tensor.csv` the r, p, z suffixes denote the radial, azimuthal and
+  axial diagonal covariances. `rz` denotes the shear covariance. `last`
+  is the largest absolute component of the last retained harmonic.
+  In `disks.csv`, `saturated` indicates a radius limited by the sampling
+  edge. `leaders.csv` ranks the four finalists at fixed access for the
+  four axial metrics and the variable-diameter disks separately.
