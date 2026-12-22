@@ -45,3 +45,17 @@ class ChamberTest(unittest.TestCase):
         self.assertEqual(scores[0], scores[1])
         self.assertAlmostEqual(scores[0]["specific"], scores[2]["specific"])
         self.assertGreater(scores[0]["energy"], scores[2]["energy"])
+
+    def test_longitudinal_limit(self):
+        from functools import partial
+
+        from casimir_search.em.aluminum import evaporated, hard_wall, sapphire
+
+        a = field(500, 25, 300, 18, 40)
+        b = field(500, 25, 300, 18, 40, longitudinal=partial(hard_wall, beta=1.5e3))
+        np.testing.assert_allclose(at(a, 0.3), at(b, 0.3), rtol=1e-4)
+        self.assertTrue(np.all(sapphire(np.arange(5), 1e-6) > 1))
+        z = np.arange(20.0)
+        np.testing.assert_allclose(
+            evaporated(37.5, 32)(z, 4e-7), evaporated(37.5, 64)(z, 4e-7), rtol=1e-8
+        )

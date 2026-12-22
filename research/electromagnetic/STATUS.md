@@ -12,7 +12,9 @@ direct spherical waves. The 300 K volume leader is near 366.3/34.33 nm.
 device-lattice-01 completed 68 periodic cases in 33 s per card.
 The 366/35 nm FCC signed-core correction is about −0.00090 J/m³.
 Next test full-precision directions, film response and cell shapes.
-device-material-01 uses fixed optical inputs at six temperatures.
+device-material-01 stopped after the tolerance and roughness tests.
+The static longitudinal layers overlapped beyond the approximation's
+cutoff. device-material-02 retains both longitudinal waves.
 
 ## Cellular structures
 

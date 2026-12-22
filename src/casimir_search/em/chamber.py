@@ -80,16 +80,18 @@ def weights(
         load = outer
         for i, layer in enumerate(films):
             H, J, A, B, P, y = next(layer)
-            if not i and shifts:
-                inside, outside = next(shifts)
-                load = np.stack([outer, outer + outside])
             Z = P * (y * B - load) / (y * J + load)
             if cap and not i:
                 Z[0, 1:] = -P[1:]
                 Z[1, 1:] = (P * B / J)[1:]
             load = y * (A - H * Z) / (1 + Z)
             if not i and shifts:
-                load[1] += inside
+                left, right, cross = next(shifts)
+                eta = inv / (1 - P)
+                left += eta * (A + H * P)
+                right += eta * (J + B * P)
+                cross += eta * np.sqrt(P * (A + H) * (J + B))
+                load[1] = left - cross**2 / (right + outer)
         refl = (load - g) / (load + h)
         norm = norm * (2 * l + 1) / (l + h[1:])
         m = l * (l + 1)

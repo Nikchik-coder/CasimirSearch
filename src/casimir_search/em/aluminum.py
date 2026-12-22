@@ -6,7 +6,7 @@ import numpy as np
 from scipy.constants import c, e, hbar
 from scipy.special import roots_jacobi
 
-from .coated import regular
+from .chamber import transfer
 from .films import METALS
 
 # Wilbrandt et al. Coatings 12 (2022), Table 6, evaporation, cm^-1.
@@ -54,8 +54,7 @@ def sapphire(z, L):
 
 
 def hard_wall(z, L, R, S, modes, beta=1.5e6):
-    """TM surface admittance increments. Neglect exponentially small
-    longitudinal transmission between faces, retain transverse transmission."""
+    """Two-face TM admittance including longitudinal propagation."""
     wp, f, g, poles = METALS["Al"]
     unit = hbar * c / (L * e)
     xi = z * unit
@@ -64,10 +63,11 @@ def hard_wall(z, L, R, S, modes, beta=1.5e6):
     a = xi * (xi + g)
     delta = 1 / bound - a / (bound * a + strength)
     kl = c / beta * np.sqrt(a + strength / bound) / unit
-    if np.min(kl) * (S - R) < 32:
-        raise ValueError("Overlapping longitudinal layers")
-    H = regular(kl * S, modes)
-    G = kl * R
-    for l in range(1, modes + 1):
-        G = l + (kl * R) ** 2 / (l + G)
-        yield delta * l * (l + 1) / (G + 1), delta * l * (l + 1) / (H.pop() - 1)
+    for l, (H, J, A, B, P, _) in enumerate(
+        transfer(z, kl, np.ones_like(z), R, S, modes), 1
+    ):
+        left = (A + H * P) / (1 - P) + 1
+        right = (J + B * P) / (1 - P) - 1
+        cross = np.sqrt(P * (A + H) * (J + B)) / (1 - P)
+        f = delta * l * (l + 1) / (left * right - cross**2)
+        yield f * right, f * left, f * cross
