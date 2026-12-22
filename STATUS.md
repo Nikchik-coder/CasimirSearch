@@ -5,11 +5,10 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Light propagation
 
-**light-01 from 068be73.** Starting CPU light-pulse-01 on the
-existing 40 nm clear bore. Compare transverse dipole transmission
-through open PEC tunnels with free vacuum. Separately compute the
-leading low-energy QED phase and signed travel-time corrections.
-The prior GPU allocation remains closed.
+**light-01 from 068be73.** CPU light-pulse-01 completed 940
+classical frequency samples. CPU light-rays-01 will test the signed
+QED phase, fixed-length segments and a conditional bound on advances
+with the same clear radius. The prior GPU allocation remains closed.
 
 ## Smooth tunnels
 
