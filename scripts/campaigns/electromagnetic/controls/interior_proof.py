@@ -8,8 +8,8 @@ from pathlib import Path
 from flint import acb, arb, ctx
 from pressure_proof import geometry, integrand
 
-LIMIT = 160
-MODES = 148
+LIMIT = 96
+MODES = 110
 CASES = (
     ("center", 0),
     ("increment", 490),
@@ -36,7 +36,7 @@ def tail():
 
 
 def term(task):
-    ctx.prec = 112
+    ctx.prec = 144
     kind, a, l = task
     c, d, _, V = geometry()
     R = d + arb(1) / 5
@@ -92,7 +92,7 @@ def summarize(rows):
 
 
 if __name__ == "__main__":
-    ctx.prec = 112
+    ctx.prec = 144
     dest = Path(sys.argv[1])
     tasks = [(k, i, l) for k, i in CASES for l in range(1, MODES + 1)]
     with ProcessPoolExecutor(8) as pool, (dest / "terms.csv").open("x") as stream:

@@ -5,10 +5,10 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Variable clearance and accessible energy
 
-clearance-01 and transition-01 complete on CPU. At h=0.20 the
-numerical radial minimum is near 0.49023. interior-01 interval check
-running. gap-01 prepared for 204 deterministic FP64 shape checks
-on two GPUs with paired checkpoints and two resolutions.
+clearance-01 and transition-01 complete. The numerical optimum at
+h=0.20 is near a=0.49023. interior-01 failed the complex quadrature
+at mode 45. interior-02 increases precision and moves the split with
+the bounded tail. gap-01 running on two GPUs, 106/204 saved.
 
 ## Strong hollow shell and convexity
 
