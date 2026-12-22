@@ -258,6 +258,13 @@ def run(dst, base):
                         grav.append(gravity(name, f))
                 else:
                     result = scores(z, f, 369, [0.0, 0.0])
+                    # Use adjacent images to interpolate across the periodic seam.
+                    wrapped = PchipInterpolator(
+                        np.r_[z[-2] - 369, z, z[1] + 369], np.r_[f[-2], f, f[1]]
+                    )
+                    result["path_unwrapped"] = result["path"]
+                    result["path"] = wrapped.integrate(-184.5, 184.5)
+                    result["positive"] = result["negative"] + result["path"]
                     periodic.append(
                         dict(
                             name=name,
@@ -271,6 +278,7 @@ def run(dst, base):
                                     "positive",
                                     "longest",
                                     "path",
+                                    "path_unwrapped",
                                 ]
                             },
                         )
