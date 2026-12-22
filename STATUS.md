@@ -5,14 +5,13 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Cellular structures
 
-cell-cpu-01 running the 60-case fallback after cellular-01 retained
-36 coarse records and stopped at a disordered pair on all three
-factorization attempts. Quarantine the four irregular shapes. Both
-GPUs idle. voids-01 completed 452 radial evaluations including thin
-spherical walls. Some submicron chamber cores stay negative at 300 K.
-Prepare direct matching in void-check-01. laminates-01 completed 530 periodic
-records, 660 finite-gap records and 18 small-conductivity benchmarks.
-All tested 300 K normal-metal stack means are positive.
+cellular-02 completed all 62 corrected cases. cellular-01 retained 36
+coarse records and three factorization failures at the first disordered
+pair. cell-cpu-01 completed all 60 controls. Both GPUs idle. voids-01,
+void-check-01, laminates-01 and nitride-01 completed. The 300 K normal
+metal stacks have positive means. Independent four-wave matching
+confirms negative means in central spherical masks for some diameters.
+Run assemblies-01 for material use, signs and scaling before archiving.
 
 ## Variable clearance and accessible energy
 

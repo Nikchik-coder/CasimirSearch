@@ -95,3 +95,26 @@ class Cells(unittest.TestCase):
             self.assertTrue(0.012 < g[0] < 0.017)
             self.assertAlmostEqual(g[0], g[1], 6)
         np.testing.assert_array_equal(Nitride(20).correction([0, 1]), [0.0, 0.0])
+
+    def test_device_contract(self):
+        from casimir_search.em.devices import frontier, project, shell_count
+
+        self.assertEqual(shell_count(3, 1, 1, "sc"), 27)
+        self.assertEqual(shell_count(1 + np.sqrt(2), 1, 1, "fcc"), 14)
+        row = {
+            "model": "Al",
+            "T": 300,
+            "nm": 500,
+            "t": 50,
+            "mean": -1.0,
+            "positive": 0.0,
+            "negative": 1.0,
+            "occupied": 1.0,
+            "peak_stress": 0.5,
+        }
+        a = project(row, "fcc", 0.001)
+        b = project(row, "sc", 0.001)
+        self.assertLess(a["device_J_m3"], b["device_J_m3"])
+        self.assertAlmostEqual(a["random_null"], a["device_null"])
+        self.assertAlmostEqual(a["J_kg"], b["J_kg"])
+        self.assertEqual(list(frontier([a, dict(a, T=4)])), [a])
