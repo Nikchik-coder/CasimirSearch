@@ -8,8 +8,9 @@ Completed CPU control `annulus-01` for the spherical derivative and nested
 PEC boundary test. CPU `hollow-01` passed interval checks for the inner
 wall sign. `gradient-01` finished 38 evaluations. The dual source trace
 is unstable near curvature jumps. `currents-01` completed all 24 cases,
-with positive gradients on the nine original targets. Launching
-`multiplier-01` for the frequency-coupled cube bound.
+with positive gradients on the nine original targets. `multiplier-01`
+finished eight bound calculations. Both GPUs idle. Audit and export
+the traces, the interval certificate and the operator comparison.
 
 ## Clearance-matched shells
 
