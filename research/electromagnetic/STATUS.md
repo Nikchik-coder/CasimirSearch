@@ -4,11 +4,11 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 ## Variable clearance and accessible energy
 
-gap-01 complete, gap-check-01 running with 62 of 84 controls saved.
-The two solvers disagree on the small wave gain at h=0.10. No tight-gap
-freeform winner yet. clearance-01, transition-01, plates-01 and
-interior-02 complete. Failed interior-01 preserved. Interval replay
-matched. capacity-01 and dipole-cross-01 prepared for separate objectives.
+gap-01 complete, gap-check-01 running, 74 of 84 saved. Disagreement
+on tight-gap deformations. clearance-01, transition-01, plates-01,
+capacity-01, dipole-cross-01 and interior-02 complete. Failed
+interior-01 preserved. The small inner wall sign changes at clearance
+0.2664445745 to 0.2664445746. Next bound-01 and profiles-01.
 
 ## Strong hollow shell and convexity
 
