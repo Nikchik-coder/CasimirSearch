@@ -164,9 +164,9 @@ def refine(tri, n):
             blocks.append([(i, j), (i + 1, j), (i, j + 1)])
             if i + j < n - 1:
                 blocks.append([(i + 1, j), (i, j + 1), (i + 1, j + 1)])
-    ij = np.array(blocks) / n
-    bary = np.concatenate([1 - ij.sum(2, keepdims=True), ij], axis=2)
-    return (bary[:, None] @ tri).reshape(-1, 3, 3).round(11) + 0.0
+    ij = np.array(blocks)
+    bary = np.concatenate([n - ij.sum(2, keepdims=True), ij], axis=2)
+    return (np.einsum("ijk,lkm->iljm", bary, tri) / n).reshape(-1, 3, 3).round(11) + 0.0
 
 
 def volume(t):

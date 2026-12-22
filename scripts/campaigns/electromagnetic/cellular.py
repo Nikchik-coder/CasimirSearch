@@ -71,7 +71,7 @@ def target(v, fine):
     return (np.array(coords)[:, 1:] @ t).reshape(-1, 3), w
 
 
-def setup(name, r, stage):
+def setup(name, r, stage, compact=False):
     parts = {}
     shape = {}
 
@@ -89,6 +89,8 @@ def setup(name, r, stage):
                 (8, 12) if len(sites) == 2 else ((6, 10) if len(sites) == 3 else (6, 8))
             )[stage]
         )
+        if compact and name != "sealed":
+            n = (6, 8)[stage] if len(sites) == 2 else (4, 6)[stage]
         b = channel(sites, n, 0 if name == "sealed" else r, name == "stagger")
         p, w = probes(0.30, (3, 5)[stage])
         for i, s in enumerate(sites):
@@ -107,9 +109,9 @@ def setup(name, r, stage):
             )
         shape.update(subdiv=n)
     else:
-        n = (8, 13)[stage]
+        n = (8, 10 if compact else 13)[stage]
         if name == "dent":
-            b = dent((7, 11)[stage])
+            b = dent((7, 9 if compact else 11)[stage])
             scale = 1.0
         else:
             v = vertices(name)
@@ -157,17 +159,20 @@ def check(b):
         raise ValueError("Flat triangle")
 
 
-def compute(root, key, params):
+def compute(root, key, params, cpu=False):
     name, r, stage = params
-    rt = pec_trial.device
-    pool = rt.xp.get_default_memory_pool()
-    pool.free_all_blocks()
+    from casimir_search.em.runtime import CPU
+
+    rt = CPU if cpu else pec_trial.device
+    if not cpu:
+        pool = rt.xp.get_default_memory_pool()
+        pool.free_all_blocks()
     start = perf_counter()
-    b, parts, shape = setup(*params)
+    b, parts, shape = setup(*params, compact=cpu)
     check(b)
     p = np.vstack([x for x, w in parts.values()])
-    order = (24, 36)[stage]
-    cut = (48, 68)[stage]
+    order = (24, 30 if cpu else 36)[stage]
+    cut = (48, 56 if cpu else 68)[stage]
     result = integrate(
         [b],
         p,
@@ -212,8 +217,8 @@ def compute(root, key, params):
         order=order,
         cut=cut,
         area=area(b),
-        device=pec_trial.card,
-        pool=pool.total_bytes(),
+        device=-1 if cpu else pec_trial.card,
+        pool=0 if cpu else pool.total_bytes(),
         seconds=perf_counter() - start,
         **shape,
     )
