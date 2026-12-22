@@ -1,0 +1,6 @@
+75c06ab35a5b4fbee7a88830bc7bb48986993f02
+Tue Dec 22 11:37:28 UTC 2026
+.venv/bin/python -u scripts/campaigns/electromagnetic/controls/irregular.py runs/electromagnetic/irregular-01
+Python 3.12.14
+2.5.5 1.18.1
+Tue Dec 22 11:37:47 UTC 2026
