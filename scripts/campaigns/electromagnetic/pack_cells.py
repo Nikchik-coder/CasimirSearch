@@ -166,7 +166,14 @@ def export(parent, root):
                     features.append(dict(**row, **geometry(row["name"], a)))
                 else:
                     stats = scores(a)
-                    scoreset.append(dict(**row, mask=label, **stats))
+                    scoreset.append(
+                        {
+                            **row,
+                            "mask": label,
+                            "void_volume": row.get("volume"),
+                            **stats,
+                        }
+                    )
                     if label == "ball" and row["name"] != "dent":
                         similar.extend(protocols(row, stats))
             if "cell0" in parts:
