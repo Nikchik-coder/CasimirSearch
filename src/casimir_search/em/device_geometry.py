@@ -91,3 +91,18 @@ def geometry(name, params):
         ratio = (p @ faces.T).max(1) * f(p)
         return f, volume(fan(v)) * (ratio.max() + 0.002) ** 3
     return partial(power, faces=faces, power=params[0]), volume(fan(v))
+
+
+def support(a, b):
+    """Maximum scaled extent along the FCC contacts for a cubic-symmetric family."""
+    from numpy.polynomial import Polynomial
+
+    if not (0 <= a <= 0.18 and 0 <= b <= 0.13):
+        raise ValueError("Check monotone product range")
+    s = Polynomial([0, 1])
+    f = 1 + a * (s * s / 2 + (1 - s) ** 2 - 0.6) + b * (27 * s * s * (1 - s) / 4 - 0.25)
+    critical = (f + 2 * s * f.deriv()).roots()
+    x = np.array(
+        [1.0, *(r.real for r in critical if abs(r.imag) < 1e-10 and 0 < r.real < 1)]
+    )
+    return float(np.max(f(x) * np.sqrt(x)))

@@ -53,3 +53,18 @@ class TransmissionTest(unittest.TestCase):
             for power in (0, 4, 8):
                 r = geometry(name, (power,))[0](p)
                 self.assertGreater(r.min(), 0.36, (name, power, r.min()))
+
+    def test_collocation(self):
+        from casimir_search.em.cell_check import Collocation
+        from casimir_search.em.device_geometry import free, sample, support
+        from casimir_search.em.runtime import CPU
+
+        y = sample()
+        for a, b in [(0, 0), (0.07, 0.08), (0.18, 0.13)]:
+            p = support(a, b)
+            check = np.max(np.sqrt(2) * abs(y[:, 0] + y[:, 1]) * free(y, a, b, 0))
+            self.assertTrue(check <= p + 1e-10 and check > p - 0.003)
+        A = Collocation(0, 0, 3, 44, CPU)
+        s = spectrum(None, 500, 40, 3, 0, 11, 38, basis=A)
+        B = spectrum(lambda p: 0.5 * np.ones(len(p)), 500, 40, 3, 7, 11, 38)
+        np.testing.assert_allclose(means(500, [70], s), means(500, [70], B), atol=1e-10)

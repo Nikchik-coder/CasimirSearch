@@ -18,8 +18,9 @@ cutoff. device-material-02 retains both longitudinal waves.
 The corrected run finished 792 thermal and 235 engineering cases.
 device-cells-01 tests periodic refinements and non-spherical finite films.
 Both cards are idle after 138 s per card in two successful launches.
-All 172 periodic and 231 individual shape cases finished. Next run
-device-audit-01 and export reviewed data.
+All 172 periodic and 231 individual shape cases finished. device-audit-01 finished. The first freeform screen suggested a packing gain.
+Next use the third and final attempt device-free-01 with exact cubic-symmetry
+support planes, a fixed external 50 nm gap and a second transmission solve.
 
 ## Cellular structures
 
