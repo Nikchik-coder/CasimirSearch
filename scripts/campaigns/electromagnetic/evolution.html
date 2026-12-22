@@ -31,7 +31,7 @@ tr.chosen td{background:#1b3c44;color:var(--a)}td button{padding:3px 8px;font-si
 <div><div class="eyebrow">CasimirSearch &nbsp; / &nbsp; 04 &nbsp; / &nbsp; evolve-01</div>
 <h1>Two conducting sheets</h1>
 <p>Inverse design of vacuum energy &nbsp;·&nbsp; Static electromagnetic field &nbsp;·&nbsp; Perfect conductors</p></div>
-<div><label for="case">Inspect a verified calculation</label><select id="case"></select></div>
+<div><label for="case">Inspect a finalist or control</label><select id="case"></select></div>
 </header>
 <main>
 <div class="stats" id="stats"></div>
@@ -78,6 +78,7 @@ tr.chosen td{background:#1b3c44;color:var(--a)}td button{padding:3px 8px;font-si
 <div class="bar"><span id="front" class="green"></span><span class="amber">◆ Selected</span><label><input type="checkbox" checked id="zoom"> Near controls</label></div>
 </section>
 </div>
+<p class="under" id="rankings"></p>
 <section class="full">
 <h2>Isolated sheets and interaction</h2><p>The interaction equals the pair mean minus the two isolated means at the same mesh and quadrature.</p>
 <div class="table"><table><thead><tr><th>Basis</th><th>Lower sheet</th><th>Upper sheet</th><th>Interaction</th><th>Pair</th></tr></thead><tbody id="parts"></tbody></table></div>
@@ -128,6 +129,8 @@ function describe(){
  $("sensitivity").textContent=item.series.minus?"Perturbed means "+item.series.minus.mean.toFixed(10)+" and "+item.series.plus.mean.toFixed(10)+" along one random direction in parameter space.":"Perturbations were applied to the five finalists only.";
  $("parts").innerHTML=data.parts.filter(d=>d.trial===item.index).map(d=>tr([d.method==="RWG"?"RWG · 7,744":"BDM1 · 4,096",...[d.lower,d.upper,d.interaction,d.pair].map(x=>x.toFixed(11))])).join("");
  $("cost").textContent=cloud.length.toLocaleString("en")+" screens including 10 controls · "+stats.refined+" mesh comparisons · "+stats.solves.toLocaleString("en")+" solves · "+stats.allocated_gpu_hours.toFixed(3)+" allocated GPU hours on two H100s.";
+ const ranks=stats.refinement_rankings;
+ $("rankings").textContent="Of the fine mesh’s five leaders, "+ranks.screen.top_overlap+" ranked in the first five on the screen and "+ranks.medium.top_overlap+" on the 9,216-face mesh. Across the "+stats.refined+" refined designs, screen-to-fine rank correlation was "+ranks.screen.spearman.toFixed(3)+".";
 }
 
 // Orthographic projection, with one rotation for each linked view.

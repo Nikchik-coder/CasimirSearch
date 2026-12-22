@@ -16,7 +16,7 @@ from evolution_analysis import (
     pareto,
     short_list,
 )
-from evolution_archive import audit_records, read_field, write_stl
+from evolution_archive import audit_records, portable_trial, read_field, write_stl
 from search_stage import reconstruct
 from verify_stage import INDEPENDENT, RULES
 
@@ -191,5 +191,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("destination", type=Path)
+    parser.add_argument(
+        "--trial",
+        type=int,
+        help="Reconstruct one net from a portable results directory",
+    )
     args = parser.parse_args()
-    pack(args.root, args.destination)
+    if args.trial is None:
+        pack(args.root, args.destination)
+    else:
+        record = portable_trial(args.root / "history.csv", args.trial)
+        with args.destination.open("x") as stream:
+            print(
+                json.dumps(coefficients(record), indent=2, allow_nan=False), file=stream
+            )

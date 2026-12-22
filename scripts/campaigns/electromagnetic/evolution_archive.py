@@ -28,29 +28,44 @@ def require(condition, label):
         raise ValueError(f"Evidence mismatch for {label}")
 
 
-def replay(history):
+def replay(history, *, portable=False):
     """Regenerate every gene, label and device request from the persisted losses."""
-    iterator = iter(history)
+    iterator = enumerate(history)
 
     def submit(stage, generation, proposals):
         losses = []
         for p in proposals:
-            r = next(iterator)
+            i, r = next(iterator)
+            require(r["index"] == i, "trial index")
             require(
                 (r["stage"], r["generation"], r["chart"], r["run"], r["label"])
                 == (stage, generation, p.chart, p.run, p.label),
                 "population order",
             )
-            require(
-                r["genes"] == p.genes.tolist()
-                and r["key"] == key_for(p.nets(), SCREEN),
-                "candidate",
-            )
+            require(r["key"] == key_for(p.nets(), SCREEN), f"candidate {i}")
+            if portable:
+                r["genes"] = p.genes.tolist()
+            else:
+                require(r["genes"] == p.genes.tolist(), f"genes for {i}")
             losses.append(r["mean"])
         return losses
 
     run_campaign(submit)
     require(next(iterator, None) is None, "unused history")
+
+
+def portable_trial(path, index):
+    """Reconstruct any screened proposal from the score archive without a GPU."""
+    with path.open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    if not 0 <= index < len(rows):
+        raise ValueError("Trial index outside history")
+    for r in rows:
+        for k in ("index", "generation", "run"):
+            r[k] = int(r[k])
+        r["mean"] = float(r["mean"])
+    replay(rows, portable=True)
+    return rows[index]
 
 
 def timings(root, cache):

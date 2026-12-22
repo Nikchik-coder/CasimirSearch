@@ -310,3 +310,13 @@ For exact replay of a refined geometry, use the lower and upper matrices from
 at any resolution from the returned sheets. Binary STL files contain both
 open patches, lower first. Their standard single-precision coordinates are
 for interchange. All optimization and validation use the FP64 splines.
+
+To recover another screened proposal, replay the stored mean scores in
+the locked environment. The command checks every regenerated geometry
+against its stored key. A platform or library change that alters the
+floating-point optimizer trajectory can make this check fail. The
+refined nets are always available directly in the archive.
+
+```bash
+.venv/bin/python "$em/pack_evolution.py" "results/electromagnetic/$id" "$d/trial-13816.json" --trial 13816
+```

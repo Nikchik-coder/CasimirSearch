@@ -8,6 +8,8 @@ import numpy as np
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[1] / "scripts/campaigns/electromagnetic")
 )
+from unittest.mock import patch
+
 from evolution_analysis import (
     PAIRED,
     comparison,
@@ -16,7 +18,9 @@ from evolution_analysis import (
     pareto,
     short_list,
 )
-from evolution_archive import write_stl
+from evolution_archive import portable_trial, replay, write_stl
+from pack_evolution import table
+from pec_trial import SCREEN, key_for
 from population import controls
 
 from casimir_search.em.contacts import certificate
@@ -24,6 +28,40 @@ from casimir_search.em.mesh import read_stl
 
 
 class EvidenceTests(unittest.TestCase):
+    def test_portable_and_private_replay_fail_closed(self):
+        population = list(controls())
+        records = [
+            {
+                "index": i,
+                "stage": "seed",
+                "generation": 0,
+                "run": p.run,
+                "chart": p.chart,
+                "label": p.label,
+                "mean": -0.1 * i,
+                "key": key_for(p.nets(), SCREEN),
+            }
+            for i, p in enumerate(population)
+        ]
+
+        def fake_schedule(submit):
+            losses = submit("seed", 0, population)
+            self.assertEqual(losses, [r["mean"] for r in records])
+
+        with (
+            patch("evolution_archive.run_campaign", fake_schedule),
+            TemporaryDirectory() as d,
+        ):
+            table(Path(d), "history", records)
+            row = portable_trial(Path(d) / "history.csv", 3)
+            self.assertEqual(row["genes"], population[3].genes.tolist())
+            for r, p in zip(records, population, strict=True):
+                r["genes"] = p.genes.tolist()
+            replay(records)
+            records[2]["key"] = "stale"
+            with self.assertRaisesRegex(ValueError, "candidate 2"):
+                replay(records)
+
     def test_paired_cancellation_and_reversal(self):
         a, b = [
             {"index": i, **{tag: {"mean": -i - 10 * j} for j, tag in enumerate(PAIRED)}}
