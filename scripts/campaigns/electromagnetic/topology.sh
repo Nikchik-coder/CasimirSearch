@@ -13,7 +13,12 @@ export CUPY_GPU_MEMORY_LIMIT=25769803776
 ulimit -d 16777216
 script=topology
 parent=${2:-}
-if [[ -n $parent ]]; then
+duration=1785
+if [[ $parent =~ ^(mechanism|scaling|optimize_box|yee_study|edge_check)$ ]]; then
+    script=$parent
+    duration=${3:?Supply phase 6 time limit in seconds}
+    [[ $duration =~ ^[0-9]+$ ]] && (( duration>=30 && duration<=3585 )) || exit 1
+elif [[ -n $parent ]]; then
     [[ $parent =~ ^[[:alnum:]][[:alnum:]_.-]*$ && $parent != "$id" ]]
     parent_root=runs/electromagnetic/$parent
     [[ $(cat "$parent_root/topology.exit") == 0 ]]
@@ -26,7 +31,8 @@ if [[ ! -d $root ]]; then
     mkdir "$root"
     git rev-parse HEAD > "$root/revision"
     echo "$parent" > "$root/parent"
-    if [[ -z $parent ]]; then
+    echo "$duration" > "$root/duration"
+    if [[ -z $parent || -z ${parent_root:-} ]]; then
         date +%s > "$root/start"
     else
         cat "$parent_root/start" > "$root/start"
@@ -38,7 +44,8 @@ flock -n 8
 tag="$root/topology"
 [[ ! -e $tag.exit || $(cat "$tag.exit") != 0 ]]
 [[ $(git rev-parse HEAD) == "$(cat "$root/revision")" ]]
-deadline=$(($(cat "$root/start")+1785))
+[[ ! -e $root/duration || $(cat "$root/duration") == "$duration" ]]
+deadline=$(($(cat "$root/start")+duration))
 for retry in 1 2 3; do
     run=$tag.$(date +%s)
     for check in 1 2 3 4 5; do
@@ -53,7 +60,7 @@ for retry in 1 2 3; do
     {
         git rev-parse HEAD
         date -u
-        echo "CUDA_VISIBLE_DEVICES=0,1 bash $em/topology.sh $id $parent"
+        echo "CUDA_VISIBLE_DEVICES=0,1 bash $em/topology.sh $id $parent $duration"
         echo "$py -u $em/$script.py $root"
         "$py" -V
         "$py" -c 'from importlib.metadata import version;print([version(n) for n in ("numpy","scipy","cupy-cuda12x")])'

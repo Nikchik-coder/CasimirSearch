@@ -2,6 +2,14 @@
 
 Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../scripts/campaigns/electromagnetic/README.md) · [Equations](METHOD.md) · [Map viewer](../../results/electromagnetic/compare.html)
 
+## Phase 6
+
+`mechanism-01` starts with all 63 subsets of the Phase 5 six-body
+winner at three discretizations. The seven-gap comparison uses
+fixed area 18, a 0.30 target and 0.35 clearance. Follow with surface
+counts, two searches and an independent Maxwell check. Keep the
+study numerical and omit novelty and manuscript work.
+
 ## Phase 5
 
 **All three runs completed.** [Report](../../results/electromagnetic/topology-01/README.md) ·
