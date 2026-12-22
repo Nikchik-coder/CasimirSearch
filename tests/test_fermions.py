@@ -2,6 +2,7 @@ import unittest
 from math import pi
 
 import numpy as np
+
 from casimir_search.fermions import landau as la
 from casimir_search.fermions.tubes import return_flux
 
@@ -55,3 +56,45 @@ class DiracTests(unittest.TestCase):
         self.assertAlmostEqual(exact / numeric, 1)
         self.assertLess(vac, 0)
         self.assertGreater(vac + exact, 0)
+
+
+class FlatTests(unittest.TestCase):
+    def test_axial_boost(self):
+        from casimir_search.fermions.flat import response
+
+        straight = response("straight", 8, 1, 1)
+        self.assertEqual(straight["field_Nz_J_m3"], 0)
+        self.assertEqual(straight["sea_Nz_J_m3"], 0)
+        self.assertLess(straight["sea_J"], 0)
+
+    def test_transverse(self):
+        from scipy.constants import mu_0
+
+        from casimir_search.fermions.flat import response
+
+        torus = response("torus", 12, 5, 1)
+        self.assertAlmostEqual(torus["field_Nz_J_m3"] * mu_0, 1)
+        self.assertGreater(torus["field_Nz_J_m3"] + torus["sea_Nz_J_m3"], 0)
+
+    def test_strain(self):
+        from scipy.constants import alpha, mu_0
+        from scipy.integrate import quad_vec
+
+        from casimir_search.fermions.flat import response, spectrum
+
+        s, z2, p, t = spectrum("finite", 7)
+
+        def sea(stretch):
+            k2 = s - z2 + z2 / stretch**2
+            field = stretch * (p - t) + t / stretch
+
+            def kernel(x):
+                u = x * (1 - x)
+                return u * np.sum(field * np.log1p(u * k2))
+
+            return -alpha / (pi * mu_0) * quad_vec(kernel, 0, 1)[0]
+
+        eps = 1.0e-5
+        target = sea(1) - (sea(1 + eps) - sea(1 - eps)) / (2 * eps)
+        measured = response("finite", 7, 1, 1)["sea_Nz_J_m3"]
+        self.assertAlmostEqual(measured / target, 1)
