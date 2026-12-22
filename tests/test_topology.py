@@ -115,3 +115,18 @@ class LayoutTests(unittest.TestCase):
                     if k.startswith(letter) and r.get("parent")
                 ]
                 self.assertEqual(set(changes), {-1, 0, 1})
+
+    def test_wall_spacing_and_symmetric_depth_sweep(self):
+        from channel import sweep
+        from topology import layout_of
+
+        cases = sweep()
+        self.assertEqual(len(cases), 51)
+        for key, row in cases.items():
+            shape = layout_of(row)
+            dense = certify(shape, boundaries(shape, 46, "adaptive"))
+            self.assertAlmostEqual(dense["mesh_area"], 18, delta=0.012)
+            if key == "strict":
+                self.assertAlmostEqual(dense["gap_bound"], 1)
+            elif key.startswith("walls"):
+                self.assertAlmostEqual(dense["gap_bound"], shape.params[0])

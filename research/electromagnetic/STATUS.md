@@ -4,14 +4,13 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 ## Phase 5
 
-Run `topology-01` started on revision `302e397`. Both H100s passed the
-three-body calibration with maximum pointwise error 1.14e-15. It compares 25 fixed symmetry and profile controls
-with two independent MAP-Elites campaigns. Each campaign screens 256
-layouts at total area 18 and clearance at least 0.35. Seeds 510041
-and 510088 optimize mean density and least mean null stress respectively.
-The two-device FP64 run includes CPU calibration, adaptive promotions,
-isolated sheets, a second basis and 20³ paired checks. Stop within
-30 minutes, with a durable cache after each batch.
+The two MAP-Elites campaigns in `topology-01` finished 512 proposals
+and the 25 symmetry controls on `302e397`. Three attempts stopped at
+the standalone solver's face limit. Revision `fc56d9d` reused all
+612 cached solves and raised the isolated limit to 4,232 to match the
+full mesh. Verification is in progress. Follow-up `channel-01` will
+vary the side walls and compare strict unit separation and additional
+end walls within the original 30-minute deadline.
 
 ## Phase 4 evolution
 

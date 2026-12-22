@@ -34,15 +34,19 @@ class Layout:
         if self.family == "spline":
             if self.count != 2 or not self.nets or self.params:
                 raise ValueError("Expected two control nets")
+        elif self.family == "channel":
+            if self.count not in (4, 5, 6) or self.nets:
+                raise ValueError("Expected 4 to 6 independent faces")
         elif self.count not in COUNTS[self.family] or self.nets:
             raise ValueError("Invalid body count")
         if not np.isfinite(self.params).all():
             raise ValueError("Nonfinite parameters")
 
 
-def _rectangle(origin, u, v, pitch):
+def _rectangle(origin, u, v, pitch, *, edge=False):
     def axis(vec):
-        return np.linspace(-0.5, 0.5, max(2, round(np.linalg.norm(vec) / pitch)) + 1)
+        t = np.linspace(-0.5, 0.5, max(2, round(np.linalg.norm(vec) / pitch)) + 1)
+        return t + 0.30 * np.sin(2 * np.pi * t) / (2 * np.pi) if edge else t
 
     x, y = np.meshgrid(axis(u), axis(v), indexing="ij")
     return triangulate(origin + x[..., None] * u + y[..., None] * v)
@@ -88,6 +92,33 @@ def _dishes(layout, pitch, mode):
     for x in (-x0, x1)[: layout.count - 2]:
         yield _rectangle(
             [x, 0, 0], np.array([0, y_length, 0]), np.array([0, 0, height]), pitch
+        )
+
+
+def _channel(layout, pitch, mode):
+    """Fixed-area control with variable side-wall height and optional end caps."""
+    gap, length, x = layout.params
+    edge = mode == "adaptive"
+    if not (0.1 <= gap <= 0.35 and 1 <= length <= 3 and x >= 0.5):
+        raise ValueError("Invalid channel dimensions")
+    height = 1 - 2 * gap
+    width = np.sqrt((18 - 2 * height * length - (layout.count - 4) * height**2) / 2)
+    for z in (-0.5, 0.5):
+        yield _rectangle(
+            [0, 0, z],
+            np.array([width, 0, 0]),
+            np.array([0, width, 0]),
+            pitch,
+            edge=edge,
+        )
+    vertical = np.array([0, 0, height])
+    for side in (-x, x):
+        yield _rectangle(
+            [side, 0, 0], np.array([0, length, 0]), vertical, pitch, edge=edge
+        )
+    for y in (-0.5, 0.5)[: layout.count - 4]:
+        yield _rectangle(
+            [0, y, 0], np.array([height, 0, 0]), vertical, pitch, edge=edge
         )
 
 
@@ -181,6 +212,8 @@ def boundaries(layout, cells, mode="graded", flip=False):
             s.mesh(cells, 0 if mode == "uniform" else 1.6)
             for s in spline_pair(layout.nets)
         ]
+    elif layout.family == "channel":
+        bodies = list(_channel(layout, pitch, mode))
     elif layout.family in ("dish", "walls"):
         bodies = list(_dishes(layout, pitch, mode))
     else:

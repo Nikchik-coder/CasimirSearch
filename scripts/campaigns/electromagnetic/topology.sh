@@ -11,22 +11,30 @@ em=scripts/campaigns/electromagnetic
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
 export CUPY_GPU_MEMORY_LIMIT=25769803776
 ulimit -d 16777216
-if mkdir "$root"; then
+script=topology
+parent=${2:-}
+if [[ -n $parent ]]; then
+    [[ $parent =~ ^[[:alnum:]][[:alnum:]_.-]*$ && $parent != "$id" ]]
+    parent_root=runs/electromagnetic/$parent
+    [[ $(cat "$parent_root/topology.exit") == 0 ]]
+    script=channel
+fi
+if [[ ! -d $root ]]; then
+    mkdir "$root"
     git rev-parse HEAD > "$root/revision"
-    date +%s > "$root/start"
+    echo "$parent" > "$root/parent"
+    if [[ -z $parent ]]; then
+        date +%s > "$root/start"
+    else
+        cat "$parent_root/start" > "$root/start"
+    fi
 fi
 exec 8>"$root/lock"
 flock -n 8
+[[ $(cat "$root/parent") == "$parent" ]]
 tag="$root/topology"
 [[ ! -e $tag.exit || $(cat "$tag.exit") != 0 ]]
-original=$(cat "$root/revision")
-if [[ $(git rev-parse HEAD) != "$original" ]]; then
-    # The only compatible revision change raises the isolated face ceiling.
-    # Require the reviewed file content and no changes to any other inputs.
-    [[ $original == 302e397daa3e505c6a110521a9d997344689f087 ]]
-    [[ $(git rev-parse HEAD:src/casimir_search/em/integrate.py) == 2c52d6d54cc0aca944f8d7d9f0c46b4b76cc4dfb ]]
-    git diff --quiet "$original" HEAD -- src scripts results uv.lock pyproject.toml ":!$em/topology.sh" ":!src/casimir_search/em/integrate.py"
-fi
+[[ $(git rev-parse HEAD) == "$(cat "$root/revision")" ]]
 deadline=$(($(cat "$root/start")+1785))
 for retry in 1 2 3; do
     run=$tag.$(date +%s)
@@ -42,8 +50,8 @@ for retry in 1 2 3; do
     {
         git rev-parse HEAD
         date -u
-        echo "CUDA_VISIBLE_DEVICES=0,1 bash $em/topology.sh $id"
-        echo "$py -u $em/topology.py $root"
+        echo "CUDA_VISIBLE_DEVICES=0,1 bash $em/topology.sh $id $parent"
+        echo "$py -u $em/$script.py $root"
         "$py" -V
         "$py" -c 'from importlib.metadata import version;print([version(n) for n in ("numpy","scipy","cupy-cuda12x")])'
         nvidia-smi --query-gpu=index,name,uuid --format=csv
@@ -52,7 +60,7 @@ for retry in 1 2 3; do
     watcher=$!
     trap 'kill "$watcher" 2>/dev/null || true' EXIT
     rc=0
-    timeout -k 5s "${remaining}s" "$py" -u "$em/topology.py" "$root" > "$run.log" 2>&1 || rc=$?
+    timeout -k 5s "${remaining}s" "$py" -u "$em/$script.py" "$root" > "$run.log" 2>&1 || rc=$?
     kill "$watcher" 2>/dev/null || true
     wait "$watcher" || true
     trap - EXIT

@@ -322,3 +322,46 @@ The refined nets and their latent coordinates are also in `coefficients.json`.
 ```bash
 .venv/bin/python "$em/pack_evolution.py" "results/electromagnetic/$id" "$d/trial-13816.json" --trial 13816
 ```
+
+## Multiple conductors
+
+Read the [Phase 5 protocol](../../../research/electromagnetic/TOPOLOGY.md)
+before launching. The two independent MAP-Elites searches share
+read-only results for identical requests, plus paired control cases.
+Only the proposal and selection steps differ by objective. The follow-up
+sweep tests side-wall and end-wall placement and a wider range of
+two-dish controls. Use fresh run IDs on an authorized idle pair.
+
+```bash
+em=scripts/campaigns/electromagnetic
+export CUDA_VISIBLE_DEVICES=0,1
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+mkdir -p runs/electromagnetic
+bash "$em/topology.sh" topology-reproduction
+bash "$em/topology.sh" channel-reproduction topology-reproduction
+.venv/bin/python "$em/pack_topology.py" runs/electromagnetic/topology-reproduction results/electromagnetic/topology-reproduction
+.venv/bin/python "$em/pack_topology.py" runs/electromagnetic/channel-reproduction results/electromagnetic/channel-reproduction --channel
+```
+
+The second command requires successful completion of the first and
+uses its deadline. Both runs together have 30 minutes from the original
+start, including retries, and reserve 15 seconds for teardown.
+Each worker has one BLAS thread, a 24 GiB CuPy pool and a 16 GiB
+data limit. Start only after checking resources. The launcher checks
+that both cards are idle and the checkout is clean. It records
+per-attempt manifests, memory samples, exit status, pointwise CPU
+comparisons, an append-only solve cache and atomic study snapshots.
+A restart on the same revision and ID replays proposals through the
+cache. Completed studies are protected. Changing the model or rules
+requires new IDs. Review the export before adding those explicit
+result paths to Git.
+
+The [replay and export script](pack_topology.py) reconstructs the
+schedule against the cache without another field evaluation. Every
+archived layout is independently usable via
+`topology.layout_of(record)`. Pass it to
+`topology_field.meshes(layout, RULES[level])` to recreate the actual
+mesh. In `scores.csv` a suffix such as `fine_1` denotes the field of
+body 1 alone using the full layout's mesh settings and geometric
+certificates. Counts, area and spacing columns describe the full
+layout even for isolated terms. All indices start at zero.

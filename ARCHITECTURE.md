@@ -13,6 +13,9 @@ says which observables have numerical support.
 | Evaluate fields | [Green functions](src/casimir_search/em/green.py) | Vacuum surface kernel and dipole couplings. The panel correction assumes three nodes per triangle. |
 | Replace panel or probe quadrature | [Panel rules](src/casimir_search/em/panels.py), [sampling](src/casimir_search/em/sampling.py) | Prepare frequency-dependent block replacements or remap linear basis values. Preserve the edge space. |
 | Build independent sheets | [Height controls](src/casimir_search/em/design.py), [families](src/casimir_search/em/deformations.py) | A profile provides heights, gradients and smooth spans. Solve each area independently and check gap and clearance for comparisons. |
+| Solve multiple conductors | [Layouts](src/casimir_search/em/layouts.py), [block solver](src/casimir_search/em/pair.py), [panel corrections](src/casimir_search/em/panels.py) | Preserve independent edge spaces and include every coupling. Validate clearance, area and computational bounds. |
+| Search variable body counts | [Elites](src/casimir_search/elites.py), [proposals](scripts/campaigns/electromagnetic/topology_designs.py), [schedule](scripts/campaigns/electromagnetic/topology.py) | Keep separate objective archives and mesh levels. Inject measurement or cached replay. |
+| Extract implicit solids | [Level sets](src/casimir_search/em/levelset.py) | Return closed connected boundaries from signed samples. Validate geometry before any physics use. |
 | Solve two sheets | [Block Cholesky](src/casimir_search/em/pair.py) | Accept independent meshes and the same runtime and field contract as the direct solver. Bound cross-panel proximity. |
 | Test periodic corrugation | [Analytical coefficients](src/casimir_search/em/corrugation.py) | Return the mixed energy and normal-force response per projected area. |
 | Compare candidate rankings | [Scores and checks](src/casimir_search/em/ranking.py) | Score the target tensor independently of the solver. Keep a single null direction over the volume. |
@@ -70,8 +73,8 @@ outputs, constraints and validation criteria.
 ## Search roadmap
 
 The current stages are structured controls, Sobol sampling and differential
-evolution. CMA-ES can refine a winner. MAP-Elites can retain diverse winners
-by descriptors such as body count, thickness and curvature. Score energy
+evolution. CMA-ES can refine a winner. MAP-Elites retains diverse winners
+by family, body count and a physical parameter in the multi-body search. Score energy
 density, spatial extent and null stress separately and keep the field model,
 geometry constraints and target definition with each comparison.
 
