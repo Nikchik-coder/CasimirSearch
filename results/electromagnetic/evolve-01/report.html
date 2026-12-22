@@ -22,6 +22,24 @@ canvas{display:block;width:100%;height:auto}.stage{background:radial-gradient(el
 .table{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}td,th{text-align:right;font-weight:400;padding:9px;border-bottom:1px solid var(--rule)}td:first-child,th:first-child{text-align:left;padding-left:4px}td{font-family:ui-monospace,monospace}th{font-size:12px;color:var(--soft)}
 tr.chosen td{background:#1b3c44;color:var(--a)}td button{padding:3px 8px;font-size:12px}#board tr:hover td{background:#23435b}
 .under,footer{margin:15px 0;color:var(--soft);font-size:13px}.under{padding:10px 12px;background:#0c1724;border-radius:7px}.plot{margin-top:12px}footer{padding:0 0 32px}.full{margin-bottom:16px}.nowrap{white-space:nowrap}
+header{padding:25px 0 17px;align-items:center}header>div{min-width:0}h1{font-size:clamp(26px,3vw,40px);margin-bottom:7px}
+#finding{font-size:16px;max-width:780px;color:var(--ink)}#finding strong{color:var(--a)}
+.switches{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.switches button,.views button{font-size:13px;padding:7px 12px}
+button[aria-pressed=true]{color:var(--a);border-color:#59bbae;background:#143334}
+.views section{display:flex;flex-direction:column}.views .stage{margin-top:auto}
+.intro{padding-bottom:14px;min-height:58px;font-size:14px}.views .under{margin-bottom:0}
+.views .bar{margin-top:4px;min-height:38px;gap:7px}.views h2{margin-bottom:3px}
+.target{color:#d0baff}.top{color:#94c4ff}
+.views .eyebrow{margin-bottom:5px}.views output{font-variant-numeric:tabular-nums;color:var(--ink)}
+.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:17px 0}
+.reading{display:flex;align-items:center;gap:12px}.reading svg{width:26%;max-width:84px;flex-shrink:0}
+.reading strong{display:block;font:500 clamp(17px,1.7vw,23px) monospace}
+.reading span{font-size:13px;color:var(--soft)}.reading:last-child strong{color:var(--a)}
+#explainPair{font-size:15px;color:var(--ink)}
+details{margin-top:12px}summary{cursor:pointer;color:var(--blue)}
+@media(max-width:750px){.readout{grid-template-columns:1fr;gap:10px}.reading svg{width:68px}.reading div{display:flex;align-items:center;justify-content:space-between;flex:1;flex-wrap:wrap;gap:6px}.reading strong{font-size:16px}}
+@media(max-width:940px){.intro{min-height:0}header{gap:11px}}
 @media(max-width:940px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}section{padding:15px}.stats>div{padding:12px}header{padding-top:22px}}
 @media(max-width:470px){.value{font-size:16px}input{max-width:94px}.range{font-size:10px}section{padding:11px}.maps{gap:9px}}
 </style>
@@ -29,19 +47,43 @@ tr.chosen td{background:#1b3c44;color:var(--a)}td button{padding:3px 8px;font-si
 <body>
 <header>
 <div><div class="eyebrow">CasimirSearch &nbsp; / &nbsp; 04 &nbsp; / &nbsp; evolve-01</div>
-<h1>Two conducting sheets</h1>
-<p>Inverse design of vacuum energy &nbsp;·&nbsp; Static electromagnetic field &nbsp;·&nbsp; Perfect conductors</p></div>
+<h1 id="headline">Two conducting sheets</h1>
+<p id="finding" aria-live="polite"></p></div>
 <div><label for="case">Inspect a finalist or control</label><select id="case"></select></div>
 </header>
 <main>
-<div class="stats" id="stats"></div>
-<div class="grid">
+<nav class="switches" aria-label="Compare two-sheet designs">
+<button id="bestChoice">Lowest mean</button><button id="flatChoice">Two flat sheets</button><button id="dentChoice">Phase 3 depression</button>
+</nav>
+<div class="grid views">
 <section>
-<h2>Boundary geometry</h2><p>Drag to rotate. The wire cube marks the target. Color shows outward displacement.</p>
+<div class="eyebrow">01 &nbsp; / &nbsp; Full geometry</div>
+<h2>Both conducting plates</h2><p class="intro" id="shape"></p>
 <canvas id="scene" class="stage" width="1040" height="622" aria-label="Rotatable conducting sheets"></canvas>
-<div class="bar"><label><input id="stretch" type="checkbox"> 8× displacement</label><span id="depth" class="green"></span><button id="reset">Reset views</button></div>
+<div class="bar"><button id="side" aria-pressed="false">Side view</button><label><input id="stretch" type="checkbox" checked> Show dip 8× deeper</label><button id="reset">Reset views</button></div>
 <p class="under" id="constraint"></p>
 </section>
+<section>
+<div class="eyebrow">02 &nbsp; / &nbsp; Field close-up</div>
+<h2>Energy between the plates</h2>
+<p class="intro">The <b class="green">turquoise contour</b> joins points with equal energy density in the <b class="target">empty cube</b>. <span id="fieldScope"></span></p>
+<canvas id="iso" class="stage" width="1040" height="622" aria-label="Density contour between the blue upper plate and the orange lower plate"></canvas>
+<div class="bar"><button id="enlarge">Zoom into cube</button><label>Density <input type="range" min="1" max="999" value="500" id="level"><output id="levelvalue"></output></label></div>
+<p class="under" id="crossing"></p>
+</section>
+</div>
+<section class="full">
+<h2>What happens if we remove a sheet?</h2>
+<p id="explainPair"></p>
+<div class="readout" id="alone"></div>
+<p>Mean energy density in the same cube, in ℏc/L⁴. These three measurements use the same mesh per sheet (3,872 triangles). The final scores below use finer meshes.</p>
+<details><summary>See both numerical methods and the interaction term</summary>
+<p>The interaction equals the pair mean minus the two isolated means at the same mesh and quadrature.</p>
+<div class="table"><table><thead><tr><th>Basis</th><th>Lower alone</th><th>Upper alone</th><th>Interaction</th><th>Both sheets</th></tr></thead><tbody id="parts"></tbody></table></div>
+</details>
+</section>
+<div class="stats" id="stats"></div>
+<div class="grid">
 <section>
 <h2>Inside the target</h2><p id="direction"></p>
 <div class="maps">
@@ -50,12 +92,6 @@ tr.chosen td{background:#1b3c44;color:var(--a)}td button{padding:3px 8px;font-si
 </div>
 <div class="bar"><label>Slice <select id="plane"><option value="2">xy</option><option value="1">xz</option><option value="0">yz</option></select></label><label><input type="range" min="0" max="19" value="10" id="slice"><output id="coord"></output></label></div>
 <p id="probe" class="under"></p>
-</section>
-<section>
-<h2>Negative energy isosurface</h2><p>Drag to rotate. The isosurface joins equal negative densities within the sampled cube.</p>
-<canvas id="iso" class="stage" width="1040" height="620" aria-label="Rotatable interpolated isosurface"></canvas>
-<div class="bar"><label>Density <input type="range" min="1" max="999" value="500" id="level"><output id="levelvalue"></output></label><span id="fraction" class="green"></span></div>
-<p class="under" id="crossing"></p>
 </section>
 <section>
 <h2>Comparison with both baselines</h2><p>Positive gains indicate a more negative mean. Each row compares the same two geometries at the same accuracy.</p>
@@ -79,10 +115,6 @@ tr.chosen td{background:#1b3c44;color:var(--a)}td button{padding:3px 8px;font-si
 </section>
 </div>
 <p class="under" id="rankings"></p>
-<section class="full">
-<h2>Isolated sheets and interaction</h2><p>The interaction equals the pair mean minus the two isolated means at the same mesh and quadrature.</p>
-<div class="table"><table><thead><tr><th>Basis</th><th>Lower sheet</th><th>Upper sheet</th><th>Interaction</th><th>Pair</th></tr></thead><tbody id="parts"></tbody></table></div>
-</section>
 <footer><p id="cost"></p><p>Lengths in minimum gaps L. Density and stress in ℏc/L⁴. Integrated magnitude in ℏc/L. Values use one common null direction per geometry. All field slices use the 20³ target calculation. The eight-case rankings describe this verification subset.</p>
 <p>The paired spread sums absolute changes in the margin across mesh, volume sampling, frequency, triangulation, current basis and flux mesh. It measures sensitivity to these tests. The two bases share the Green function and panel quadrature. Shared errors can remain.</p></footer>
 </main>
@@ -100,6 +132,33 @@ const gain=(a,b)=>100*(b-a)/Math.abs(b);
 const label=r=>r===flat?"Flat plates":r===dent?"Phase 3 · 0.03":"#"+r.index+" · "+r.chart;
 const paired=(r,b)=>data.comparisons.find(d=>d.trial===r.index&&d.reference===b.index);
 const depth=r=>r.geometry[0][12][12];
+const violet="#d0baff",blue="#94c4ff";
+const presets={bestChoice:candidates[0],flatChoice:flat,dentChoice:dent};
+function overview(){
+ const curved=depth(item)>0;
+ $("headline").textContent=curved?"A flat plate above a curved plate":"Two flat plates facing each other";
+ const improvement=gain(item.series.target.mean,flat.series.target.mean);
+ $("finding").innerHTML=curved?
+  "Mean energy density in the cube is <strong>"+improvement.toFixed(3)+"% more negative</strong> than between two flat sheets.":
+  "This is the flat reference. It produced the strongest mean null-stress violation in the search.";
+ for(const [id,r] of Object.entries(presets))$(id).setAttribute("aria-pressed",String(r===item));
+ $("shape").innerHTML=curved?
+  'The <b class="top">blue plate</b> stays flat. The <b class="amber">orange plate</b> curves away from the <b class="target">empty cube</b>. The dip is '+(100*depth(item)).toFixed(3)+'% of the minimum gap.':
+  'The <b class="top">upper</b> and <b class="amber">lower</b> plates are flat. The <b class="target">empty cube</b> sits midway between them.';
+ $("stretch").disabled=!curved;
+ $("stretch").checked=curved&&exaggerate;
+ $("constraint").textContent="Drag to rotate. Each sheet has area 9 L². The minimum gap is L, the cube is 0.30 L wide and the closest sheet is 0.35 L from it.";
+ const d=data.parts.find(r=>r.trial===item.index&&r.method==="RWG");
+ $("explainPair").textContent=curved?
+  "The curved sheet alone gives a negative mean. With the flat sheet above it, the negative mean is "+(d.pair/d.lower).toFixed(1)+" times as large in magnitude.":
+  "Either flat sheet alone gives a positive mean in this finite model. Together they give a negative mean.";
+ const bottom=item.geometry[0].map((row,i)=>(6+68*i/24)+","+(38+row[12]*200)).join(" ");
+ const topLine='<path d="M6 10 H74" stroke="'+blue+'"/>';
+ const bottomLine='<polyline points="'+bottom+'" stroke="'+amber+'"/>';
+ const cubeIcon='<rect x="36" y="20" width="8" height="8" stroke="'+violet+'" stroke-width="1.5"/>';
+ $("alone").innerHTML=[["Lower sheet alone",d.lower,bottomLine],["Upper sheet alone",d.upper,topLine],["Both sheets together",d.pair,topLine+bottomLine]].map(([label,v,lines])=>
+   '<div class="reading"><svg aria-hidden="true" viewBox="0 0 80 54" fill="none" stroke-width="3" stroke-linecap="round">'+lines+cubeIcon+'</svg><div><span>'+label+'</span><strong>'+(v<0?"−":"+")+Math.abs(v).toFixed(8)+'</strong></div></div>').join("");
+}
 function tr(row){return "<tr>"+row.map(v=>"<td>"+v+"</td>").join("")+"</tr>"}
 function range(list){return [Math.min(...list),Math.max(...list)]}
 for(const r of [...candidates,flat,dent,cases[7]])$("case").add(new Option(label(r)+(r===item?"  ·  lowest finalist mean":r===cases[7]?"  ·  cross-check":""),r.index));
@@ -112,11 +171,10 @@ function board(){
  }).join("");
 }
 function describe(){
+ overview();
  const t=item.series.target;
  const values=[["Mean density",t.mean.toFixed(10),"12,544 faces · 20³ samples"],["Negative magnitude",t.negative_magnitude.toFixed(11),"Volume integral of the negative part"],["Least mean null stress",t.min_mean_null.toFixed(9),"One direction across the cube"],["Gain over Phase 3",pct(gain(t.mean,dent.series.target.mean)),item===dent?"Reference":paired(item,dent).verdict+" by paired checks"]];
  $("stats").innerHTML=values.map(([k,v,h],i)=>'<div><small>'+k+'</small><div class="value '+(i===0?"green":i===3?"amber":"")+'">'+v+"</div><small>"+h+"</small></div>").join("");
- $("depth").textContent="Depth "+depth(item).toFixed(7);
- $("constraint").textContent="Each sheet has area 9. Projected widths "+item.lower_width.toFixed(7)+" and "+item.upper_width.toFixed(7)+". Minimum gap 1, clearance 0.35 and cube side 0.30.";
  $("direction").textContent="Common direction ("+item.direction.map(x=>Math.abs(x)<0.000005?"0":x.toFixed(5)).join(", ")+"). Each color scale spans its full volume.";
  const steps={screen:"4,096 · 6³",medium:"9,216 · 10³",fine:"12,544 · 10³",spatial:"12,544 · 20³",target:"48 nodes · 20³",alternate:"Uniform, flipped",flux24:"BDM1 · 2,304",flux32:"BDM1 · 4,096"};
  $("comparison").innerHTML=Object.entries(steps).map(([k,name])=>{
@@ -133,13 +191,14 @@ function describe(){
  $("rankings").textContent="Of the fine mesh’s five leaders, "+ranks.screen.top_overlap+" ranked in the first five on the screen and "+ranks.medium.top_overlap+" on the 9,216-face mesh. Across the "+stats.refined+" refined designs, screen-to-fine rank correlation was "+ranks.screen.spearman.toFixed(3)+".";
 }
 
-// Orthographic projection, with one rotation for each linked view.
-const rotations={scene:[-.64,.36],iso:[.51,.34]};
-function project(id,scale){
- const [a,b]=rotations[id],ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+// Rotate the same physical axes in the full scene and the magnified field.
+const initial=[-.66,.14];
+let rotation=initial,sideView=false,exaggerate=true,cubeOnly=false;
+function project(scale,center=405){
+ const [a,b]=rotation,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
  return ([x,y,z])=>{
   const u=x*ca-y*sa,v=x*sa+y*ca;
-  return [520+scale*u,310-scale*(v*sb+z*cb),z*sb-v*cb];
+  return [center+scale*u,310-scale*(v*sb+z*cb),z*sb-v*cb];
  };
 }
 function path(ctx,points,color,stroke,width=1){
@@ -152,6 +211,22 @@ function path(ctx,points,color,stroke,width=1){
 function cube(ctx,p,r,color){
  const pts=Array.from({length:8},(_,k)=>p([1,2,4].map(b=>k&b?r:-r)));
  for(let k=0;k<8;k++)for(let b of [1,2,4])if(!(k&b))path(ctx,[pts[k],pts[k+b]],null,color,2);
+ return rightmost(pts);
+}
+function rightmost(points){
+ return points.reduce((a,b)=>a[0]>b[0]||a[0]===b[0]&&a[2]>b[2]?a:b);
+}
+function callout(c,anchor,y,color,title,detail){
+ const [x0,y0]=anchor;
+ c.save();
+ c.lineJoin="round";
+ c.beginPath();c.moveTo(x0,y0);c.lineTo(Math.max(x0+10,705),y);c.lineTo(738,y);
+ c.lineWidth=6;c.strokeStyle="#08101bc0";c.stroke();
+ c.lineWidth=2;c.strokeStyle=color;c.stroke();
+ c.fillStyle=color;c.beginPath();c.arc(x0,y0,5,0,Math.PI*2);c.fill();
+ c.font="600 29px system-ui";c.fillText(title,750,y-4);
+ c.font="25px system-ui";c.fillStyle=ink;c.fillText(detail,750,y+29);
+ c.restore();
 }
 function axes(ctx,p){
  const center=p([0,0,0]);
@@ -164,14 +239,28 @@ function axes(ctx,p){
   ctx.fillText("xyz"[i],x+4,y-4);
  }
 }
-function drawScene(){
- const c=$("scene").getContext("2d"),p=project("scene",137),faces=[];
- c.clearRect(0,0,1040,622);
- const stretch=$("stretch").checked?8:1;
+function drawPlates(c,p,stretch,crop){
+ const faces=[],anchors=[],end=24-crop;
+ let centerLine;
  item.geometry.forEach((g,s)=>{
    const w=s?item.upper_width:item.lower_width;
    const v=g.map((row,i)=>row.map((h,j)=>p([(i/24-.5)*w,(j/24-.5)*w,(s?1:-1)*(.5+stretch*h)])));
-   for(let i=0;i<24;i++)for(let j=0;j<24;j++){
+   if(sideView){
+    const profile=v.slice(crop,end+1).map(row=>row[12]);
+    anchors.push(profile.at(-1));
+    if(!crop&&!s&&depth(item)>0){
+     c.setLineDash([10,8]);path(c,[profile[0],profile.at(-1)],null,ink,2);c.setLineDash([]);
+    }
+    c.beginPath();profile.forEach(([x,y])=>c.lineTo(x,y));
+    c.lineWidth=7;c.strokeStyle=s?blue:amber;c.stroke();
+    return;
+   }
+   anchors.push(rightmost(v.slice(crop,end+1).flatMap(row=>row.slice(crop,end+1))));
+   if(!s&&!crop&&depth(item)>0&&Math.abs(rotation[1])<.45){
+    // Trace the diagonal closest to horizontal through the actual dip.
+    centerLine=v.map((row,i)=>row[Math.sin(2*rotation[0])<=0?i:24-i]);
+   }
+   for(let i=crop;i<end;i++)for(let j=crop;j<end;j++){
     const q=[v[i][j],v[i+1][j],v[i+1][j+1],v[i][j+1]];
     const d=(g[i][j]+g[i+1][j]+g[i][j+1]+g[i+1][j+1])/4;
     faces.push({q,s,depth:q.reduce((a,b)=>a+b[2],0)/4,d});
@@ -180,21 +269,53 @@ function drawScene(){
  faces.sort((a,b)=>a.depth-b.depth);
  for(const {q,d,s} of faces){
   const u=Math.min(1,d/.04);
-  const color=s?"rgba(77,119,164,.66)":"rgb("+(43+202*u)+","+(157+32*u)+","+(158-69*u)+")";
-  path(c,q,color,s?"#99c6f38a":"#093954ab",1.3);
+  const color=s?"#448cdc":"rgb("+(200+55*u)+","+(111+87*u)+","+(56+52*u)+")";
+  c.globalAlpha=Math.abs(rotation[1])>.48 ? .70 : 1;
+  path(c,q,color,s?"#a8d7ffaf":"#fdb67cba",crop?2:1.3);
  }
- cube(c,p,.15,amber);axes(c,p);
+ c.globalAlpha=1;
+ if(centerLine){
+  c.save();
+  if(stretch>1){
+   c.setLineDash([9,7]);path(c,[centerLine[0],centerLine.at(-1)],null,"#5a2c15",2);c.setLineDash([]);
+  }
+  c.beginPath();centerLine.forEach(([x,y])=>c.lineTo(x,y));
+  c.strokeStyle="#793b13";c.lineWidth=6;c.stroke();
+  c.strokeStyle="#ffe5bf";c.lineWidth=2;c.stroke();
+  c.restore();
+ }
+ return anchors;
 }
-function drag(id,redraw){
+function plateLabels(c,anchors){
+ callout(c,anchors[1],118,blue,"Upper plate","Flat conductor");
+ callout(c,anchors[0],502,amber,"Lower plate",depth(item)>0?"Shallow dip":"Flat conductor");
+}
+function drawScene(){
+ const c=$("scene").getContext("2d"),p=project(135);
+ c.clearRect(0,0,1040,622);
+ const stretch=$("stretch").checked?8:1;
+ const anchors=drawPlates(c,p,stretch,0);
+ const target=cube(c,p,.15,violet);
+ axes(c,p);
+ plateLabels(c,anchors);
+ callout(c,target,310,violet,"Target cube","Empty space");
+ c.font="25px system-ui";c.fillStyle=ink;
+ c.fillText((sideView?"Center section":"3D view")+"   /   "+(stretch>1?"Dip shown at 8× depth":"True scale"),30,48);
+ $("side").textContent=sideView?"3D view":"Side view";
+ $("side").setAttribute("aria-pressed",String(sideView));
+}
+function redraw(){drawScene();drawIso()}
+function drag(id){
  const canvas=$(id);
  let start;
  canvas.onpointerdown=e=>{
   canvas.setPointerCapture(e.pointerId);
-  start=[e.clientX,e.clientY,...rotations[id]];
+  start=[e.clientX,e.clientY,...rotation];
  };
  canvas.onpointermove=e=>{
   if(!start)return;
-  rotations[id]=[start[2]+(e.clientX-start[0])*.009,Math.max(-1.48,Math.min(1.48,start[3]+(e.clientY-start[1])*.009))];
+  sideView=false;
+  rotation=[start[2]+(e.clientX-start[0])*.009,Math.max(-1.48,Math.min(1.48,start[3]+(e.clientY-start[1])*.009))];
   redraw();
  };
  canvas.onlostpointercapture=()=>start=null;
@@ -235,8 +356,8 @@ function contour(){
  const v=item.density,[min,max]=range(v),level=min+(Math.min(max,0)-min)*Number($("level").value)/1000;
  triangles=[];
  $("levelvalue").textContent=level.toFixed(7);
- $("fraction").textContent=(100*v.filter(x=>x<=level).length/v.length).toFixed(1)+"% at or below";
- $("crossing").textContent=(max<0?"All 8,000 sampled densities are negative. No zero crossing was sampled. ":"The samples include nonnegative values. ")+"Linear interpolation between midpoints, clipped at ±0.1425.";
+ const fraction=(100*v.filter(x=>x<=level).length/v.length).toFixed(1);
+ $("crossing").textContent=(max<0?"All 8,000 points have negative density. ":"")+fraction+"% are at or below this level. The slider changes the contour while the plates stay fixed.";
  const xyz=k=>[k%20-9.5,Math.floor(k/20)%20-9.5,Math.floor(k/400)-9.5];
  function edge(i,j){
   const p=xyz(i),q=xyz(j),w=(level-v[i])/(v[j]-v[i]);
@@ -261,8 +382,11 @@ function contour(){
  drawIso();
 }
 function drawIso(){
- const g=$("iso").getContext("2d"),p=project("iso",18);
- g.clearRect(0,0,1040,620);
+ const g=$("iso").getContext("2d");
+ // The plate coordinates use L. Each contour grid step is 0.30 L / 20.
+ const scale=390, world=project(scale),p=project(cubeOnly?16.2:scale*.015);
+ g.clearRect(0,0,1040,622);
+ const anchors=cubeOnly?null:drawPlates(g,world,1,9);
  const faces=triangles.map(t=>{
    const q=t.map(p),[a,b,c]=q,u=b.map((v,i)=>v-a[i]),w=c.map((v,i)=>v-a[i]);
    const nx=u[1]*w[2]-u[2]*w[1],ny=u[2]*w[0]-u[0]*w[2],nz=u[0]*w[1]-u[1]*w[0];
@@ -274,7 +398,18 @@ function drawIso(){
    const color="rgb("+(24+74*lum)+","+(91+132*lum)+","+(124+84*lum)+")";
    path(g,q,color,color,1);
  }
- cube(g,p,9.5,"#a4d5fb90");axes(g,p);
+ // A half cell separates the outermost sample centers from the cube faces.
+ const outer=cube(g,p,10,violet);
+ axes(g,p);
+ const edge=faces.length?rightmost(faces.flatMap(f=>f.q)):null;
+ const low=edge&&edge[1]>=310;
+ if(anchors)plateLabels(g,anchors);
+ else callout(g,outer,low?123:497,violet,"Target cube","Side 0.30 L");
+ if(edge)callout(g,edge,cubeOnly?(low?440:180):310,mint,"Equal density","ρ = "+$("levelvalue").textContent);
+ g.font="25px system-ui";g.fillStyle=ink;
+ g.fillText(cubeOnly?"Cube only   /   Plates outside view":"Center of both plates   /   True scale",30,48);
+ $("enlarge").textContent=cubeOnly?"Show both plates":"Zoom into cube";
+ $("fieldScope").textContent=cubeOnly?"Both plates are outside this close-up.":"The centers of both plates are shown at true scale.";
 }
 
 // Plots use separate scales for the two screening objectives.
@@ -347,9 +482,12 @@ $("board").onclick=e=>{if(e.target.dataset.index){$("case").value=e.target.datas
 $("case").onchange=choose;$("sort").onchange=board;
 $("plane").onchange=slices;$("slice").oninput=slices;$("level").oninput=contour;
 $("late").onchange=evolution;$("zoom").onchange=tradeoff;
-$("stretch").onchange=drawScene;
-$("reset").onclick=()=>{rotations.scene=[-.64,.36];rotations.iso=[.51,.34];$("stretch").checked=false;drawScene();drawIso()};
-drag("scene",drawScene);drag("iso",drawIso);
+for(const [id,r] of Object.entries(presets))$(id).onclick=()=>{$("case").value=r.index;choose()};
+$("stretch").onchange=()=>{exaggerate=$("stretch").checked;drawScene()};
+$("side").onclick=()=>{sideView=!sideView;rotation=sideView?[0,0]:initial;redraw()};
+$("enlarge").onclick=()=>{cubeOnly=!cubeOnly;drawIso()};
+$("reset").onclick=()=>{rotation=initial;sideView=false;exaggerate=true;cubeOnly=false;$("level").value=500;choose()};
+drag("scene");drag("iso");
 choose();evolution();
 </script>
 </body>

@@ -178,6 +178,31 @@ class ArchivedEvolution(unittest.TestCase):
                 delta=2e-16,
             )
 
+    def test_dashboard_uses_both_plates_and_matched_isolation_data(self):
+        page = (ROOT / "report.html").read_text()
+        template = (
+            ROOT.parents[2] / "scripts/campaigns/electromagnetic/evolution.html"
+        ).read_text()
+        payload = page.split('id="data">')[1].split("</script>")[0]
+        self.assertEqual(page, template.replace("{{DATA}}", payload))
+        data = json.loads(payload)
+        parts = {(r["trial"], r["method"]): r for r in data["parts"]}
+        for r in data["cases"]:
+            with self.subTest(trial=r["index"]):
+                lower, upper = np.asarray(r["geometry"])
+                self.assertEqual(upper.shape, (25, 25))
+                np.testing.assert_array_equal(upper, np.zeros_like(upper))
+                self.assertEqual(lower[12, 12] > 0, r["label"] != "flat")
+                trial = str(r["index"])
+                part = parts[r["index"], "RWG"]
+                for name, tag in (
+                    ("lower", "lower44"),
+                    ("upper", "upper44"),
+                    ("pair", "pair44"),
+                ):
+                    self.assertEqual(part[name], float(self.levels[tag][trial]["mean"]))
+                self.assertLess(part["pair"], min(part["lower"], part["upper"]))
+
     def test_fields_and_frontier(self):
         page = (ROOT / "report.html").read_text()
         data = json.loads(page.split('id="data">')[1].split("</script>")[0])

@@ -163,8 +163,15 @@ the five finalists and completed the remaining sign under the existing
 deadline. The audit replayed 16,106 trial inputs and checked the cache,
 membership, geometry and field scores before export.
 
-Download [report.html](report.html) and open it locally. Rotate either
-3D view, change slice or isovalue, and select any of the eight cases.
+Download [report.html](report.html) and open it locally. The blue upper
+plate stays flat. The orange lower plate has the shallow depression in
+trial 14020. Select **Side view** to see the profile. The full view shows
+the dip at 8× depth by default. Uncheck the depth control for true scale.
+The field view shows the centers of both plates at true scale around the
+purple target cube. The turquoise contour marks equal energy density.
+Use **Zoom into cube** for a closer look and **Show both plates** to
+restore the surroundings. Drag either view to rotate both together.
+The single-sheet comparison uses the separate 7,744-face RWG calculation.
 The density and null-stress arrays embedded in the viewer are rounded
 to eleven decimal places. The isosurface uses linear interpolation
 between sampled centers. [Exact FP64 coefficient nets](coefficients.json)
