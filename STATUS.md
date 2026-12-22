@@ -5,13 +5,11 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Cellular structures
 
-All eight run folders are closed. cellular-02 completed 62 corrected
-cases. cellular-01 retained 36 cases and three factorization failures
-at the first disordered pair. cell-cpu-01 completed 60 controls. Both
-GPUs idle. voids-01, void-check-01, laminates-01 and nitride-01
-completed. Four-wave matching confirms negative central means for
-some 300 K spheres. assemblies-01 projected 1,575 designs at 1 cm.
-Audit the signed masks, finite channels and geometry comparisons.
+cells-01 archived 158 CPU and GPU solves, material and scaling runs.
+All nine aperture networks weakened the mean. cellular-01 retained its
+three failed attempts at the disordered pair. The two-card budget is
+closed. Check the effect of an arbitrary exterior on the warm spherical
+cores in exterior-01 before interpreting the projections.
 
 ## Variable clearance and accessible energy
 
