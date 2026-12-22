@@ -17,6 +17,12 @@ FAMILIES = ("straight", "flare", "cosine", "drift", "waist", "spline", "waves", 
 def bore(name, t):
     """Normalized axial coordinate from zero to one. No internal partitions."""
     t = np.asarray(t)
+    if name.startswith("ripple_"):
+        _, count, eps = name.split("_")
+        e = float(eps)
+        if not (int(count) >= 1 and 0 <= e <= 0.1):
+            raise ValueError("Invalid ripple")
+        return D * (1 - e * np.cos(2 * np.pi * int(count) * t)) / (1 - e)
     if name == "straight":
         return np.full_like(t, D, dtype=float)
     if name == "waist":

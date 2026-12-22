@@ -4,12 +4,12 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 ## Smooth tunnels
 
-**tunnels-01 from 1fa99e3.** CPU tunnel-grid-01 and GPU
-tunnel-search-01, tunnel-refine-01 complete. The unphysical
-coarse minimum reversed sign at all three finer levels. CPU
-tunnel-modes-01 completed. A weak periodic PEC ripple has a
-near-balanced per-period integral. Test the optimized finite
-profiles independently in CPU tunnel-pair-01.
+**tunnels-01 from 1fa99e3.** CPU tunnel-grid-01, tunnel-pair-01,
+tunnel-modes-01 and tunnel-weak-01 and GPU tunnel-search-01 and
+tunnel-refine-01 complete. The coarse sharp-lip minimum reversed sign
+on refinement. Two periodic methods give C ≈ 1.001343 per weak ripple
+for a floor of 10 nJ/m². Launching tunnel-twist-01 to test finite
+terminations on both materials and 3D helical PEC walls.
 
 ## Accessible null stress
 
