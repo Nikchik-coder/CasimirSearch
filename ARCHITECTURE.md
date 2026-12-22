@@ -8,6 +8,9 @@ says which observables have numerical support.
 
 | Responsibility | Code | Contract |
 | --- | --- | --- |
+| Tile chambers | [Motifs and cavities](src/casimir_search/em/cells.py) · [Tests](tests/test_cells.py) | Keep motif translations separate from field sampling. Join adjacent chambers by manifold tunnel walls. Count each shared face once. |
+| Propagate layered media | [Stacks](src/casimir_search/em/stacks.py) · [Coated spheres](src/casimir_search/em/coated.py) · [NbTiN](src/casimir_search/em/bcs.py) | Preserve the vacuum reference, reciprocal film loads and neutral static sector. Inject the imaginary-axis susceptibility independently of the radial solve. |
+| Project devices | [Packing and fronts](src/casimir_search/em/devices.py) · [Archive tests](tests/test_cell_archive.py) | Count complete chambers analytically. Keep mask contributions, metal and support mass distinct. Compare alignment using a fixed direction and record the pressure observable. |
 | Measure accessible energy | [Signed measures](src/casimir_search/em/accessible.py), [interior controls](src/casimir_search/em/interiors.py), [tests](tests/test_accessible.py) | Use physical volume weights. Separate target clearance from independent exclusion. The PEC floor can reject results and cannot prove convergence. |
 | Vary the conductor response | [Planar films](src/casimir_search/em/films.py), [radial medium](src/casimir_search/em/radial_medium.py), [limits](tests/test_films.py) | Keep the local response, vacuum propagation and observables separate. Include the free bath exactly once. Subtract the isolated interface before evaluating pair loads. |
 | Scan clearances | [Shape definitions](src/casimir_search/em/gap_shapes.py), [verification](scripts/campaigns/electromagnetic/gap_validate.py), [archive tests](tests/test_gap_archive.py) | Undo the chart scale in the target, area and density. Compare independent currents with dual-source traces at the same physical clearance. |

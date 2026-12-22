@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Casimir cells · Field explorer</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #0b141f;
+        color: #e3eff4;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        margin: 0;
+      }
+      main {
+        margin: auto;
+        max-width: 1460px;
+        padding: 2vw 3vw;
+      }
+      h1 {
+        font-size: clamp(28px, 3.8vw, 48px);
+        line-height: 1.15;
+        font-weight: 560;
+        letter-spacing: -0.04em;
+        margin: 10px 0 20px;
+      }
+      header,
+      .row,
+      nav,
+      .legend {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      small,
+      .key,
+      dt {
+        font:
+          12px/1.6 ui-monospace,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.11em;
+        color: #9eb6c5;
+      }
+      .key {
+        color: #60d8c6;
+      }
+      button,
+      select {
+        background: #142334;
+        color: inherit;
+        border: 1px solid #35475b;
+        font: inherit;
+        border-radius: 7px;
+        cursor: pointer;
+        padding: 7px 12px;
+      }
+      button:hover,
+      select:hover {
+        border-color: #8baaba;
+      }
+      button[aria-selected="true"] {
+        background: #68e0ce;
+        color: #0b2228;
+        border-color: #68e0ce;
+      }
+      nav {
+        gap: 6px;
+        justify-content: flex-start;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.9fr) minmax(315px, 1fr);
+        gap: 18px;
+      }
+      .box {
+        border: 1px solid #273c50;
+        border-radius: 14px;
+        background: #101d2b;
+        padding: 20px;
+        min-width: 0;
+      }
+      #space {
+        display: flex;
+        flex-direction: column;
+        background: radial-gradient(ellipse at 40% 40%, #1d3345, #0e1a29 77%);
+      }
+      #view {
+        width: 100%;
+        height: clamp(350px, 48vh, 640px);
+        touch-action: none;
+        cursor: grab;
+        flex: 1;
+        min-height: 320px;
+      }
+      #view:active {
+        cursor: grabbing;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        color: #acc4d3;
+        font-size: 13px;
+      }
+      select {
+        color: white;
+        width: 100%;
+        min-width: 0;
+      }
+      input {
+        accent-color: #69dbc9;
+        cursor: pointer;
+        min-width: 0;
+        max-width: 100%;
+      }
+      #space label {
+        flex: 1;
+        min-width: 90px;
+      }
+      label.toggle {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        flex: 0 0 auto !important;
+        white-space: nowrap;
+      }
+      h2 {
+        font-size: 19px;
+        margin: 0 0 14px;
+        font-weight: 560;
+      }
+      .big {
+        font-size: 31px;
+        letter-spacing: -0.03em;
+        line-height: 1.35;
+        font-variant-numeric: tabular-nums;
+      }
+      p {
+        color: #aac2cf;
+        font-size: 14px;
+        margin: 9px 0 0;
+      }
+      hr {
+        border: none;
+        border-top: 1px solid #2a4051;
+        margin: 18px 0;
+      }
+      .legend {
+        justify-content: flex-start;
+        font-size: 13px;
+        color: #a6becb;
+      }
+      .legend b {
+        font-size: 19px;
+        margin-right: 5px;
+      }
+      .cyan {
+        color: #5bf0dc;
+      }
+      .amber {
+        color: #ffb573;
+      }
+      #plot {
+        width: 100%;
+        height: 137px;
+      }
+      #values {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+        gap: 15px;
+        margin-top: 18px;
+      }
+      dd {
+        margin: 2px 0;
+        font-size: 21px;
+        font-variant-numeric: tabular-nums;
+      }
+      #foot {
+        margin-top: 18px;
+      }
+      a {
+        color: #79e2d3;
+      }
+      select:focus,
+      button:focus {
+        outline: 2px solid #6bddd0;
+      }
+      #dims {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-top: 14px;
+      }
+      #dims label {
+        flex-direction: row;
+        align-items: center;
+      }
+      #dims select {
+        padding: 5px;
+      }
+      #slice {
+        max-width: 115px;
+      }
+      #hint {
+        font-size: 12px;
+      }
+      footer {
+        margin: 18px 0 22px;
+        color: #8daabc;
+        font-size: 13px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 850px) {
+        .layout {
+          grid-template-columns: 100%;
+        }
+        #view {
+          height: 400px;
+          flex: none;
+        }
+        .box {
+          padding: 14px;
+        }
+        main {
+          padding: 16px;
+        }
+        nav button {
+          font-size: 13px;
+          padding: 7px 9px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="key">
+        CasimirSearch &nbsp; / &nbsp; Cellular structures &nbsp; · &nbsp; 01
+      </div>
+      <header>
+        <h1>Vacuum inside a cell</h1>
+        <nav aria-label="Experiment">
+          <button data-mode="spheres" aria-selected="true">Metal shells</button
+          ><button data-mode="solids">Polyhedra</button
+          ><button data-mode="channels">Channels</button>
+        </nav>
+      </header>
+      <div class="layout">
+        <section class="box" id="space">
+          <div class="row">
+            <small id="scene"></small><button id="reset">Reset view</button>
+          </div>
+          <canvas
+            id="view"
+            aria-label="Rotatable cell field. Drag to rotate and use the wheel to zoom."
+          ></canvas>
+          <div class="legend">
+            <span><b class="cyan">●</b>Negative</span
+            ><span><b class="amber">●</b>Positive</span
+            ><span>Outline = conductor</span
+            ><span id="hint">Drag to rotate · scroll to zoom</span>
+          </div>
+          <hr />
+          <div class="row">
+            <label
+              >Wall opacity<input
+                id="opacity"
+                type="range"
+                min="0"
+                max="90"
+                value="34" /></label
+            ><label id="ex"
+              >Explode<input
+                id="explode"
+                type="range"
+                min="0"
+                max="100"
+                value="18" /></label
+            ><label class="toggle"
+              ><input type="checkbox" id="cut" /> Cross-section</label
+            ><label id="plane" hidden
+              >Plane depth<input
+                type="range"
+                id="slice"
+                min="-100"
+                max="100"
+                value="0"
+            /></label>
+          </div>
+          <div class="row" id="dims"></div>
+        </section>
+        <aside class="box">
+          <h2 id="heading"></h2>
+          <div class="controls" id="filters"></div>
+          <hr />
+          <small id="label"></small>
+          <div class="big" id="score"></div>
+          <p id="method"></p>
+          <canvas
+            id="plot"
+            aria-label="Field profile or geometry comparison"
+          ></canvas>
+          <div id="legend" class="key"></div>
+          <p id="note"></p>
+        </aside>
+      </div>
+      <section class="box" id="foot">
+        <div class="row">
+          <h2 id="summary"></h2>
+          <label id="size"
+            >Device edge<select id="side">
+              <option value="1">1 mm</option>
+              <option value="10" selected>1 cm</option>
+              <option value="100">10 cm</option>
+              <option value="1000">1 m</option>
+            </select></label
+          >
+        </div>
+        <dl id="values"></dl>
+        <p id="limit"></p>
+      </section>
+      <footer>
+        FP64 archive · Static equilibrium · Free vacuum at 0 K is the reference.
+        <a href="README.md">Study notes and tables</a>
+      </footer>
+    </main>
+    <script>
+      const data = __FIELDS__;
+      const $ = (id) => document.getElementById(id),
+        set = (id, text) => ($(id).textContent = text),
+        num = (id) => +$(id).value;
+      let mode = "spheres",
+        yaw = -0.58,
+        tilt = 0.4,
+        zoom = 1,
+        drag,
+        frame;
+      const fmt = (x) =>
+        x === 0
+          ? "0"
+          : (Math.abs(x) < 0.001 || Math.abs(x) >= 1e5
+              ? x.toExponential(3)
+              : +x.toPrecision(5)
+            )
+              .toString()
+              .replace(/^-/, "−");
+      const vec = (v, u, f = 1) => v.map((x, i) => x + u[i] * f),
+        mul = (v, f) => v.map((x) => x * f);
+      const names = (s) =>
+        s.replace(/-/g, " ").replace(/^(.)/, (x) => x.toUpperCase());
+      const options = (id, title, choices, sel) =>
+        "<label>" +
+        title +
+        '<select id="' +
+        id +
+        '">' +
+        choices
+          .map((s) => {
+            let [v, n] = Array.isArray(s) ? s : [s, s];
+            return (
+              '<option value="' +
+              v +
+              '" ' +
+              (sel == v ? "selected" : "") +
+              ">" +
+              n +
+              "</option>"
+            );
+          })
+          .join("") +
+        "</select></label>";
+      $("dims").innerHTML = ["X", "Y", "Z"]
+        .map((a, i) => options("d" + i, a, [1, 2, 3, 4], i === 0 ? 2 : 1))
+        .join("");
+      function change(m) {
+        mode = m;
+        document
+          .querySelectorAll("nav button")
+          .forEach((b) =>
+            b.setAttribute("aria-selected", b.dataset.mode === mode),
+          );
+        for (let id of ["dims", "ex", "size"]) $(id).hidden = m !== "spheres";
+        $("cut").checked = false;
+        $("slice").value = 0;
+        let s = options(
+          "field",
+          "Field",
+          [
+            [0, "Energy density"],
+            [1, "Null stress · z"],
+          ],
+          0,
+        );
+        if (m === "spheres") {
+          set("heading", "Spherical chamber");
+          s =
+            options("metal", "Wall", ["Al", "Ag", "Au"], "Al") +
+            options("temp", "Temperature · K", [0, 4, 20, 77, 300], 300) +
+            options(
+              "nm",
+              "Void diameter · nm",
+              [500, 1000, 5000, 10000, 100000],
+              500,
+            ) +
+            options("wall", "Thickness · nm", [50, 100, 200], 50) +
+            options(
+              "pack",
+              "Packing",
+              [
+                ["fcc", "Face-centered"],
+                ["bcc", "Body-centered"],
+                ["sc", "Simple cubic"],
+                ["one", "One shell"],
+              ],
+              "fcc",
+            ) +
+            s +
+            options(
+              "mask",
+              "Core diameter / void",
+              [
+                [30, "30%"],
+                [45, "45%"],
+                [60, "60%"],
+              ],
+              30,
+            );
+        } else if (m === "solids") {
+          set("heading", "Closed ideal conductor");
+          let kinds = [
+            ...new Set(
+              Object.keys(data.solids).map((x) =>
+                x.slice(0, x.lastIndexOf("-", x.length - 3)),
+              ),
+            ),
+          ];
+          s =
+            options(
+              "form",
+              "Cell",
+              kinds.map((x) => [x, names(x)]),
+              "dodecahedron",
+            ) +
+            options(
+              "radius",
+              "Edge radius · L",
+              [
+                [0, "Sharp"],
+                [0.175, "0.175"],
+                [0.35, "0.35"],
+              ],
+              0,
+            ) +
+            s;
+        } else {
+          set("heading", "Connected cube interiors");
+          s =
+            options(
+              "network",
+              "Layout and bore · L",
+              Object.keys(data.channels).map((x) => [x, names(x.slice(0, -2))]),
+              "pair-0.4-1",
+            ) + s;
+        }
+        $("filters").innerHTML = s;
+        home();
+      }
+      function home() {
+        yaw = -0.58;
+        tilt = 0.4;
+        zoom = 1;
+        update();
+      }
+      function sphere() {
+        let m = $("metal").value,
+          D = num("nm"),
+          t = num("wall"),
+          T = num("temp"),
+          pack = $("pack").value,
+          key = [m, D, t, T].join("-");
+        let [mean, occ, p, neg, pos, wider] = data.spheres[key],
+          outer = D + 2 * t,
+          pitch = outer + 50,
+          S = num("side") * 1e6;
+        $("mask").disabled = p.length <= 20;
+        if ($("mask").disabled) $("mask").value = "30";
+        const ratioCore = num("mask") / 100;
+        if (wider[num("mask")]) [mean, occ, neg, pos] = wider[num("mask")];
+        let sites = {
+          sc: [[0, 0, 0]],
+          one: [[0, 0, 0]],
+          fcc: [
+            [0, 0, 0],
+            [0.5, 0.5, 0],
+            [0.5, 0, 0.5],
+            [0, 0.5, 0.5],
+          ],
+          bcc: [
+            [0, 0, 0],
+            [0.5, 0.5, 0.5],
+          ],
+        }[pack];
+        let a =
+          pitch *
+          { sc: 1, fcc: Math.SQRT2, bcc: 2 / Math.sqrt(3), one: 1 }[pack];
+        let n = 1 + Math.floor(((S - outer) * 2) / a + 1e-10),
+          even = BigInt(Math.ceil(n / 2)),
+          odd = BigInt(Math.floor(n / 2));
+        let N = {
+          sc: even ** 3n,
+          bcc: even ** 3n + odd ** 3n,
+          fcc: even ** 3n + 3n * even * odd ** 2n,
+          one: 1n,
+        }[pack];
+        let V = ((Number(N) * Math.PI) / 6) * (D * 1e-9) ** 3,
+          core = V * ratioCore ** 3,
+          box = (S * 1e-9) ** 3,
+          mass =
+            V * ((outer / D) ** 3 - 1) * { Al: 2700, Au: 19300, Ag: 10490 }[m];
+        let points = [];
+        for (let i = 0; i < num("d0"); ++i)
+          for (let j = 0; j < num("d1"); ++j)
+            for (let k = 0; k < num("d2"); ++k)
+              for (let v of sites)
+                points.push(
+                  mul(
+                    vec(v, [i, j, k]),
+                    (a / outer) * (1 + num("explode") / 90),
+                  ),
+                );
+        if (pack === "one") points = [[0, 0, 0]];
+        $("dims").hidden = pack === "one";
+        $("ex").hidden = pack === "one";
+        $("size").hidden = pack === "one";
+        set(
+          "scene",
+          points.length +
+            " shown · " +
+            m +
+            " · " +
+            T +
+            " K · " +
+            (pack === "one" ? "single shell" : pack.toUpperCase() + " motif"),
+        );
+        set(
+          "label",
+          num("field")
+            ? "Core mean null stress · z"
+            : "Core mean energy density",
+        );
+        score(mean * (num("field") ? 4 / 3 : 1), " J/m³");
+        set(
+          "method",
+          "Central diameter " +
+            fmt(ratioCore * D) +
+            " nm. The blue rim shows metal. Uncolored space has no field data.",
+        );
+        set(
+          "legend",
+          "Radius in nm · " +
+            (num("field") ? "axial null stress" : "density") +
+            " in J/m³",
+        );
+        set(
+          "note",
+          p.length > 20
+            ? "The dotted circle selects the integration region. Widen it to include the surrounding field. The wall stays fixed."
+            : "Wider masks are available at 300 K for 500 or 1000 nm voids with 50 nm walls.",
+        );
+        plot(
+          p.map(([r, u, a]) => [r * D, u + (num("field") ? a : 0)]),
+          (ratioCore * D) / 2,
+        );
+        set(
+          "summary",
+          pack === "one"
+            ? "One isolated shell"
+            : "Device projection · 50 nm between shells",
+        );
+        values([
+          ["Chambers", N.toLocaleString("en-US")],
+          ["Conductor", fmt(mass) + " kg"],
+          ["Signed core sum", fmt(mean * core) + " J"],
+          ["Negative part", fmt(-neg * core) + " J"],
+          ["Positive part", fmt(pos * core) + " J"],
+          ["Negative part / c²", fmt((-neg * core) / 299792458 ** 2) + " kg"],
+          ...(pack === "one"
+            ? []
+            : [
+                ["Core / device", fmt((100 * core) / box) + "%"],
+                ["Negative / device", fmt((100 * core * occ) / box) + "%"],
+                ["Core sum / device", fmt((mean * core) / box) + " J/m³"],
+              ]),
+        ]);
+        set(
+          "limit",
+          "Isolated-shell sum with fixed optical fits. The energy covers selected vacuum cores only. The sign split uses sampled fields. Wall, exterior, support and fabrication effects are excluded. Changing the preview repeats or spacing leaves the device estimate fixed.",
+        );
+        frame = { points, p, ratio: D / outer, maskRadius: ratioCore / 2 };
+      }
+      function score(x, unit) {
+        set("score", fmt(x) + unit);
+        $("score").className = "big " + (x < 0 ? "cyan" : "amber");
+      }
+      function values(rows) {
+        $("values").innerHTML = rows
+          .map(([t, v]) => "<div><dt>" + t + "</dt><dd>" + v + "</dd></div>")
+          .join("");
+      }
+      function ideal() {
+        let closed = mode === "solids",
+          label = $("form")?.value;
+        if (closed) {
+          $("radius").disabled = label === "dent";
+          if (label === "dent") $("radius").value = "0";
+        }
+        let k = closed
+          ? label + "-" + num("radius") + "-1"
+          : $("network").value;
+        let [tri, samples, mean, least, ref, path, ray] = data[mode][k];
+        set(
+          "scene",
+          closed
+            ? names(label) + " · schematic facets"
+            : "Bore along x · " + names(k.split("-")[0]),
+        );
+        set("label", "Mean density · ℏc / L⁴");
+        score(mean, "");
+        set(
+          "method",
+          closed
+            ? "Central ball of radius 0.15 L. Colored dots show sampled " +
+                (num("field") ? "z null stress." : "energy.")
+            : "One central 0.30 L cube per chamber. Dots show " +
+                (num("field") ? "z null stress." : "energy density."),
+        );
+        if (closed) {
+          let line = [0, 0.175, 0.35]
+            .map((x) => [x, data.solids[label + "-" + x + "-1"]?.[2]])
+            .filter((x) => x[1] !== undefined);
+          plot(line, null);
+          set("legend", "Mean density vs rounding radius · L");
+          set(
+            "note",
+            label == "dent"
+              ? "The indented cube changes clearance and has only one geometry."
+              : "The observation ball stays fixed. Mesh and area change with rounding.",
+          );
+          set("summary", "Ideal cavity at 0 K");
+          values([
+            ["Mean density", fmt(mean)],
+            ["Least mean null", fmt(least)],
+            ["Samples", samples.length],
+            ["Radius", num("radius") + " L"],
+          ]);
+        } else {
+          plot(ray, null);
+          set("legend", "x position · L / axial null stress");
+          set(
+            "note",
+            "The line joins two chamber centers through the aperture. The integral covers this segment only.",
+          );
+          set("summary", "Effect of openings · 0 K");
+          values([
+            ["Sealed mean", fmt(ref)],
+            ["Open mean", fmt(mean)],
+            ["Change", fmt(mean - ref)],
+            ["Least mean null", fmt(least)],
+            ["Segment · ℏc/L³", fmt(path)],
+          ]);
+        }
+        set(
+          "limit",
+          "Ideal conductors. Density and stress in ℏc/L⁴. Display meshes are simplified. The recorded field samples come from the finer solver meshes. No extrapolation to material walls.",
+        );
+        frame = { tri, samples, ray };
+      }
+      function canvas(id) {
+        let c = $(id),
+          w = c.clientWidth,
+          h = c.clientHeight,
+          d = Math.min(2, window.devicePixelRatio || 1);
+        c.width = w * d;
+        c.height = h * d;
+        let g = c.getContext("2d");
+        g.scale(d, d);
+        return [g, w, h];
+      }
+      function plot(a, mark) {
+        let [g, w, h] = canvas("plot"),
+          hi = Math.max(0, ...a.map((v) => v[1])),
+          lo = Math.min(0, ...a.map((v) => v[1])),
+          last = a.at(-1)[0] || 1;
+        let x = (z) => 59 + ((w - 75) * z) / last,
+          y = (u) => 12 + ((hi - u) / (hi - lo || 1)) * (h - 38);
+        g.font = "11px monospace";
+        g.lineWidth = 1;
+        for (let u of new Set([hi, lo, 0])) {
+          g.fillStyle = "#a5bbcb";
+          if (u === 0 || Math.abs(y(u) - y(0)) > 13)
+            g.fillText(+u.toPrecision(3), 1, y(u) + 4);
+          g.strokeStyle = u ? "#294155" : "#658193";
+          g.beginPath();
+          g.moveTo(58, y(u));
+          g.lineTo(w - 15, y(u));
+          g.stroke();
+        }
+        if (mark) {
+          g.setLineDash([3, 3]);
+          g.beginPath();
+          g.moveTo(x(mark), 8);
+          g.lineTo(x(mark), h - 24);
+          g.stroke();
+          g.setLineDash([]);
+        }
+        g.textAlign = "center";
+        for (let z of [0, last / 2, last])
+          g.fillText(+z.toPrecision(4), x(z), h - 6);
+        g.strokeStyle = "#9fbbd1";
+        g.lineWidth = 1.6;
+        g.beginPath();
+        a.forEach(([z, u]) => g.lineTo(x(z), y(u)));
+        g.stroke();
+        for (let [z, u] of a) {
+          g.fillStyle = u < 0 ? "#57ecd7" : "#ffb573";
+          g.beginPath();
+          g.arc(x(z), y(u), a.length < 20 ? 3 : 1.3, 0, 2 * Math.PI);
+          g.fill();
+        }
+      }
+      function update() {
+        $("plane").hidden = !$("cut").checked;
+        if (mode === "spheres") sphere();
+        else ideal();
+        draw();
+      }
+      function draw() {
+        let [g, w, h] = canvas("view"),
+          points = frame.points || frame.tri.flat(),
+          cut = $("cut").checked,
+          alpha = num("opacity") / 100;
+        let max = [0, 1, 2].map((i) => Math.max(...points.map((v) => v[i]))),
+          min = [0, 1, 2].map((i) => Math.min(...points.map((v) => v[i]))),
+          center = mul(vec(max, min), 0.5);
+        let rot = (v) => {
+          let [x, y, z] = vec(v, center, -1),
+            a = Math.cos(yaw) * x - Math.sin(yaw) * y,
+            b = Math.sin(yaw) * x + Math.cos(yaw) * y;
+          return cut
+            ? [x, -z, y]
+            : [
+                a,
+                Math.sin(tilt) * b - Math.cos(tilt) * z,
+                Math.cos(tilt) * b + Math.sin(tilt) * z,
+              ];
+        };
+        let list = points.map(rot),
+          span = (i) =>
+            Math.max(...list.map((v) => v[i])) -
+            Math.min(...list.map((v) => v[i])) +
+            (frame.points ? 1 : 0),
+          s = 0.87 * zoom * Math.min(w / span(0), h / span(1));
+        let screen = (v) => {
+          let [x, y, z] = rot(v);
+          return [w / 2 + s * x, h / 2 + s * y, z];
+        };
+        let plane =
+          ((max[1] - min[1] + (frame.points ? 1 : 0)) * num("slice")) / 200;
+        function dot(x, y, r, fill, stroke) {
+          g.beginPath();
+          g.arc(x, y, r, 0, 2 * Math.PI);
+          if (fill) {
+            g.fillStyle = fill;
+            g.fill();
+          }
+          if (stroke) {
+            g.strokeStyle = stroke;
+            g.stroke();
+          }
+        }
+        if (frame.points) {
+          let ratio = frame.ratio,
+            p = frame.p;
+          let strength =
+            Math.max(
+              ...p.map(
+                (v) =>
+                  Math.abs(v[1]) +
+                  (num("field") ? Math.max(Math.abs(v[2]), Math.abs(v[3])) : 0),
+              ),
+            ) || 1;
+          for (let [x, y, z] of list.sort((a, b) => a[2] - b[2])) {
+            let off = cut ? Math.abs(z - plane) : 0;
+            if (off >= 0.5) continue;
+            x = w / 2 + s * x;
+            y = h / 2 + s * y;
+            let outer = s * Math.sqrt(0.25 - off * off),
+              inner =
+                s * Math.sqrt(Math.max(0, 0.25 * ratio * ratio - off * off));
+            let grad = g.createRadialGradient(
+              x - 0.32 * outer,
+              y - 0.32 * outer,
+              0,
+              x,
+              y,
+              outer,
+            );
+            grad.addColorStop(0, "rgba(200,232,248," + alpha + ")");
+            grad.addColorStop(0.7, "rgba(78,127,162," + alpha * 0.55 + ")");
+            grad.addColorStop(1, "rgba(151,192,218," + alpha + ")");
+            dot(x, y, outer, grad, "rgba(177,209,231,.73)");
+            dot(
+              x,
+              y,
+              inner,
+              "rgba(6,23,37," + (cut ? 0.94 : 0.61) + ")",
+              "#63869b",
+            );
+            for (let i = p.length - 1; i >= 0; i--) {
+              let [r, u, pr, pt] = p[i],
+                d = r * ratio;
+              if (d <= off) break;
+              let radius = s * Math.sqrt(d * d - off * off);
+              if (num("field")) {
+                for (let j = 0; j < 36; ++j) {
+                  let a = (j * Math.PI) / 18;
+                  let value =
+                    u +
+                    pt +
+                    (pr - pt) *
+                      (1 - (off / d) ** 2) *
+                      Math.sin(a) ** 2 *
+                      (cut ? 1 : Math.cos(tilt) ** 2);
+                  g.fillStyle = color(value, strength);
+                  g.beginPath();
+                  g.moveTo(x, y);
+                  g.arc(x, y, radius, a, a + 0.18);
+                  g.fill();
+                }
+              } else dot(x, y, radius, color(u, strength));
+            }
+            if (off < ratio * frame.maskRadius) {
+              g.setLineDash([2, 3]);
+              dot(
+                x,
+                y,
+                s * Math.sqrt((ratio * frame.maskRadius) ** 2 - off * off),
+                null,
+                "#f1ffff",
+              );
+              g.setLineDash([]);
+            }
+          }
+        } else {
+          let faces = frame.tri
+            .map((t) => t.map(screen))
+            .sort((a, b) => a[0][2] - b[0][2]);
+          for (let f of faces) {
+            if (cut && f.reduce((a, v) => a + v[2], 0) / 3 > plane) continue;
+            g.beginPath();
+            for (let [x, y] of f) g.lineTo(x, y);
+            g.closePath();
+            g.fillStyle = "rgba(102,153,190," + alpha * 0.47 + ")";
+            g.fill();
+            g.strokeStyle = "rgba(160,207,230," + alpha * 0.7 + ")";
+            g.stroke();
+          }
+          let j = num("field") ? 3 : 4,
+            peak = Math.max(...frame.samples.map((v) => Math.abs(v[j])));
+          for (let v of frame.samples) {
+            let [x, y, z] = screen(v);
+            if (!cut || Math.abs(z - plane) < 0.05)
+              dot(x, y, Math.max(1.7, 0.009 * s), color(v[j], peak));
+          }
+          if (frame.ray)
+            for (let [u, q] of frame.ray) {
+              let [x, y, z] = screen([u, 0, 0]);
+              if (!cut || Math.abs(z - plane) < 0.05)
+                dot(x, y, 1.5, q < 0 ? "#5bf0dc" : "#ffb573");
+            }
+        }
+      }
+      function color(v, peak) {
+        return (
+          "hsl(" +
+          (v < 0 ? 172 : 29) +
+          " 78% " +
+          (24 + 45 * Math.sqrt(Math.min(1, Math.abs(v) / (peak || 1)))) +
+          "%)"
+        );
+      }
+      for (let b of document.querySelectorAll("nav button"))
+        b.onclick = () => change(b.dataset.mode);
+      document.addEventListener("input", (e) => {
+        if (
+          $("cut").checked &&
+          ["cut", "pack", "d1", "wall", "nm", "explode", "network"].includes(
+            e.target.id,
+          )
+        ) {
+          update();
+          let ys = frame.points
+            ? frame.points.map((p) => p[1])
+            : frame.tri.flat().map((p) => p[1]);
+          let mid = (Math.max(...ys) + Math.min(...ys)) * 0.5;
+          let desired = frame.points
+            ? ys.reduce((a, b) =>
+                Math.abs(a - mid) < Math.abs(b - mid) ? a : b,
+              )
+            : 0;
+          $("slice").value =
+            (200 * (desired - mid)) /
+            (Math.max(...ys) - Math.min(...ys) + (frame.points ? 1 : 0));
+        }
+        update();
+      });
+      $("reset").onclick = home;
+      let v = $("view");
+      v.onpointerdown = (e) => {
+        v.setPointerCapture(e.pointerId);
+        drag = [e.clientX, e.clientY];
+      };
+      v.onpointerup = v.onpointercancel = () => (drag = null);
+      v.onpointermove = (e) => {
+        if (!drag || $("cut").checked) return;
+        yaw += (e.clientX - drag[0]) * 0.009;
+        tilt += (e.clientY - drag[1]) * 0.009;
+        drag = [e.clientX, e.clientY];
+        draw();
+      };
+      v.onwheel = (e) => {
+        e.preventDefault();
+        zoom = Math.max(0.35, Math.min(3, zoom * Math.exp(-e.deltaY * 0.001)));
+        draw();
+      };
+      window.addEventListener("resize", update);
+      change(mode);
+    </script>
+  </body>
+</html>

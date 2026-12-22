@@ -4,6 +4,21 @@
 theory. [Project status](STATUS.md) · [Repository map](MAP.md) · [Architecture](ARCHITECTURE.md) ·
 [Electromagnetic study](research/electromagnetic/STATUS.md) · [Scalar study](research/shapes_3d/STATUS.md)
 
+[Cellular structures](results/electromagnetic/cells-01/README.md) · [Offline 3D dashboard](results/electromagnetic/cells-01/report.html) · [Scaling and coupling](research/electromagnetic/CELLULAR.md) · [Literature](research/electromagnetic/CELL_REVIEW.md)
+
+**Can microscopic chambers sustain negative energy on a macroscopic scale?**
+A 500 nm spherical void with a 50 nm aluminum wall gives a modeled
+−0.1001 J/m³ in its central 150 nm diameter at 300 K. Widening the
+observation diameter to 300 nm reverses the sign. Packing the smaller
+cores into a 1 m cube gives an estimated −0.911 mJ in just 0.91% of
+the device volume. That estimate excludes fields elsewhere and carries
+no implication of negative device mass. Ideal independent cells scale
+linearly. All nine tested aperture networks weakened the central effect.
+
+To explore the chambers, open the downloaded dashboard in a browser.
+From a Linux checkout, run
+`xdg-open results/electromagnetic/cells-01/report.html`.
+
 [Variable-clearance results](results/electromagnetic/clearance-01/README.md) · [Interactive 3D explorer](results/electromagnetic/clearance-01/report.html) · [Distance bounds](research/electromagnetic/CLEARANCE.md) · [Material models](research/electromagnetic/DISPERSION.md)
 
 **Clearance changes the optimum.** At 0.20 L, a concentric inner wall

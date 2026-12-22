@@ -4,12 +4,25 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 ## Cellular structures
 
-cells-01 archived 158 CPU and GPU solves and the material and scaling
-runs. All nine aperture networks weakened the mean. cellular-01 retained
-three failed attempts at the disordered pair. The two-card budget is
-closed. exterior-01 finished 216 comparisons and 108 connectivity rows.
-irregular-01 finished 24 source checks, missing some tiny faces.
-Add face witnesses for the affected three cells in irregular-02.
+[Results](../../results/electromagnetic/cells-01/README.md) · [3D dashboard](../../results/electromagnetic/cells-01/report.html) · [Device projections](../../results/electromagnetic/cells-01/devices.csv)
+
+**cells-01 complete for the screened grid.** At 300 K a 500 nm Al
+chamber with 50 nm walls has a modeled −0.100114 J/m³ central mean
+at 150 nm diameter. Increasing the mask to 300 nm gives +0.088421.
+The smaller cores of a projected 1 m FCC array sum to −0.911 mJ,
+excluding the rest of the device. Ideal closed cells scale linearly.
+Openings weakened central negativity in all nine tested networks.
+
+cellular-01 retained 36 cases and three failed attempts at a disordered
+pair. cellular-02 completed 62 corrected cases. cell-cpu-01 added 60.
+Both cards are idle. The manifests total 90 active seconds per card,
+0.050 GPU-hours. The allocation has ended. irregular-01 and irregular-02
+added 36 source checks. Keep the failed meshes and partial export.
+
+laminates-01, voids-01, void-check-01, nitride-01, assemblies-01 and
+exterior-01 finished. The 1,575-design grid gave 196 nondominated
+entries. The next check is a coupled 3D pair with measured optical
+data, oxide and supports. Full apparatus energy remains open.
 
 ## Variable clearance and accessible energy
 
