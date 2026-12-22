@@ -1,0 +1,25 @@
+import unittest
+
+import numpy as np
+
+from casimir_search.em.bloch import axial, coupled, crystal, neighbors, rotations
+
+
+class LatticeTests(unittest.TestCase):
+    def test_translation(self):
+        for L in (1, 3, 5):
+            mat = axial(L, 22, 1.3, np.array([0.45, 3.0, 9.0]), 0.6)
+            # Reverse axial displacement by a pi rotation around y.
+            Q = rotations(L, ((0.0, 0.0, -1.0),))[0]
+            Q = np.kron(np.eye(2), Q)
+            np.testing.assert_allclose(Q @ Q.T, np.eye(len(Q)), atol=2e-12)
+            np.testing.assert_allclose(mat.transpose(0, 2, 1), Q @ mat @ Q.T, atol=1e-8)
+
+    def test_bloch(self):
+        for name, n in zip(("SC", "BCC", "FCC", "HCP"), (6, 8, 12, 12), strict=True):
+            self.assertEqual(
+                sum(len(d) for i, j, x, d in neighbors(name, 1)),
+                n * len(crystal(name)[1]),
+            )
+        delta, _ = coupled("FCC", 400, 40, 150, 50, 2, 12, 1.0, 3, 1.3)
+        self.assertTrue((delta[:, 0] < 0).all() and (delta[:, 1] > 0).all())

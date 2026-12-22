@@ -14,7 +14,7 @@ ulimit -d 16777216
 script=topology
 parent=${2:-}
 duration=1785
-if [[ $parent =~ ^(mechanism|scaling|optimize_box|yee_study|yee_orders|yee_finalists|yee_focus|edge_check|shells|shell_cuts|shell_verify|shell_free|shell_check|shell_sources|shell_targets|shell_local|shell_bridges|gradient|gradient_rwg|gradient_bound|convex_study|bowl_check|gap_scan|gap_validate|cellular)$ ]]; then
+if [[ $parent =~ ^(mechanism|scaling|optimize_box|yee_study|yee_orders|yee_finalists|yee_focus|edge_check|shells|shell_cuts|shell_verify|shell_free|shell_check|shell_sources|shell_targets|shell_local|shell_bridges|gradient|gradient_rwg|gradient_bound|convex_study|bowl_check|gap_scan|gap_validate|cellular|device_lattice|device_cells)$ ]]; then
     script=$parent
     duration=${3:?Supply phase 6 time limit in seconds}
     [[ $duration =~ ^[0-9]+$ ]] && (( duration>=30 && duration<=3585 )) || exit 1

@@ -5,10 +5,12 @@ Updated 2026-12-22. [Research objective and formulation](README.md) ·
 
 ## Whole-device optimization
 
-**devices-01 in progress from 5445656.** device-check-01 compares the
-three supplied aluminum masks with direct spherical-wave matching.
-device-search-01 searches diameter and thickness for three independent
-observables at six temperatures. Next verify finalists and test coupling.
+**devices-01 in progress from 5445656.** device-check-01 reproduced
+2.05855, 2.14582 and 2.82287 mJ/m³. device-search-01 ran 2,652 grid
+points plus 36 local searches. device-final-01 repeated only the controls
+due to a missing argument. device-final-02 checked all 18 finalists by
+direct spherical waves. The 300 K volume leader is near 366.3/34.33 nm.
+Next check periodic coupling in device-lattice-01 on both cards.
 
 ## Cellular structures
 
