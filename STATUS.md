@@ -3,6 +3,13 @@
 Updated 2026-12-22. [Research objective and formulation](README.md) ·
 [Repository map](MAP.md) · [3D study log](research/shapes_3d/STATUS.md)
 
+## Whole-device optimization
+
+**devices-01 in progress from 5445656.** device-check-01 compares the
+three supplied aluminum masks with direct spherical-wave matching.
+device-search-01 searches diameter and thickness for three independent
+observables at six temperatures. Next verify finalists and test coupling.
+
 ## Cellular structures
 
 [Results](results/electromagnetic/cells-01/README.md) · [3D dashboard](results/electromagnetic/cells-01/report.html) · [Device projections](results/electromagnetic/cells-01/devices.csv)

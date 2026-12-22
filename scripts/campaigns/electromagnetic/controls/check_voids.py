@@ -26,16 +26,16 @@ def waves(l, x):
     )
 
 
-def direct(nm, film, mat, r):
+def direct(nm, film, mat, r, temperature=300, modes=34, cut=84):
     L = nm * 1.0e-9
-    theta = k * 300 * L / (hbar * c)
+    theta = k * temperature * L / (hbar * c)
     step = 2 * np.pi * theta
-    z = np.arange(step, 84, step)
+    z = np.arange(step, cut, step)
     km = np.sqrt(z * z + dispersion(z, L, mat)[0])
     R = 0.5
     S = 0.5 + film / nm
     p = np.zeros_like(r)
-    for l in range(1, 35):
+    for l in range(1, modes + 1):
         I, K, b, g = waves(l, z * R)
         hS = waves(l, z * S)[3]
         ir, kr, H, G = waves(l, km * R)
