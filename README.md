@@ -4,6 +4,13 @@
 theory. [Project status](STATUS.md) · [Repository map](MAP.md) · [Architecture](ARCHITECTURE.md) ·
 [Electromagnetic study](research/electromagnetic/STATUS.md) · [Scalar study](research/shapes_3d/STATUS.md)
 
+[Uniform-offset results](results/electromagnetic/gradient-01/README.md) · [Interactive boundary maps](results/electromagnetic/gradient-01/report.html) · [Mathematical argument](research/electromagnetic/OFFSET.md) · [Prior work](research/electromagnetic/PRIOR_WORK.md)
+
+**A hollow target defeats the universal offset rule.** Shrinking its inner
+conductor lowers the mean energy even at fixed wall count. The filled ball
+has the opposite first-order sign. For the original cube, the offset remains
+the best tested design. Convex-target optimality is open.
+
 [Enclosure results](results/electromagnetic/shells-01/README.md) · [3D sensitivity map](results/electromagnetic/shells-01/report.html) · [Maxwell comparison argument](research/electromagnetic/ENCLOSURES.md)
 
 [Six-wall results and seam checks](results/electromagnetic/mechanism-01/README.md) · [Explore interaction orders](results/electromagnetic/mechanism-01/report.html)

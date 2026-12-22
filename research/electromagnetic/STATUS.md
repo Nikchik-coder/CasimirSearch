@@ -4,13 +4,22 @@ Updated 2026-12-22. [Project status](../../STATUS.md) · [Campaign](../../script
 
 ## Uniform-offset principle
 
-Completed CPU control `annulus-01` for the spherical derivative and nested
-PEC boundary test. CPU `hollow-01` passed interval checks for the inner
-wall sign. `gradient-01` finished 38 evaluations. The dual source trace
-is unstable near curvature jumps. `currents-01` completed all 24 cases,
-with positive gradients on the nine original targets. `multiplier-01`
-finished eight bound calculations. Both GPUs idle. Audit and export
-the traces, the interval certificate and the operator comparison.
+[Report](../../results/electromagnetic/gradient-01/README.md) · [Boundary atlas](../../results/electromagnetic/gradient-01/report.html) · [Shape derivative](../../research/electromagnetic/OFFSET.md) · [Sign certificate](../../research/electromagnetic/HOLLOW.md) · [Lower bound](../../research/electromagnetic/MULTIPLIER.md)
+
+**The uniform offset fails for a hollow target.** The computer-assisted
+sign proof shows that shrinking the inner conductor improves the mean
+even without a topology change. Removing it changes −0.269311 to
+−0.272236 for the same connected spherical layer. A filled ball has a
+positive first derivative for every nonzero outward normal velocity.
+
+CPU `annulus-01` and `hollow-01` and the two-card `gradient-01`,
+`currents-01` and `multiplier-01` runs finished. The 70 GPU cases
+used 0.156 allocated GPU-hours. No jobs remain. All nine original
+targets have positive sampled current gradients. The current method
+recovered all 98 bump signs. Keep the failed source traces at curvature
+joins. The cube lower estimate tightened from −1.656 to −1.050 with
+uncertified numerical integration. Next audit the spherical sign and
+test convex targets and single connected shells separately.
 
 ## Clearance-matched shells
 
@@ -27,9 +36,8 @@ Keep the failed electric dipole control and the 0.01 L seam diagnostic.
 `check-01` and `local-01` found a positive cost for every sampled outward
 bump. `free-01` and `targets-01` screened 1,512 proposals. At equal
 volume, sphere leads on mean energy and ellipsoid on null violation.
-The estimated operator floor near −1.66 leaves substantial room. Next
-check the shape derivative directly and constrain the relaxed operator
-across frequencies. Global optimality remains open.
+The earlier operator estimate near −1.66 is superseded by the
+comparison above. Global optimality for the cube remains open.
 
 ## Phase 6
 

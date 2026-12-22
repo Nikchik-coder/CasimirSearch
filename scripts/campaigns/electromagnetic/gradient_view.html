@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where should the conductor move? · CasimirSearch</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:38px 4%;max-width:1220px;color:#153342;background:#f7f7f2;font:16px/1.53 system-ui,sans-serif}
+small,label{font-size:12px;letter-spacing:1.3px;font-weight:650;text-transform:uppercase}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.12;letter-spacing:-.03em}
+h1{font-size:clamp(34px,4vw,55px);margin:14px 0}
+h2{font-size:31px;margin:6px 0 16px}
+strong{color:#056958}p{margin:9px 0 16px;max-width:840px}
+.hero,main{display:grid;grid-template-columns:1.55fr 1fr;border-top:1px solid #cad4d2;padding:22px 0;gap:26px}
+.hero{grid-template-columns:1fr 1.15fr;margin-top:27px}
+aside{padding:10px 0;min-width:0}
+svg{width:100%;height:auto;display:block}
+select,button{padding:9px 12px;font:inherit;color:inherit;background:white;border:1px solid #b9cac8;border-radius:6px;max-width:100%}
+button{cursor:pointer}select{display:block;width:100%;margin:4px 0 16px}
+button:focus,select:focus,canvas:focus-visible{outline:2px solid #e8a648}
+article{background:#102839;color:white;border-radius:10px;overflow:hidden;padding:18px}
+canvas{width:100%;height:clamp(350px,38vw,460px);cursor:grab;touch-action:none;display:block}
+canvas:active{cursor:grabbing}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.row button{padding:5px 9px;font-size:13px;background:#1f4257;border-color:#446172}
+.bar{margin:5px 0 4px;height:9px;border-radius:4px;background:linear-gradient(to right,#494487,#25799a,#38baab,#a6d379,#ffda56)}
+#pick{padding:10px 0 0;font:14px/1.5 ui-monospace,monospace;min-height:33px}
+dl{margin:18px 0}dl div{display:flex;justify-content:space-between;gap:6px;padding:8px 0;border-bottom:1px solid #d6dddb}dd{font-weight:bold;font-variant-numeric:tabular-nums;margin:0}
+.muted{font-size:14px;color:#4a636e}.tag{color:#b34726}
+@media(max-width:800px){.hero,main{grid-template-columns:1fr;gap:12px}body{padding-top:22px}canvas{height:325px}main aside{grid-row:1}article{padding:12px}.row small{letter-spacing:.5px}#pick{font-size:12px}}
+</style>
+<small>CasimirSearch &nbsp; / &nbsp; Electromagnetic vacuum &nbsp; / &nbsp; 01</small>
+<h1>Where should the conductor move?</h1>
+<p>Minimum clearance on every wall works well for a solid cube. <strong>A hollow target breaks that rule.</strong> The sign of the energy change depends on which wall moves.</p>
+<section class="hero">
+<div>
+<small class="tag">Counterexample · fixed target volume 0.027 L³</small>
+<h2>Leave the center empty</h2>
+<p>A spherical layer is the measurement region. Its uniform offset places a conductor on each side. Shrinking the inner conductor moves that boundary away from the target and makes the average energy more negative.</p>
+<dl><div><dt>Two walls at 0.35 L clearance</dt><dd>−0.269311</dd></div><div><dt>Outer wall alone</dt><dd>−0.272236</dd></div></dl>
+<span class="muted">Mean energy in ℏc / L⁴. The target and outer radius stay fixed.</span>
+</div>
+<svg viewBox="0 0 515 303" role="img" aria-label="Cross section through two concentric conducting shells and the spherical measurement region">
+<rect width="515" height="303" fill="#fff" rx="8"/>
+<circle cx="158" cy="147" r="127" fill="#f3f6f7" stroke="#17384b" stroke-width="3"/>
+<circle cx="158" cy="147" r="67.66" fill="none" stroke="#01766a" stroke-width="3.2"/>
+<circle cx="158" cy="147" r="8.32" stroke="#b34726" stroke-width="2.7" fill="#ffefdf"/>
+<g fill="none" stroke="#67808d"><path d="M253 63L304 45H324M219 119L300 115H324M165 151L300 189H324"/></g>
+<g fill="#18384b" font-size="15"><text x="332" y="46">Outer conductor</text><text x="332" y="67">R = 0.76300 L</text>
+<text fill="#02685e" x="332" y="114">Target layer</text><text x="332" y="135">0.400 – 0.413 L</text>
+<text fill="#b34726" x="332" y="190">Inner conductor</text><text x="332" y="211">a = 0.050 L</text>
+<text x="331" y="266" font-size="13">Section through center</text></g></svg>
+</section>
+<main>
+<article>
+<div class="row"><small>Boundary gradient · ℏc / L⁷</small><button id="reset">Reset view</button></div>
+<canvas tabindex="0" aria-label="Rotatable sensitivity map. Drag or use arrow keys to rotate."></canvas>
+<div class="row"><span id="min"></span><span id="field">Total</span><span id="max"></span></div>
+<div class="bar"></div><div id="pick" aria-live="polite">Drag to rotate. Hover or tap to read a facet.</div>
+</article>
+<aside>
+<small>Numerical evidence · surface currents</small>
+<h2>Inspect the other targets</h2>
+<label for="target">Target inside the offset shell</label><select id="target"></select>
+<label for="quantity">Gradient component</label><select id="quantity"><option>Total</option><option>Electric</option><option>Magnetic</option></select>
+<p id="sign"></p>
+<dl><div><dt>Surface samples</dt><dd id="count"></dd></div><div><dt>Area / L²</dt><dd id="area"></dd></div>
+<div><dt>Uniform motion, coarse</dt><dd id="coarse"></dd></div><div><dt>Uniform motion, fine</dt><dd id="fine"></dd></div></dl>
+<p class="muted">Uniform motion shows the total derivative in ℏc / L⁵. Color limits reset for each view. Small variations on the ball measure discretization error. The map shows the enclosure itself.</p>
+</aside>
+</main>
+<section><h2>Crossing a curvature transition</h2>
+<p>On the 0.30 L cube, outward motion costs more near a rounded edge than at the center of a face. Each point represents a facet close to the indicated section.</p>
+<!--CUTS-->
+<p class="muted">Zero temperature · ideal conductors · free-space subtraction · 0.35 L clearance · area ≤ 18 L². Positive samples alone cannot prove local optimality. The independent source method gave unstable boundary traces on surfaces with curvature jumps. Those data remain in the archive.</p></section>
+<script>
+const models=/*DATA*/;
+const el=id=>document.getElementById(id);
+const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
+const sel=el('target'),qty=el('quantity'),message='Drag to rotate. Hover or tap to read a facet.';
+models.forEach(m=>sel.add(new Option(m.name)));
+let yaw,pitch,v,f,g,lo,hi,radius,polys,drag;
+const unpack=(s,T)=>new T(Uint8Array.from(atob(s),x=>x.charCodeAt(0)).buffer);
+const palette=[[73,68,135],[37,121,154],[56,186,171],[166,211,121],[255,218,86]];
+function color(x){
+ let t=Math.max(0,Math.min(4,4*(x-lo)/(hi-lo||1))),i=Math.min(3,Math.floor(t));
+ return 'rgb('+palette[i].map((c,j)=>Math.round(c+(t-i)*(palette[i+1][j]-c))).join(',')+')';
+}
+function reset(){yaw=.66;pitch=sel.selectedIndex===models.length-1?-1.03:-.44;draw()}
+function load(){
+ const m=models[sel.selectedIndex],c=qty.selectedIndex;
+ v=unpack(m.vertices,Float32Array);f=unpack(m.faces,Uint16Array);g=unpack(m.fields,Float32Array);
+ let vals=g.filter((_,i)=>i%3===c);lo=Math.min(...vals);hi=Math.max(...vals);radius=0;
+ for(let i=0;i<v.length;i+=3)radius=Math.max(radius,Math.hypot(v[i],v[i+1],v[i+2]));
+ el('min').textContent=lo.toFixed(5);el('max').textContent=hi.toFixed(5);el('field').textContent=qty.value;
+ el('area').textContent=m.area.toFixed(4);el('count').textContent=f.length/3;
+ el('fine').textContent=m.slope.toFixed(5);el('coarse').textContent=m.coarse.toFixed(5);
+ el('sign').textContent=['Every sampled total is positive. Pushing a patch outward raises the mean energy to first order.','The positive electric contribution decreases as the wall moves away.','The negative magnetic contribution becomes less negative. This dominates the total change here.'][c];
+ el('pick').textContent=message;
+ draw();
+}
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,window.devicePixelRatio||1),s=.465*Math.min(w,h)/radius;
+ canvas.width=w*d;canvas.height=h*d;ctx.scale(d,d);
+ const pts=[],a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(pitch),e=Math.sin(pitch);
+ for(let i=0;i<v.length;i+=3){
+ let x=v[i]*a-v[i+1]*b,y=v[i+1]*a+v[i]*b,z=v[i+2];
+ pts.push([w*.5+s*x,h*.5-s*(z*c+y*e),z*e-y*c]);
+ }
+ polys=[];
+ for(let i=0;i<f.length;i+=3){
+ const p=pts[f[i]],q=pts[f[i+1]],r=pts[f[i+2]];
+ const path=new Path2D();path.moveTo(p[0],p[1]);path.lineTo(q[0],q[1]);path.lineTo(r[0],r[1]);path.closePath();
+ polys.push({path,z:p[2]+q[2]+r[2],i});
+ }
+ polys.sort((a,b)=>a.z-b.z);ctx.lineWidth=.72;
+ for(const {path,i} of polys){ctx.fillStyle=ctx.strokeStyle=color(g[i+qty.selectedIndex]);ctx.fill(path);ctx.stroke(path)}
+}
+function pick(ev){
+ const d=canvas.width/canvas.clientWidth;
+ const p=polys.slice().reverse().find(p=>ctx.isPointInPath(p.path,ev.offsetX*d,ev.offsetY*d));
+ el('pick').textContent=p?'Facet '+(1+p.i/3)+'   G '+g[p.i].toFixed(4)+'   E '+g[p.i+1].toFixed(4)+'   B '+g[p.i+2].toFixed(4):message;
+}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+canvas.onpointerup=e=>{drag=null;pick(e)};
+canvas.onpointercancel=()=>{drag=null};
+canvas.onpointermove=e=>{if(!drag)return pick(e);yaw+=(e.clientX-drag[0])*.009;pitch+=(e.clientY-drag[1])*.009;drag=[e.clientX,e.clientY];draw()};
+canvas.onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();yaw+=.12*((e.key==='ArrowRight')-(e.key==='ArrowLeft'));pitch+=.12*((e.key==='ArrowUp')-(e.key==='ArrowDown'));draw()};
+sel.onchange=()=>{load();reset()};qty.onchange=load;el('reset').onclick=reset;window.onresize=draw;yaw=.66;pitch=-.44;load();
+</script></html>

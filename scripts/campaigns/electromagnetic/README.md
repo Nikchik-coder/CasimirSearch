@@ -493,3 +493,53 @@ from casimir_search.em.shell import Shell, build
 walls, certificate = build(Shell(0.15), 18)
 triangles = walls[0].triangles
 ```
+
+## Uniform-offset principle
+
+[Report](../../../results/electromagnetic/gradient-01/README.md) · [Shape derivative](../../../research/electromagnetic/OFFSET.md) · [Interval proof](../../../research/electromagnetic/HOLLOW.md)
+
+Rebuild the figures, cap comparisons and standalone atlas directly from the tracked archive.
+
+```bash
+.venv/bin/python scripts/campaigns/electromagnetic/gradient_report.py
+google-chrome results/electromagnetic/gradient-01/report.html
+```
+
+For a fresh reproduction use a separate clean checkout with no existing directories of these names. The deterministic CPU controls use the same environment as the GPU jobs. Run them on the compute node. The proof uses four processes, Python integers and rational tail sums. Its output can be compared byte for byte with the stored table. Wall times and resource sampling are machine dependent.
+
+```bash
+set -e
+em=scripts/campaigns/electromagnetic
+base=runs/electromagnetic
+py=.venv/bin/python
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+mkdir -p "$base"
+mkdir "$base/annulus-01" "$base/hollow-01"
+for id in annulus-01 hollow-01; do git rev-parse HEAD > "$base/$id/revision"; done
+"$py" "$em/controls/annulus.py" "$base/annulus-01"
+echo "$?" > "$base/annulus-01/exit"
+"$py" "$em/controls/hollow.py" "$base/hollow-01"
+"$py" "$em/controls/certificate.py" > "$base/hollow-01/proof.csv"
+echo "$?" > "$base/hollow-01/exit"
+cmp results/electromagnetic/gradient-01/proof.csv "$base/hollow-01/proof.csv"
+```
+
+The [manifest](../../../results/electromagnetic/gradient-01/manifest.json) records the historical GPU commands and revisions. Use the launcher only under an active allocation with both cards idle. Run the three commands sequentially within the shared budget. Individual timeout arguments are safety ceilings. Shorten each one to fit the remaining allocation. The launcher checks memory visibility, caps each pool at 24 GiB and uses at most three attempts against the original per-run deadline. Each task pair is appended and synced before proceeding. Reusing an incomplete ID requires matching inputs, revision and deadline. Avoid changing the working tree while a run is active.
+
+```bash
+CUDA_VISIBLE_DEVICES=0,1 bash "$em/topology.sh" gradient-01 gradient 2250
+CUDA_VISIBLE_DEVICES=0,1 bash "$em/topology.sh" currents-01 gradient_rwg 1450
+CUDA_VISIBLE_DEVICES=0,1 bash "$em/topology.sh" multiplier-01 gradient_bound 1380
+"$py" "$em/pack_gradient.py"
+"$py" "$em/gradient_report.py"
+```
+
+The packer targets these five IDs and writes the portable archive. Keep independent repetitions in separate checkouts or change its paths. Its single-attempt manifest reader deliberately rejects ambiguous histories. The original run used no retries.
+
+| Record | Parameters in order |
+| --- | --- |
+| gradient-01 | Shape, inner radius, collocation n or panel subdivision level, evaluation resolution, target rule, Gauss order, cutoff, source depth |
+| currents-01 | Shape, mesh n, target rule, Gauss order, cutoff |
+| multiplier-01 | Backend, mesh or collocation n, target rule, Gauss order, cutoff |
+
+Keys are labels. Use each record's parameters for the actual resolution. For instance, the extra current maps ending in `-8` change the target rule at fixed n = 18. The torus uses a periodic grid. All other original targets use 12n² triangles for the current solutions and six n-by-n patches for the source collocation. The source evaluation grid for the nine main targets has 9,600 points. The gradient arrays contain signed electric and magnetic columns, physical positions, normals, area weights and signed energy contributions per quadrature node. The standalone viewer uses FP32 copies for drawing only. The archive and solves use FP64.

@@ -19,7 +19,6 @@ def cross(v, c):
     """
     if not 0 < c < 1 or np.any(v < 0) or np.any(v > 80):
         raise ValueError("Unsupported frequency pair")
-    # C <= t * ||[[v, max(2, 1 + (1-c)*v + 2)], [0,v]]||.
     # Refine the estimate on finite intervals using the exact diagonal block.
     d = 1 - c
     lo = np.arange(0.0, max(90.0, 30 / d), 0.04)
